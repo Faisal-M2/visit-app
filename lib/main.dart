@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:visit_app/app.dart';
+import 'package:visit_app/data/services/cache_service.dart';
+import 'package:visit_app/data/services/favorites_service.dart';
+import 'package:visit_app/data/services/supabase_service.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+
+  final supabaseUrl = dotenv.env['SUPABASE_URL'];
+  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'];
+
+  if (supabaseUrl == null ||
+      supabaseAnonKey == null ||
+      supabaseUrl.isEmpty ||
+      supabaseAnonKey.isEmpty) {
+    throw StateError('Missing Supabase configuration in .env');
+  }
+
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  SupabaseService.isSupabaseInitialized = true;
+  await CacheService.instance.init();
+  await FavoritesService.instance.init();
+
+  runApp(const VisitAlUlaApp());
+}

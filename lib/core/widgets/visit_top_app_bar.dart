@@ -1,0 +1,471 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/constants/sharqia_region.dart';
+import 'package:visit_app/core/widgets/app_bar_icon.dart';
+import 'package:visit_app/core/widgets/brand_mark.dart';
+import 'package:visit_app/features/account/view/account_view.dart';
+import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
+import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
+import 'package:visit_app/features/auth/view/auth_screen.dart';
+import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
+import 'package:visit_app/features/search/view/search_view.dart';
+import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+
+class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const VisitTopAppBar({
+    super.key,
+    required this.brandWord,
+    required this.locationName,
+    this.selectedRegion,
+    this.onLocationTap,
+  });
+
+  final String brandWord;
+  final String locationName;
+  final SharqiaRegion? selectedRegion;
+  final VoidCallback? onLocationTap;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(68);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      titleSpacing: 16,
+      title: Row(
+        children: [
+          BrandMark(brandWord: brandWord),
+          const SizedBox(width: 10),
+          Flexible(
+            child: _LocationButton(
+              label: selectedRegion?.displayName ?? locationName,
+              onPressed: onLocationTap ?? () => _showRegionPicker(context),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        AppBarIcon(
+          icon: Icons.search_rounded,
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const SearchView())),
+        ),
+        AppBarIcon(
+          icon: Icons.language_rounded,
+          onPressed: () => _showLanguagePicker(context),
+        ),
+        AppBarIcon(
+          icon: Icons.headset_mic_outlined,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ChangeNotifierProvider.value(
+                value: context.read<AiConciergeViewModel>(),
+                child: Scaffold(
+                  backgroundColor: AppColors.background,
+                  body: SafeArea(child: const AiConciergeView()),
+                ),
+              ),
+            ),
+          ),
+        ),
+        _ProfileButton(),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  void _showRegionPicker(BuildContext context) {
+    final viewModel = context.read<MainTabsViewModel>();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => ChangeNotifierProvider.value(
+        value: viewModel,
+        child: const _RegionPickerSheet(),
+      ),
+    );
+  }
+
+  void _showLanguagePicker(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+            const Text(
+              'Language / اللغة',
+              style: TextStyle(
+                color: AppColors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 20),
+            _LanguageOption(
+              flag: '🇬🇧',
+              label: 'English',
+              locale: 'en',
+              onSelect: (locale) => _setLocale(context, locale),
+            ),
+            const SizedBox(height: 12),
+            _LanguageOption(
+              flag: '🇸🇦',
+              label: 'العربية',
+              locale: 'ar',
+              onSelect: (locale) => _setLocale(context, locale),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setLocale(BuildContext context, String locale) async {
+    final mainTabsViewModel = context.read<MainTabsViewModel>();
+    final homeViewModel = context.read<HomeViewModel>();
+    final ticketWalletViewModel = context.read<TicketWalletViewModel>();
+    Navigator.of(context).pop();
+    await Future.wait([
+      mainTabsViewModel.setLocale(locale),
+      homeViewModel.setLocale(locale),
+      ticketWalletViewModel.setLocale(locale),
+    ]);
+  }
+}
+
+class _LocationButton extends StatelessWidget {
+  const _LocationButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 78;
+        final borderRadius = BorderRadius.circular(18);
+
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Tooltip(
+            message: label,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onPressed,
+                borderRadius: borderRadius,
+                child: Container(
+                  height: 34,
+                  width: isCompact ? 38 : null,
+                  constraints: isCompact
+                      ? null
+                      : BoxConstraints(maxWidth: constraints.maxWidth),
+                  padding: EdgeInsets.symmetric(horizontal: isCompact ? 0 : 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: borderRadius,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  child: isCompact
+                      ? const Center(
+                          child: Icon(
+                            Icons.place_outlined,
+                            size: 17,
+                            color: AppColors.gold,
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.place_outlined,
+                              size: 16,
+                              color: AppColors.gold,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Avatar / profile button in the top app bar.
+/// Shows a gradient circle with the user's initial when signed in,
+/// or a plain person icon for guests. Tapping always opens the Account screen.
+class _ProfileButton extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+
+    if (auth.isAuthenticated) {
+      final initial = auth.currentUserDisplayName.substring(0, 1).toUpperCase();
+      return GestureDetector(
+        onTap: () => _openAccount(context),
+        child: Container(
+          width: 32,
+          height: 32,
+          margin: const EdgeInsets.only(right: 4),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppColors.fuchsia, AppColors.blue],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Text(
+              initial,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AppBarIcon(
+      icon: Icons.person_outline_rounded,
+      onPressed: () => _openAccount(context),
+    );
+  }
+
+  void _openAccount(BuildContext context) {
+    final auth = context.read<AuthViewModel>();
+    if (auth.isAuthenticated) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => Scaffold(
+            backgroundColor: AppColors.background,
+            appBar: AppBar(
+              title: const Text('Account'),
+              backgroundColor: AppColors.background,
+              leading: const BackButton(),
+            ),
+            body: const AccountView(),
+          ),
+        ),
+      );
+    } else {
+      AuthScreen.push(context);
+    }
+  }
+}
+
+class _RegionPickerSheet extends StatelessWidget {
+  const _RegionPickerSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.watch<MainTabsViewModel>();
+    return SafeArea(
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.68,
+        minChildSize: 0.34,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) {
+          return ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const Text(
+                'Select Region / اختر المنطقة',
+                style: TextStyle(
+                  color: AppColors.primaryText,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ...SharqiaRegion.values.map(
+                (region) => _RegionOption(
+                  region: region,
+                  isSelected: viewModel.selectedRegion == region,
+                  onSelect: () {
+                    context.read<MainTabsViewModel>().setRegion(region);
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RegionOption extends StatelessWidget {
+  const _RegionOption({
+    required this.region,
+    required this.isSelected,
+    required this.onSelect,
+  });
+
+  final SharqiaRegion region;
+  final bool isSelected;
+  final VoidCallback onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onSelect,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.fuchsia.withValues(alpha: 0.12)
+              : AppColors.background,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? AppColors.fuchsia : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.place_outlined, size: 18, color: AppColors.gold),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    region.displayName,
+                    style: TextStyle(
+                      color: AppColors.primaryText,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                  Text(
+                    region.displayNameAr,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.fuchsia,
+                size: 20,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageOption extends StatelessWidget {
+  const _LanguageOption({
+    required this.flag,
+    required this.label,
+    required this.locale,
+    required this.onSelect,
+  });
+
+  final String flag;
+  final String label;
+  final String locale;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => onSelect(locale),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Text(flag, style: const TextStyle(fontSize: 22)),
+            const SizedBox(width: 14),
+            Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.primaryText,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

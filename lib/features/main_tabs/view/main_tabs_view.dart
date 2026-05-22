@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:visit_app/core/widgets/app_bottom_navigation_bar.dart';
+import 'package:visit_app/core/widgets/custom_error_widget.dart';
+import 'package:visit_app/core/widgets/shimmer_loading.dart';
+import 'package:visit_app/core/widgets/visit_top_app_bar.dart';
+import 'package:visit_app/data/models/navigation_item.dart';
+import 'package:visit_app/features/account/view/account_view.dart';
+import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
+import 'package:visit_app/features/favorites/view/favorites_view.dart';
+import 'package:visit_app/features/home/view/home_view.dart';
+import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
+import 'package:visit_app/features/placeholder/view/placeholder_view.dart';
+import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+
+class MainTabsView extends StatefulWidget {
+  const MainTabsView({super.key});
+
+  @override
+  State<MainTabsView> createState() => _MainTabsViewState();
+}
+
+class _MainTabsViewState extends State<MainTabsView>
+    with WidgetsBindingObserver {
+  static const Duration _backgroundRefreshThreshold = Duration(minutes: 5);
+  DateTime? _backgroundedAt;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _backgroundedAt = DateTime.now();
+      return;
+    }
+
+    if (state == AppLifecycleState.resumed && _backgroundedAt != null) {
+      final elapsed = DateTime.now().difference(_backgroundedAt!);
+      _backgroundedAt = null;
+
+      if (elapsed >= _backgroundRefreshThreshold && mounted) {
+        context.read<MainTabsViewModel>().refreshData();
+        context.read<HomeViewModel>().refreshData();
+        context.read<TicketWalletViewModel>().refreshData();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.watch<MainTabsViewModel>();
+
+    if (viewModel.hasError && viewModel.navigationItems.isEmpty) {
+      return Scaffold(
+        body: CustomErrorWidget(
+          message: viewModel.errorMessage ?? 'Something went wrong.',
+          onRetry: viewModel.loadContent,
+        ),
+      );
+    }
+
+    if (viewModel.isLoading && viewModel.navigationItems.isEmpty) {
+      return const Scaffold(
+        appBar: VisitTopAppBar(brandWord: '', locationName: ''),
+        body: _MainTabsSkeleton(),
+        bottomNavigationBar: _BottomNavSkeleton(),
+      );
+    }
+
+    return Scaffold(
+      extendBody: true,
+      appBar: VisitTopAppBar(
+        brandWord: viewModel.text('brand.word'),
+        locationName: viewModel.text('location.default'),
+        selectedRegion: viewModel.selectedRegion,
+      ),
+      body: PageView(
+        controller: viewModel.pageController,
+        onPageChanged: viewModel.onPageChanged,
+        children: _buildPages(_buildNavItems(viewModel)),
+      ),
+      bottomNavigationBar: AppBottomNavigationBar(
+        currentIndex: viewModel.currentIndex,
+        items: _buildNavItems(viewModel),
+        onTap: viewModel.onTabTap,
+      ),
+    );
+  }
+
+  /// Build nav items — normalizes the server's "Essentials" tab to "Profile".
+  /// The list is reversed so Home appears on the left.
+  List<NavigationItem> _buildNavItems(MainTabsViewModel viewModel) {
+    return viewModel.navigationItems.reversed.map((item) {
+      // The server calls the profile/account tab "Essentials" — rename it.
+      if (item.routeKey == 'essentials' ||
+          item.label.toLowerCase() == 'essentials') {
+        return NavigationItem(
+          icon: Icons.person_outline_rounded,
+          routeKey: item.routeKey,
+          label: 'Profile',
+          title: 'Profile',
+          subtitle: item.subtitle,
+        );
+      }
+      return item;
+    }).toList();
+  }
+
+  /// Build one page per nav item in the same order as the server returned them.
+  List<Widget> _buildPages(List<NavigationItem> items) {
+    return items.map((item) {
+      final key = item.routeKey.toLowerCase();
+      return switch (key) {
+        'home' => const HomeView(),
+        'ai_concierge' ||
+        'ai-concierge' ||
+        'concierge' => const SafeArea(child: AiConciergeView()),
+        'favorites' || 'favourites' => const FavoritesView(),
+        'essentials' ||
+        'profile' ||
+        'account' => const SafeArea(child: AccountView()),
+        _ => _NavPlaceholder(routeKey: item.routeKey),
+      };
+    }).toList();
+  }
+}
+
+class _NavPlaceholder extends StatelessWidget {
+  const _NavPlaceholder({required this.routeKey});
+
+  final String routeKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = context
+        .watch<MainTabsViewModel>()
+        .navigationItems
+        .where((navItem) => navItem.routeKey == routeKey)
+        .firstOrNull;
+
+    return PlaceholderView(
+      icon: item?.icon ?? Icons.widgets_outlined,
+      title: item?.title ?? '',
+      subtitle: item?.subtitle ?? '',
+    );
+  }
+}
+
+class _MainTabsSkeleton extends StatelessWidget {
+  const _MainTabsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ShimmerLoading(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Skeleton(width: 190, height: 36, radius: 12),
+                  SizedBox(height: 12),
+                  Skeleton(width: double.infinity, height: 18, radius: 8),
+                  SizedBox(height: 28),
+                  Skeleton(width: double.infinity, height: 292, radius: 28),
+                  SizedBox(height: 18),
+                  Skeleton(width: double.infinity, height: 92, radius: 24),
+                  SizedBox(height: 120),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomNavSkeleton extends StatelessWidget {
+  const _BottomNavSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
+        child: ShimmerLoading(
+          child: Skeleton(width: double.infinity, height: 70, radius: 26),
+        ),
+      ),
+    );
+  }
+}
