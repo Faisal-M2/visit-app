@@ -259,6 +259,9 @@ Launch → MainTabsView (tabs load from CMS)
 - Android Gradle wrapper files are intentionally tracked for reproducible Android builds;
   only local Gradle state and local properties remain ignored.
 - Supabase CLI local state (`supabase/.temp/`) is ignored; source seed files remain tracked.
+- Expanded `.gitignore` coverage for Flutter/Dart generated files, env variants, Supabase
+  local state, Android/iOS local build/signing artifacts, and editor local config while
+  keeping source files, `pubspec.lock`, `.env.example`, and the Android Gradle wrapper tracked.
 - Home page title now uses the selected city: `Visit <selected city>` instead of static
   `Visit Al Ula`; title has line limits/ellipsis to avoid top-header overflow.
 - Removed waving emoji from authenticated greeting (`Hey, <user>`).
