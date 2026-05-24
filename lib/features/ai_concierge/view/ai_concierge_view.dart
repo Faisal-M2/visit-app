@@ -81,7 +81,7 @@ class _AiConciergeViewState extends State<AiConciergeView> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const Text(
-                    'Powered by Visit Al Ula',
+                    'Powered by Visit Sharqia',
                     style: TextStyle(
                       color: AppColors.secondaryText,
                       fontSize: 12,
@@ -298,7 +298,7 @@ class _QuickSuggestions extends StatelessWidget {
     'What are the top attractions?',
     'How do I book tickets?',
     'What are the opening hours?',
-    'How do I get around Al Ula?',
+    'How do I get around Sharqia?',
   ];
 
   @override
@@ -372,7 +372,7 @@ class _InputBar extends StatelessWidget {
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSend(),
                 decoration: InputDecoration(
-                  hintText: 'Ask me anything about Al Ula...',
+                  hintText: 'Ask me anything about Sharqia...',
                   hintStyle: const TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 14,

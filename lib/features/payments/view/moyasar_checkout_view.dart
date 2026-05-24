@@ -353,7 +353,7 @@ class _VisitCardPaymentFormState extends State<_VisitCardPaymentForm> {
                       ),
                     )
                   : Text(
-                      '${_text('payment.pay')} ${widget.paymentConfig.amount / 100} ${widget.paymentConfig.currency}',
+                      '${_text('payment.pay')} ${(widget.paymentConfig.amount / 100).toStringAsFixed(2)} ${widget.paymentConfig.currency}',
                       style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
             ),

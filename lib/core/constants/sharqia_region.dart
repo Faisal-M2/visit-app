@@ -14,7 +14,7 @@ enum SharqiaRegion {
       case SharqiaRegion.dammam:
         return 'Dammam';
       case SharqiaRegion.khobar:
-        return 'Al Khobar';
+        return 'Khobar';
       case SharqiaRegion.dhahran:
         return 'Dhahran';
       case SharqiaRegion.ahsa:

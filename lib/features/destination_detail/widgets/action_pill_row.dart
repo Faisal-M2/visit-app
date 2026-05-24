@@ -4,36 +4,20 @@ import 'package:visit_app/core/constants/app_colors.dart';
 class ActionPillRow extends StatelessWidget {
   const ActionPillRow({
     super.key,
-    required this.addFavoriteLabel,
     required this.gettingThereLabel,
     required this.visitWebsiteLabel,
-    required this.shareLabel,
-    required this.isFavorite,
-    required this.onAddFavorite,
     required this.onGettingThere,
     required this.onVisitWebsite,
-    required this.onShare,
   });
 
-  final String addFavoriteLabel;
   final String gettingThereLabel;
   final String visitWebsiteLabel;
-  final String shareLabel;
-  final bool isFavorite;
-  final VoidCallback onAddFavorite;
   final VoidCallback onGettingThere;
   final VoidCallback onVisitWebsite;
-  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
     final actions = [
-      _DetailAction(
-        isFavorite ? Icons.favorite_rounded : Icons.favorite_border,
-        addFavoriteLabel,
-        AppColors.fuchsia,
-        onAddFavorite,
-      ),
       _DetailAction(
         Icons.route_outlined,
         gettingThereLabel,
@@ -45,12 +29,6 @@ class ActionPillRow extends StatelessWidget {
         visitWebsiteLabel,
         AppColors.gold,
         onVisitWebsite,
-      ),
-      _DetailAction(
-        Icons.ios_share_outlined,
-        shareLabel,
-        AppColors.fuchsia,
-        onShare,
       ),
     ];
 

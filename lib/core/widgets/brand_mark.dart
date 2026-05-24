@@ -6,37 +6,29 @@ class BrandMark extends StatelessWidget {
   const BrandMark({super.key, required this.brandWord});
 
   final String brandWord;
+  static const String _logoAsset = 'assets/logos/visit-logo-black-1080.png';
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ClipPath(
-          clipper: FourPointStarClipper(),
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.fuchsia, Color(0xFFFF72D2)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+    return ClipPath(
+      clipper: FourPointStarClipper(),
+      child: Image.asset(
+        _logoAsset,
+        width: 30,
+        height: 30,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Container(
+          width: 30,
+          height: 30,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppColors.fuchsia, Color(0xFFFF72D2)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
           ),
         ),
-        const SizedBox(width: 7),
-        Text(
-          brandWord,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

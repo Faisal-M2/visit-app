@@ -1,1 +1,6 @@
 #include "Generated.xcconfig"
+
+APPLE_PAY_MERCHANT_ID=
+
+// Optional local-only overrides (gitignored)
+#include? "Secrets.xcconfig"

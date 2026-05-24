@@ -7,30 +7,63 @@ class NetworkImageFill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = url.trim();
+    if (imageUrl.isEmpty) {
+      return const _NetworkImageFallback();
+    }
+
     return Image.network(
-      url,
+      imageUrl,
+      width: double.infinity,
+      height: double.infinity,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF3A2340), Color(0xFF112D43)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-      ),
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) => const _NetworkImageFallback(),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
-        return const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF2A2A2F), Color(0xFF161618)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        );
+        return const _NetworkImageLoading();
       },
+    );
+  }
+}
+
+class _NetworkImageLoading extends StatelessWidget {
+  const _NetworkImageLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF23232A), Color(0xFF17171B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+    );
+  }
+}
+
+class _NetworkImageFallback extends StatelessWidget {
+  const _NetworkImageFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF4B2350), Color(0xFF0C4770)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          color: Color(0x66FFFFFF),
+          size: 34,
+        ),
+      ),
     );
   }
 }

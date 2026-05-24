@@ -15,18 +15,30 @@ class PaymentService {
     required String currencyCode,
     required Map<String, dynamic> providerPayload,
   }) async {
-    final response = await _supabaseService.requireClient().rpc(
-      'create_ticket_after_moyasar_payment',
-      params: {
-        'p_destination_id': destinationId,
-        'p_payment_id': paymentId,
-        'p_payment_status': paymentStatus,
-        'p_amount_halalas': amountHalalas,
-        'p_currency_code': currencyCode,
-        'p_provider_payload': providerPayload,
+    final client = _supabaseService.requireClient();
+    final accessToken = client.auth.currentSession?.accessToken;
+    if (accessToken == null || accessToken.isEmpty) {
+      throw StateError('Authentication required before payment verification.');
+    }
+
+    final response = await client.functions.invoke(
+      'verify-moyasar-payment',
+      headers: {'Authorization': 'Bearer $accessToken'},
+      body: {
+        'destinationId': destinationId,
+        'paymentId': paymentId,
+        'paymentStatus': paymentStatus,
+        'amountHalalas': amountHalalas,
+        'currencyCode': currencyCode,
+        'providerPayload': providerPayload,
       },
     );
 
-    return response as String;
+    final data = response.data;
+    if (data is Map && data['ticketId'] is String) {
+      return data['ticketId'] as String;
+    }
+
+    throw StateError('Payment verification did not return a ticket.');
   }
 }

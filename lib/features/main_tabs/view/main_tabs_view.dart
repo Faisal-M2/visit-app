@@ -5,8 +5,8 @@ import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/core/widgets/visit_top_app_bar.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
-import 'package:visit_app/features/account/view/account_view.dart';
 import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
+import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -100,23 +100,9 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
-  /// Build nav items — normalizes the server's "Essentials" tab to "Profile".
-  /// The list is reversed so Home appears on the left.
+  /// Build nav items in display order. The list is reversed so Home appears on the left.
   List<NavigationItem> _buildNavItems(MainTabsViewModel viewModel) {
-    return viewModel.navigationItems.reversed.map((item) {
-      // The server calls the profile/account tab "Essentials" — rename it.
-      if (item.routeKey == 'essentials' ||
-          item.label.toLowerCase() == 'essentials') {
-        return NavigationItem(
-          icon: Icons.person_outline_rounded,
-          routeKey: item.routeKey,
-          label: 'Profile',
-          title: 'Profile',
-          subtitle: item.subtitle,
-        );
-      }
-      return item;
-    }).toList();
+    return viewModel.navigationItems.reversed.toList();
   }
 
   /// Build one page per nav item in the same order as the server returned them.
@@ -131,7 +117,7 @@ class _MainTabsViewState extends State<MainTabsView>
         'favorites' || 'favourites' => const FavoritesView(),
         'essentials' ||
         'profile' ||
-        'account' => const SafeArea(child: AccountView()),
+        'account' => const SafeArea(child: EssentialsView()),
         _ => _NavPlaceholder(routeKey: item.routeKey),
       };
     }).toList();

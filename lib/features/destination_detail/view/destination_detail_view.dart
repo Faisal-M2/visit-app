@@ -7,13 +7,16 @@ import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
+import 'package:visit_app/data/services/visit_content_service.dart';
 import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
 import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
+import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/destination_detail/widgets/action_pill_row.dart';
 import 'package:visit_app/features/destination_detail/widgets/ai_concierge_hint.dart';
 import 'package:visit_app/features/destination_detail/widgets/booking_sticky_bar.dart';
-import 'package:visit_app/features/destination_detail/widgets/opening_hours_row.dart';
+import 'package:visit_app/features/destination_detail/widgets/destination_info_section.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
+import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/payments/view/moyasar_checkout_view.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
@@ -34,8 +37,23 @@ class DestinationDetailView extends StatefulWidget {
 
 class _DestinationDetailViewState extends State<DestinationDetailView> {
   bool _isBooking = false;
+  List<DestinationInfoItem> _infoItems = const [];
 
   String text(String key) => widget.copy[key] ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInfoItems();
+  }
+
+  @override
+  void didUpdateWidget(covariant DestinationDetailView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.destination.slug != widget.destination.slug) {
+      _loadInfoItems();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +68,14 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
         ),
         actions: [
+          AppBarIcon(
+            icon: isFav ? Icons.favorite_rounded : Icons.favorite_border,
+            onPressed: () => favViewModel.toggle(widget.destination),
+          ),
+          AppBarIcon(
+            icon: Icons.ios_share_outlined,
+            onPressed: () => _shareDestination(),
+          ),
           AppBarIcon(
             icon: Icons.search_rounded,
             onPressed: () => Navigator.of(
@@ -141,11 +167,6 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ActionPillRow(
-                        addFavoriteLabel: text('action.addFavorite').isNotEmpty
-                            ? text('action.addFavorite')
-                            : isFav
-                            ? 'Saved'
-                            : 'Save',
                         gettingThereLabel:
                             text('action.gettingThere').isNotEmpty
                             ? text('action.gettingThere')
@@ -154,15 +175,8 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                             text('action.visitWebsite').isNotEmpty
                             ? text('action.visitWebsite')
                             : 'Website',
-                        shareLabel: text('action.share').isNotEmpty
-                            ? text('action.share')
-                            : 'Share',
-                        isFavorite: isFav,
-                        onAddFavorite: () =>
-                            favViewModel.toggle(widget.destination),
                         onGettingThere: () => _showGettingThereSheet(context),
                         onVisitWebsite: () => _launchWebsite(context),
-                        onShare: () => _shareDestination(),
                       ),
                       const SizedBox(height: 26),
                       Text(
@@ -174,15 +188,9 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      Text(
-                        text('detail.openingHours').isNotEmpty
-                            ? text('detail.openingHours')
-                            : 'Opening Hours',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 14),
-                      ...widget.destination.openingHours.map(
-                        (hours) => OpeningHoursRow(hours: hours),
+                      DestinationInfoSection(
+                        items: _infoItems,
+                        onAction: _openInfoAction,
                       ),
                       const SizedBox(height: 24),
                       GestureDetector(
@@ -252,7 +260,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Located in Al Ula, Saudi Arabia. The easiest way to get there is by '
+              'Located in Sharqia, Saudi Arabia. The easiest way to get there is by '
               'booking a ride via Uber or Careem, or joining a guided tour.',
               style: TextStyle(color: AppColors.secondaryText, height: 1.45),
             ),
@@ -319,7 +327,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
 
   Future<void> _launchMaps(String app, String destinationName) async {
     final encoded = Uri.encodeComponent(
-      '$destinationName, Al Ula, Saudi Arabia',
+      '$destinationName, Sharqia, Saudi Arabia',
     );
     Uri uri;
     switch (app) {
@@ -369,8 +377,27 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final url = destination.websiteUrl ?? destination.bookingUrl ?? '';
     final message = url.isNotEmpty
         ? '${destination.title} — ${destination.summary}\n$url'
-        : '${destination.title} — ${destination.summary}\nVisit Al Ula';
+        : '${destination.title} — ${destination.summary}\nVisit Sharqia';
     await Share.share(message);
+  }
+
+  Future<void> _loadInfoItems() async {
+    try {
+      final items = await VisitContentService.instance.getDestinationInfoItems(
+        destinationSlug: widget.destination.slug,
+      );
+      if (!mounted) return;
+      setState(() => _infoItems = items);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _infoItems = const []);
+    }
+  }
+
+  void _openInfoAction(DestinationInfoItem item) {
+    final query = item.actionQuery?.trim();
+    if (query == null || query.isEmpty) return;
+    _launchMaps('googlemaps', query);
   }
 
   void _openAiConcierge(BuildContext context) {
@@ -392,37 +419,52 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final messenger = ScaffoldMessenger.of(context);
 
     if (!ticketViewModel.isAuthenticated) {
+      final signedIn = await AuthScreen.push(
+        context,
+        headline: 'Sign in to book',
+        subheadline:
+            'Create or access your account to complete payment and receive your QR ticket.',
+        isRequired: true,
+      );
+      if (signedIn != true || !context.mounted) return;
+      await ticketViewModel.refreshData();
+      if (!context.mounted) return;
+    }
+
+    if (!ticketViewModel.isAuthenticated) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            ticketViewModel.text('ticket.signInRequired').isNotEmpty
-                ? ticketViewModel.text('ticket.signInRequired')
-                : 'Sign in to book tickets.',
-          ),
-        ),
+        const SnackBar(content: Text('Sign in to book tickets.')),
       );
       return;
     }
 
     final amountHalalas = _amountHalalas(widget.destination);
     if (amountHalalas <= 0) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Booking is not available for this destination.'),
-        ),
-      );
+      setState(() => _isBooking = true);
+      try {
+        final created = await ticketViewModel.createTicketForDestination(
+          widget.destination.id,
+        );
+        if (created && context.mounted) {
+          final mainTabsViewModel = context.read<MainTabsViewModel>();
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          mainTabsViewModel.openRoute('essentials');
+        }
+      } finally {
+        if (mounted) setState(() => _isBooking = false);
+      }
       return;
     }
 
     setState(() => _isBooking = true);
     try {
-      await Navigator.of(context).push<bool>(
+      final success = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => MoyasarCheckoutView(
             args: PaymentCheckoutArgs(
               destination: widget.destination,
               amountHalalas: amountHalalas,
-              description: 'Visit Al Ula ticket - ${widget.destination.title}',
+              description: 'Visit Sharqia ticket - ${widget.destination.title}',
               currencyCode: widget.destination.currencyCode,
               metadata: {
                 'destination_id': widget.destination.id,
@@ -434,6 +476,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
           ),
         ),
       );
+      if (success == true && context.mounted) {
+        final mainTabsViewModel = context.read<MainTabsViewModel>();
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        mainTabsViewModel.openRoute('essentials');
+      }
     } finally {
       if (mounted) setState(() => _isBooking = false);
     }

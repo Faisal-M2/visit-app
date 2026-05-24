@@ -75,3 +75,41 @@ class OpeningHours {
     );
   }
 }
+
+class DestinationInfoItem {
+  const DestinationInfoItem({
+    required this.key,
+    required this.label,
+    required this.value,
+    required this.iconKey,
+    required this.sortOrder,
+    this.actionLabel,
+    this.actionQuery,
+  });
+
+  final String key;
+  final String label;
+  final String value;
+  final String iconKey;
+  final int sortOrder;
+  final String? actionLabel;
+  final String? actionQuery;
+
+  bool get hasAction =>
+      actionLabel != null &&
+      actionLabel!.trim().isNotEmpty &&
+      actionQuery != null &&
+      actionQuery!.trim().isNotEmpty;
+
+  factory DestinationInfoItem.fromJson(Map<String, dynamic> json) {
+    return DestinationInfoItem(
+      key: json['item_key'] as String? ?? '',
+      label: json['label'] as String? ?? '',
+      value: json['value'] as String? ?? '',
+      iconKey: json['icon_key'] as String? ?? '',
+      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
+      actionLabel: json['action_label'] as String?,
+      actionQuery: json['action_query'] as String?,
+    );
+  }
+}

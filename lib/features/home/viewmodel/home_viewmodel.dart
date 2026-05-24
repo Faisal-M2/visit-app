@@ -2,30 +2,42 @@ import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/discover_item.dart';
+import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/data/models/promotion.dart';
+import 'package:visit_app/data/services/home_content_repository.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 class HomeViewModel extends BaseViewModel {
-  HomeViewModel({VisitContentService? contentService})
-    : _contentService = contentService ?? VisitContentService.instance {
+  HomeViewModel({
+    VisitContentService? contentService,
+    HomeContentRepository? homeRepository,
+  }) : _contentService = contentService ?? VisitContentService.instance,
+       _homeRepository = homeRepository ?? const MockHomeContentRepository() {
     loadContent();
   }
 
   final VisitContentService _contentService;
+  final HomeContentRepository _homeRepository;
   static const Duration refreshDebounce = Duration(seconds: 2);
 
   List<Destination> _destinations = [];
   List<DiscoverItem> _discoverItems = [];
   List<CategoryItem> _categories = [];
   List<Promotion> _promotions = [];
+  HomeContent? _homeContent;
   Map<String, String> _copy = {};
   DateTime? _lastRefreshRequest;
   String _locale = 'en';
+  final Set<String> _favoriteHomeCardIds = {};
+  String? _selectedRating;
 
   List<Destination> get destinations => _destinations;
   List<DiscoverItem> get discoverItems => _discoverItems;
   List<CategoryItem> get categories => _categories;
   List<Promotion> get promotions => _promotions;
+  HomeContent? get homeContent => _homeContent;
+  Set<String> get favoriteHomeCardIds => Set.unmodifiable(_favoriteHomeCardIds);
+  String? get selectedRating => _selectedRating;
   Promotion? get primaryPromotion =>
       _promotions.isNotEmpty ? _promotions.first : null;
   Map<String, String> get copy => _copy;
@@ -57,6 +69,7 @@ class HomeViewModel extends BaseViewModel {
         _contentService.getCategories(locale: _locale),
         _contentService.getPromotions(locale: _locale),
         _contentService.getCopy(locale: _locale),
+        _homeRepository.getHomeContent(locale: _locale),
       ]);
 
       _destinations = results[0] as List<Destination>;
@@ -64,10 +77,19 @@ class HomeViewModel extends BaseViewModel {
       _categories = results[2] as List<CategoryItem>;
       _promotions = results[3] as List<Promotion>;
       _copy = results[4] as Map<String, String>;
+      _homeContent = results[5] as HomeContent;
       setSuccess();
     } catch (e) {
-      if (_destinations.isEmpty) {
+      try {
+        _homeContent ??= await _homeRepository.getHomeContent(locale: _locale);
+      } catch (_) {
+        // Keep existing content if available; surface an error only on a cold start.
+      }
+
+      if (_destinations.isEmpty && _homeContent == null) {
         setError('Something went wrong. Please try again later.');
+      } else {
+        setSuccess();
       }
     }
   }
@@ -81,10 +103,63 @@ class HomeViewModel extends BaseViewModel {
     _discoverItems = [];
     _categories = [];
     _promotions = [];
+    _homeContent = null;
     _copy = {};
     _lastRefreshRequest = null;
     notifyListeners();
     await loadContent(force: true);
+  }
+
+  bool isHomeCardFavorite(String id) => _favoriteHomeCardIds.contains(id);
+
+  void toggleHomeCardFavorite(String id) {
+    if (!_favoriteHomeCardIds.add(id)) {
+      _favoriteHomeCardIds.remove(id);
+    }
+    notifyListeners();
+  }
+
+  void selectRating(String rating) {
+    _selectedRating = rating;
+    notifyListeners();
+  }
+
+  Destination? bookingDestinationFor(HomeEventDetail event) {
+    if (_destinations.isEmpty) return null;
+
+    final slug = event.bookingDestinationSlug.trim();
+    if (slug.isNotEmpty) {
+      final matches = _destinations.where((destination) {
+        return destination.slug.toLowerCase() == slug.toLowerCase();
+      });
+      if (matches.isNotEmpty) return matches.first;
+    }
+
+    return _destinations.first;
+  }
+
+  Destination? detailDestinationFor(HomeEventDetail event) {
+    final bookingDestination = bookingDestinationFor(event);
+    if (bookingDestination == null) return null;
+
+    return Destination(
+      id: bookingDestination.id,
+      slug: bookingDestination.slug,
+      title: event.title,
+      subtitle: event.subtitle,
+      summary: event.subtitle,
+      description: event.description,
+      imageUrl: event.imageUrl,
+      price: event.priceLabel,
+      priceFrom: event.priceFrom,
+      currencyCode: event.currencyCode,
+      rating: bookingDestination.rating,
+      bookingUrl: bookingDestination.bookingUrl,
+      websiteUrl: bookingDestination.websiteUrl,
+      openingHours: [
+        OpeningHours(day: event.dateLabel, time: 'See event schedule'),
+      ],
+    );
   }
 
   void _loadFromCache() {

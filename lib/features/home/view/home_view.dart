@@ -1,23 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
-import 'package:visit_app/data/models/category_item.dart';
-import 'package:visit_app/data/models/destination.dart';
-import 'package:visit_app/data/models/discover_item.dart';
+import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
-import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
-import 'package:visit_app/features/home/widgets/category_grid_section.dart';
-import 'package:visit_app/features/home/widgets/discover_more_section.dart';
-import 'package:visit_app/features/home/widgets/hero_discovery.dart';
-import 'package:visit_app/features/home/widgets/promo_card.dart';
-import 'package:visit_app/features/home/widgets/welcome_container.dart';
+import 'package:visit_app/features/home/widgets/home_content_sections.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
-import 'package:visit_app/features/search/view/search_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -25,19 +16,16 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
-    final selectedCity = context
-        .watch<MainTabsViewModel>()
-        .selectedRegion
-        .displayName;
+    final content = viewModel.homeContent;
 
-    if (viewModel.hasError && viewModel.destinations.isEmpty) {
+    if (viewModel.hasError && content == null) {
       return CustomErrorWidget(
         message: viewModel.errorMessage ?? 'Something went wrong.',
         onRetry: viewModel.loadContent,
       );
     }
 
-    if (viewModel.isLoading && viewModel.destinations.isEmpty) {
+    if (content == null) {
       return const _HomeSkeleton();
     }
 
@@ -50,322 +38,238 @@ class HomeView extends StatelessWidget {
           parent: BouncingScrollPhysics(),
         ),
         slivers: [
+          SliverToBoxAdapter(child: _HomeHeader(content: content)),
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Visit $selectedCity',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.headlineLarge?.copyWith(fontSize: 34),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    viewModel.text('home.hero.summary'),
-                    style: const TextStyle(color: AppColors.secondaryText),
-                  ),
-                ],
+            child: FeaturedCarouselSection(
+              items: content.featured,
+              onItemTap: (item) => _openFeaturedDetails(context, item),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: QuickAccessSection(
+              items: content.quickAccessItems,
+              onItemTap: (_) => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
               ),
             ),
           ),
           SliverToBoxAdapter(
-            child: HeroDiscovery(
-              destinations: viewModel.destinations,
-              onOpenDetails: (destination) =>
-                  _openDetails(context, destination, viewModel.copy),
+            child: SharqiaSignInCard(
+              cta: content.signInCta,
+              onPressed: () => AuthScreen.push(context),
             ),
           ),
           SliverToBoxAdapter(
-            child: _AuthAwareWelcome(homeViewModel: viewModel),
-          ),
-          if (viewModel.primaryPromotion != null)
-            SliverToBoxAdapter(
-              child: PromoCard(
-                promotion: viewModel.primaryPromotion!,
-                onCta: () => _handlePromoCta(
-                  context,
-                  viewModel.primaryPromotion!.ctaUrl,
-                ),
+            child: SharqiaPromoBanner(
+              banner: content.promoBanner,
+              onPressed: () => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
               ),
             ),
+          ),
           SliverToBoxAdapter(
-            child: DiscoverMoreSection(
-              title: viewModel.text('section.discoverMore'),
-              actionLabel: viewModel.text('action.seeAll'),
-              items: viewModel.discoverItems,
-              onViewAll: () => _openSearchView(context),
-              onItemTap: (item) => _openDiscoverItem(context, item, viewModel),
+            child: DiscoverNavigationSection(
+              title: content.labels.discoverMoreTitle,
+              items: content.discoverCards,
+              onItemTap: (_) => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
             ),
           ),
           SliverToBoxAdapter(
-            child: CategoryGridSection(
-              title: viewModel.text('section.planByCategory'),
-              categories: viewModel.categories,
-              onCategoryTap: (category) =>
-                  _openCategoryFilter(context, category, viewModel),
+            child: HomeCategoryButtonGrid(
+              title: content.labels.categoriesTitle,
+              items: content.categoryItems,
+              onItemTap: (_) => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 112)),
+          SliverToBoxAdapter(
+            child: EventCardListSection(
+              title: content.labels.whatsNewTitle,
+              actionLabel: content.labels.viewAllLabel,
+              items: content.whatsNew,
+              favoriteIds: viewModel.favoriteHomeCardIds,
+              onViewAll: () => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
+              onItemTap: (item) => _openEventDetails(context, item),
+              onFavoriteTap: viewModel.toggleHomeCardFavorite,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: EventCardListSection(
+              title: content.labels.eventsForYouTitle,
+              actionLabel: content.labels.viewAllLabel,
+              items: content.eventsForYou,
+              favoriteIds: viewModel.favoriteHomeCardIds,
+              onViewAll: () => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
+              onItemTap: (item) => _openEventDetails(context, item),
+              onFavoriteTap: viewModel.toggleHomeCardFavorite,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: OfferCardListSection(
+              title: content.labels.exploreOffersTitle,
+              actionLabel: content.labels.viewAllLabel,
+              items: content.offers,
+              onViewAll: () => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: AttractionCardListSection(
+              title: content.labels.exploreAttractionsTitle,
+              actionLabel: content.labels.viewAllLabel,
+              items: content.attractions,
+              onViewAll: () => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: ExperienceGridSection(
+              title: content.labels.findExperienceTitle,
+              items: content.experiences,
+              onItemTap: (_) => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: VisitStoreSection(
+              title: content.labels.visitStoreTitle,
+              subtitle: content.storeSubtitle,
+              actionLabel: content.labels.viewAllLabel,
+              products: content.products,
+              paymentLink: content.storePaymentLink,
+              onViewAll: () => _showPreparedAction(
+                context,
+                content.labels.preparedActionMessage,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: UtilityLinksSection(items: content.utilityLinks),
+          ),
+          SliverToBoxAdapter(
+            child: WhatsOnSection(
+              title: content.labels.whatsOnTitle,
+              items: content.whatsOn,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SocialFollowSection(
+              items: content.social,
+              followLabel: content.labels.followLabel,
+              title: content.labels.socialTitle,
+              headline: content.labels.socialHeadline,
+              subtitle: content.labels.socialSubtitle,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: HomeFooterSection(
+              footer: content.footer,
+              selectedRating: viewModel.selectedRating,
+              onRatingSelected: viewModel.selectRating,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  void _openDetails(
-    BuildContext context,
-    Destination destination,
-    Map<String, String> copy,
-  ) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            DestinationDetailView(destination: destination, copy: copy),
-      ),
-    );
+  void _openFeaturedDetails(BuildContext context, HomeFeatureCard item) {
+    _openEventDetail(context, HomeEventDetail.fromFeature(item));
   }
 
-  Future<void> _handlePromoCta(BuildContext context, String? ctaUrl) async {
-    if (ctaUrl == null || ctaUrl.isEmpty) return;
-    final uri = Uri.tryParse(ctaUrl);
-    if (uri != null) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  void _openEventDetails(BuildContext context, HomeEventCard item) {
+    _openEventDetail(context, HomeEventDetail.fromEvent(item));
+  }
+
+  void _openEventDetail(BuildContext context, HomeEventDetail event) {
+    final viewModel = context.read<HomeViewModel>();
+    final detailDestination = viewModel.detailDestinationFor(event);
+    if (detailDestination == null) {
+      _showPreparedAction(
+        context,
+        viewModel.homeContent?.labels.preparedActionMessage ?? '',
+      );
+      return;
     }
-  }
-
-  void _openSearchView(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const SearchView()));
-  }
-
-  void _openDiscoverItem(
-    BuildContext context,
-    DiscoverItem item,
-    HomeViewModel viewModel,
-  ) {
-    final match = viewModel.destinations
-        .where(
-          (d) =>
-              d.slug == item.slug ||
-              d.title.toLowerCase() == item.title.toLowerCase(),
-        )
-        .firstOrNull;
-
-    if (match != null) {
-      _openDetails(context, match, viewModel.copy);
-    } else {
-      _openSearchView(context);
-    }
-  }
-
-  void _openCategoryFilter(
-    BuildContext context,
-    CategoryItem category,
-    HomeViewModel viewModel,
-  ) {
-    final filtered = viewModel.destinations
-        .where(
-          (d) =>
-              d.slug.contains(category.slug) ||
-              d.title.toLowerCase().contains(category.label.toLowerCase()),
-        )
-        .toList();
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => _CategoryFilterView(
-          category: category,
-          destinations: filtered.isNotEmpty ? filtered : viewModel.destinations,
+        builder: (_) => DestinationDetailView(
+          destination: detailDestination,
           copy: viewModel.copy,
         ),
       ),
     );
   }
-}
 
-class _AuthAwareWelcome extends StatelessWidget {
-  const _AuthAwareWelcome({required this.homeViewModel});
-
-  final HomeViewModel homeViewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthViewModel>();
-    if (auth.isAuthenticated) {
-      return WelcomeContainer(
-        greeting: 'Hey, ${auth.currentUserDisplayName}',
-        summary: homeViewModel.text('welcome.summary').isNotEmpty
-            ? homeViewModel.text('welcome.summary')
-            : 'Ready to explore your next destination?',
-        ctaLabel: 'My Account',
-        onCta: () {
-          context.read<MainTabsViewModel>().openRoute('essentials');
-        },
-      );
-    }
-    return WelcomeContainer(
-      greeting: homeViewModel.text('welcome.greeting').isNotEmpty
-          ? homeViewModel.text('welcome.greeting')
-          : 'Welcome, Traveller',
-      summary: homeViewModel.text('welcome.summary').isNotEmpty
-          ? homeViewModel.text('welcome.summary')
-          : 'Sign in to save favourites, book tickets and unlock your personal AI concierge.',
-      ctaLabel: 'Sign In',
-      onCta: () => AuthScreen.push(context),
-    );
+  void _showPreparedAction(BuildContext context, String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
-class _CategoryFilterView extends StatelessWidget {
-  const _CategoryFilterView({
-    required this.category,
-    required this.destinations,
-    required this.copy,
-  });
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({required this.content});
 
-  final CategoryItem category;
-  final List<Destination> destinations;
-  final Map<String, String> copy;
+  final HomeContent content;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: category.color,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(category.icon, color: Colors.white, size: 16),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              category.label,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ],
-        ),
-      ),
-      body: destinations.isEmpty
-          ? const Center(
-              child: Text(
-                'No destinations found for this category.',
-                style: TextStyle(color: AppColors.secondaryText),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-              itemCount: destinations.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (context, index) {
-                final destination = destinations[index];
-                return _DestinationListTile(
-                  destination: destination,
-                  copy: copy,
-                );
-              },
-            ),
-    );
-  }
-}
+    final selectedCity = context
+        .watch<MainTabsViewModel>()
+        .selectedRegion
+        .displayName;
 
-class _DestinationListTile extends StatelessWidget {
-  const _DestinationListTile({required this.destination, required this.copy});
-
-  final Destination destination;
-  final Map<String, String> copy;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) =>
-              DestinationDetailView(destination: destination, copy: copy),
-        ),
-      ),
-      child: Container(
-        height: 100,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(20),
-              ),
-              child: SizedBox(
-                width: 100,
-                child: Image.network(
-                  destination.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: AppColors.border,
-                    child: const Icon(
-                      Icons.image_outlined,
-                      color: AppColors.mutedText,
-                    ),
-                  ),
-                ),
-              ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            content.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineLarge?.copyWith(fontSize: 34),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            selectedCity,
+            style: const TextStyle(
+              color: AppColors.fuchsia,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      destination.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.primaryText,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      destination.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.secondaryText,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.only(right: 14),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: AppColors.mutedText,
-                size: 16,
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            content.summary,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.secondaryText),
+          ),
+        ],
       ),
     );
   }
@@ -376,10 +280,10 @@ class _HomeSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        const SliverToBoxAdapter(
-          child: ShimmerLoading(
+    return const ShimmerLoading(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: Column(
@@ -394,36 +298,26 @@ class _HomeSkeleton extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 292,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              scrollDirection: Axis.horizontal,
-              itemCount: 3,
-              separatorBuilder: (_, _) => const SizedBox(width: 16),
-              itemBuilder: (_, _) => const ShimmerLoading(
-                child: Skeleton(width: 274, height: 292, radius: 28),
-              ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Skeleton(width: double.infinity, height: 250, radius: 28),
             ),
           ),
-        ),
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-            child: ShimmerLoading(
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
               child: Column(
                 children: [
-                  Skeleton(width: double.infinity, height: 92, radius: 24),
+                  Skeleton(width: double.infinity, height: 112, radius: 24),
                   SizedBox(height: 24),
-                  Skeleton(width: double.infinity, height: 164, radius: 28),
+                  Skeleton(width: double.infinity, height: 166, radius: 28),
                 ],
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

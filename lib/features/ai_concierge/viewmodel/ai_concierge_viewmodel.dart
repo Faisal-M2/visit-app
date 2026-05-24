@@ -37,9 +37,9 @@ class AiConciergeViewModel extends BaseViewModel {
       const ChatMessage(
         role: MessageRole.assistant,
         text:
-            'Hello! I\'m your Visit Al Ula AI Concierge. Ask me anything about '
+            'Hello! I\'m your Visit Sharqia AI Concierge. Ask me anything about '
             'destinations, activities, dining, transportation, or planning your '
-            'perfect trip to Al Ula.',
+            'perfect trip to Sharqia.',
       ),
     );
   }
@@ -80,7 +80,7 @@ class AiConciergeViewModel extends BaseViewModel {
         q.contains('visit')) {
       if (destinations.isNotEmpty) {
         final names = destinations.take(3).map((d) => d.title).join(', ');
-        return 'Some top destinations in Al Ula include: $names. Tap any destination card on the Home tab to explore details and book tickets.';
+        return 'Some top destinations in Sharqia include: $names. Tap any destination card on the Home tab to explore details and book tickets.';
       }
     }
     if (q.contains('ticket') || q.contains('book') || q.contains('entry')) {
@@ -96,9 +96,9 @@ class AiConciergeViewModel extends BaseViewModel {
         q.contains('uber') ||
         q.contains('careem') ||
         q.contains('how to get')) {
-      return 'You can use Uber or Careem for transportation around Al Ula. Tap "Getting There" on any destination detail page for directions.';
+      return 'You can use Uber or Careem for transportation around Sharqia. Tap "Getting There" on any destination detail page for directions.';
     }
-    return 'I\'m here to help you explore Al Ula! You can ask me about destinations, ticket booking, opening hours, prices, transportation, or activities. What would you like to know?';
+    return 'I\'m here to help you explore Sharqia! You can ask me about destinations, ticket booking, opening hours, prices, transportation, or activities. What would you like to know?';
   }
 
   void setLocale(String locale) {

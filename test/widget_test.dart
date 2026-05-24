@@ -17,7 +17,7 @@ void main() {
     SupabaseService.isSupabaseInitialized = true;
   });
 
-  testWidgets('Visit Al Ula app shell renders', (tester) async {
+  testWidgets('Visit Sharqia app shell renders', (tester) async {
     await tester.pumpWidget(const VisitAlUlaApp());
     await tester.pump();
 

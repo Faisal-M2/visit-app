@@ -1,16 +1,28 @@
-# visit_app
+# Visit Sharqia
 
-A new Flutter project.
+Flutter tourism app for browsing destinations, booking tickets, and managing QR passes.
 
-## Getting Started
+## Vercel Web Deployment
 
-This project is a starting point for a Flutter application.
+The project includes `vercel.json` and `scripts/vercel_build.sh` for Flutter web hosting on Vercel. The Vercel build script installs Flutter, creates the gitignored `.env` asset from Vercel environment variables, and builds `build/web`.
 
-A few resources to get you started if this is your first Flutter project:
+Set these Vercel environment variables before deploying:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `MOYASAR_PUBLISHABLE_KEY`
+- `MOYASAR_APPLE_PAY_MERCHANT_ID` optional for web
+- `MOYASAR_APPLE_PAY_LABEL` optional, defaults to `Visit Sharqia`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Vercel settings:
+
+- Framework preset: Other
+- Build command: `bash scripts/vercel_build.sh`
+- Output directory: `build/web`
+
+For local web verification:
+
+```bash
+flutter pub get
+flutter build web --release --base-href=/
+```

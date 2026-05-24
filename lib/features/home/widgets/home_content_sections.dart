@@ -1,0 +1,1532 @@
+import 'package:flutter/material.dart';
+import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/section_title.dart';
+import 'package:visit_app/data/models/home_content.dart';
+
+class FeaturedCarouselSection extends StatelessWidget {
+  const FeaturedCarouselSection({
+    super.key,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final List<HomeFeatureCard> items;
+  final ValueChanged<HomeFeatureCard> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final cardWidth = screenWidth.clamp(280.0, 430.0) - 42;
+
+    return SizedBox(
+      height: 232,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return GestureDetector(
+            onTap: () => onItemTap(item),
+            child: SizedBox(
+              width: cardWidth,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    NetworkImageFill(url: item.imageUrl),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0x22000000),
+                            Color(0x33000000),
+                            Color(0xEE000000),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 18,
+                      right: 18,
+                      bottom: 18,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.primaryText,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              height: 1.02,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            item.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.secondaryText,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class QuickAccessSection extends StatelessWidget {
+  const QuickAccessSection({
+    super.key,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final List<HomeQuickAccessItem> items;
+  final ValueChanged<HomeQuickAccessItem> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 102,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 20),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return GestureDetector(
+            onTap: () => onItemTap(item),
+            child: SizedBox(
+              width: 76,
+              child: Column(
+                children: [
+                  ClipOval(
+                    child: SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: NetworkImageFill(url: item.imageUrl),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    item.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class SharqiaSignInCard extends StatelessWidget {
+  const SharqiaSignInCard({
+    super.key,
+    required this.cta,
+    required this.onPressed,
+  });
+
+  final HomeSignInCta cta;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              cta.greeting,
+              style: const TextStyle(
+                color: AppColors.fuchsia,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              cta.title,
+              style: const TextStyle(
+                color: AppColors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              cta.summary,
+              style: const TextStyle(
+                color: AppColors.secondaryText,
+                fontSize: 13,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: onPressed,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.fuchsia,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 13,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(26),
+                ),
+              ),
+              child: Text(
+                cta.buttonLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SharqiaPromoBanner extends StatelessWidget {
+  const SharqiaPromoBanner({
+    super.key,
+    required this.banner,
+    required this.onPressed,
+  });
+
+  final HomePromoBanner banner;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 152),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFF063B72),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -56,
+              right: -16,
+              child: Container(
+                width: 158,
+                height: 158,
+                decoration: BoxDecoration(
+                  color: AppColors.blue.withValues(alpha: 0.32),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  banner.eyebrow,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  banner.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    height: 1.05,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  banner.summary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: onPressed,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.fuchsia,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                  child: Text(
+                    banner.buttonLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DiscoverNavigationSection extends StatelessWidget {
+  const DiscoverNavigationSection({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final String title;
+  final List<HomeNavigationCard> items;
+  final ValueChanged<HomeNavigationCard> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionShell(
+      title: title,
+      child: GridView.builder(
+        itemCount: items.length,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          mainAxisExtent: 96,
+        ),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return GestureDetector(
+            onTap: () => onItemTap(item),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NetworkImageFill(url: item.imageUrl),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x11000000), Color(0xDD000000)],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    bottom: 14,
+                    child: Row(
+                      children: [
+                        Icon(item.icon, color: Colors.white, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class HomeCategoryButtonGrid extends StatelessWidget {
+  const HomeCategoryButtonGrid({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final String title;
+  final List<HomeCategoryButton> items;
+  final ValueChanged<HomeCategoryButton> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionShell(
+      title: title,
+      child: GridView.builder(
+        itemCount: items.length,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 18,
+          mainAxisExtent: 100,
+        ),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return GestureDetector(
+            onTap: () => onItemTap(item),
+            child: Column(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: item.color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(item.icon, color: Colors.white, size: 26),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class EventCardListSection extends StatelessWidget {
+  const EventCardListSection({
+    super.key,
+    required this.title,
+    required this.actionLabel,
+    required this.items,
+    required this.favoriteIds,
+    required this.onViewAll,
+    required this.onItemTap,
+    required this.onFavoriteTap,
+  });
+
+  final String title;
+  final String actionLabel;
+  final List<HomeEventCard> items;
+  final Set<String> favoriteIds;
+  final VoidCallback onViewAll;
+  final ValueChanged<HomeEventCard> onItemTap;
+  final ValueChanged<String> onFavoriteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _HorizontalSection(
+      title: title,
+      actionLabel: actionLabel,
+      onViewAll: onViewAll,
+      height: 330,
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        return _EventCard(
+          item: item,
+          isFavorite: favoriteIds.contains(item.id),
+          onTap: () => onItemTap(item),
+          onFavoriteTap: () => onFavoriteTap(item.id),
+        );
+      },
+    );
+  }
+}
+
+class OfferCardListSection extends StatelessWidget {
+  const OfferCardListSection({
+    super.key,
+    required this.title,
+    required this.actionLabel,
+    required this.items,
+    required this.onViewAll,
+  });
+
+  final String title;
+  final String actionLabel;
+  final List<HomeOfferCard> items;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return _HorizontalSection(
+      title: title,
+      actionLabel: actionLabel,
+      onViewAll: onViewAll,
+      height: 326,
+      itemCount: items.length,
+      itemBuilder: (context, index) => _OfferCard(item: items[index]),
+    );
+  }
+}
+
+class AttractionCardListSection extends StatelessWidget {
+  const AttractionCardListSection({
+    super.key,
+    required this.title,
+    required this.actionLabel,
+    required this.items,
+    required this.onViewAll,
+  });
+
+  final String title;
+  final String actionLabel;
+  final List<HomeAttractionCard> items;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return _HorizontalSection(
+      title: title,
+      actionLabel: actionLabel,
+      onViewAll: onViewAll,
+      height: 312,
+      itemCount: items.length,
+      itemBuilder: (context, index) => _AttractionCard(item: items[index]),
+    );
+  }
+}
+
+class ExperienceGridSection extends StatelessWidget {
+  const ExperienceGridSection({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final String title;
+  final List<HomeExperienceCard> items;
+  final ValueChanged<HomeExperienceCard> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionShell(
+      title: title,
+      child: GridView.builder(
+        itemCount: items.length,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          mainAxisExtent: 126,
+        ),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return GestureDetector(
+            onTap: () => onItemTap(item),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NetworkImageFill(url: item.imageUrl),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0xDD000000)],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    bottom: 14,
+                    child: Text(
+                      item.title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class VisitStoreSection extends StatelessWidget {
+  const VisitStoreSection({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    required this.products,
+    required this.paymentLink,
+    required this.onViewAll,
+  });
+
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final List<HomeProductCard> products;
+  final String paymentLink;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionShell(
+      title: title,
+      actionLabel: actionLabel,
+      onViewAll: onViewAll,
+      subtitle: subtitle,
+      child: Column(
+        children: [
+          SizedBox(
+            height: 210,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: products.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, index) =>
+                  _ProductCard(product: products[index]),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              paymentLink,
+              style: const TextStyle(
+                color: AppColors.fuchsia,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class UtilityLinksSection extends StatelessWidget {
+  const UtilityLinksSection({super.key, required this.items});
+
+  final List<HomeUtilityLink> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+      child: Column(
+        children: items
+            .map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(item.icon, color: AppColors.fuchsia),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: const TextStyle(
+                            color: AppColors.primaryText,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: AppColors.mutedText,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}
+
+class WhatsOnSection extends StatelessWidget {
+  const WhatsOnSection({super.key, required this.title, required this.items});
+
+  final String title;
+  final List<HomeWhatsOnCard> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionShell(
+      title: title,
+      child: Column(
+        children: items
+            .map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: const TextStyle(
+                          color: AppColors.primaryText,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        item.description,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.secondaryText,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        item.linkLabel,
+                        style: const TextStyle(
+                          color: AppColors.fuchsia,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}
+
+class SocialFollowSection extends StatelessWidget {
+  const SocialFollowSection({
+    super.key,
+    required this.items,
+    required this.followLabel,
+    required this.title,
+    required this.headline,
+    required this.subtitle,
+  });
+
+  final List<HomeSocialLink> items;
+  final String followLabel;
+  final String title;
+  final String headline;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: AppColors.fuchsia,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              headline,
+              style: const TextStyle(
+                color: AppColors.primaryText,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: const TextStyle(color: AppColors.secondaryText),
+            ),
+            const SizedBox(height: 18),
+            ...items.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.fuchsia.withValues(
+                        alpha: 0.16,
+                      ),
+                      child: Icon(item.icon, color: AppColors.fuchsia),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.platform,
+                            style: const TextStyle(
+                              color: AppColors.primaryText,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            '${item.handle}, ${item.followers}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: () {},
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.fuchsia,
+                        side: const BorderSide(color: AppColors.fuchsia),
+                      ),
+                      child: Text(followLabel),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class HomeFooterSection extends StatelessWidget {
+  const HomeFooterSection({
+    super.key,
+    required this.footer,
+    required this.selectedRating,
+    required this.onRatingSelected,
+  });
+
+  final HomeFooterContent footer;
+  final String? selectedRating;
+  final ValueChanged<String> onRatingSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 112),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            footer.poweredBy,
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 64,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Center(
+              child: Text(
+                footer.partnerLogosLabel,
+                style: const TextStyle(color: AppColors.mutedText),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.storefront_outlined, color: AppColors.gold),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        footer.addBusinessTitle,
+                        style: const TextStyle(
+                          color: AppColors.primaryText,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        footer.addBusinessSubtitle,
+                        style: const TextStyle(
+                          color: AppColors.secondaryText,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: AppColors.mutedText,
+                  size: 16,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  footer.ratingTitle,
+                  style: const TextStyle(
+                    color: AppColors.primaryText,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  footer.ratingSubtitle,
+                  style: const TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: footer.ratingOptions.map((option) {
+                    final selected = selectedRating == option;
+                    return ChoiceChip(
+                      label: Text(option),
+                      selected: selected,
+                      onSelected: (_) => onRatingSelected(option),
+                      selectedColor: AppColors.fuchsia.withValues(alpha: 0.22),
+                      labelStyle: TextStyle(
+                        color: selected
+                            ? AppColors.primaryText
+                            : AppColors.secondaryText,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      side: BorderSide(
+                        color: selected ? AppColors.fuchsia : AppColors.border,
+                      ),
+                      backgroundColor: AppColors.background,
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            footer.copyright,
+            style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            footer.appVersion,
+            style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            footer.privacyPolicy,
+            style: const TextStyle(color: AppColors.fuchsia, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HorizontalSection extends StatelessWidget {
+  const _HorizontalSection({
+    required this.title,
+    required this.actionLabel,
+    required this.onViewAll,
+    required this.height,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onViewAll;
+  final double height;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    if (itemCount == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 0, 0),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: SectionTitle(
+              title: title,
+              action: actionLabel,
+              onAction: onViewAll,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: height,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: itemCount,
+              separatorBuilder: (_, _) => const SizedBox(width: 14),
+              itemBuilder: itemBuilder,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionShell extends StatelessWidget {
+  const _SectionShell({
+    required this.title,
+    required this.child,
+    this.actionLabel,
+    this.onViewAll,
+    this.subtitle,
+  });
+
+  final String title;
+  final Widget child;
+  final String? actionLabel;
+  final VoidCallback? onViewAll;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(title: title, action: actionLabel, onAction: onViewAll),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: const TextStyle(
+                color: AppColors.secondaryText,
+                fontSize: 13,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _EventCard extends StatelessWidget {
+  const _EventCard({
+    required this.item,
+    required this.isFavorite,
+    required this.onTap,
+    required this.onFavoriteTap,
+  });
+
+  final HomeEventCard item;
+  final bool isFavorite;
+  final VoidCallback onTap;
+  final VoidCallback onFavoriteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 252,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              child: SizedBox(
+                height: 138,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    NetworkImageFill(url: item.imageUrl),
+                    Positioned(
+                      left: 10,
+                      top: 10,
+                      child: _Badge(label: item.dateLabel),
+                    ),
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: IconButton.filledTonal(
+                        onPressed: onFavoriteTap,
+                        icon: Icon(
+                          isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                        ),
+                        color: isFavorite ? AppColors.fuchsia : Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: item.tags
+                        .map((tag) => _Tag(label: tag))
+                        .toList(growable: false),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.primaryText,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    item.description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 12,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OfferCard extends StatelessWidget {
+  const _OfferCard({required this.item});
+
+  final HomeOfferCard item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 252,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: SizedBox(
+              height: 132,
+              width: double.infinity,
+              child: NetworkImageFill(url: item.imageUrl),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Tag(label: item.category),
+                const SizedBox(height: 8),
+                Text(
+                  item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.primaryText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.priceLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (item.oldPriceLabel.isNotEmpty)
+                  Text(
+                    item.oldPriceLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.mutedText,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                Text(
+                  item.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 12,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttractionCard extends StatelessWidget {
+  const _AttractionCard({required this.item});
+
+  final HomeAttractionCard item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 252,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: SizedBox(
+              height: 136,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NetworkImageFill(url: item.imageUrl),
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    child: _Badge(label: item.badge),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Tag(label: item.category),
+                const SizedBox(height: 8),
+                Text(
+                  item.title,
+                  style: const TextStyle(
+                    color: AppColors.primaryText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.description,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 12,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({required this.product});
+
+  final HomeProductCard product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 160,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            child: SizedBox(
+              height: 118,
+              width: double.infinity,
+              child: NetworkImageFill(url: product.imageUrl),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.primaryText,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  product.priceLabel,
+                  style: const TextStyle(
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.fuchsia.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.fuchsia,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}

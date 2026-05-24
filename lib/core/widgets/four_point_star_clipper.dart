@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Reusable asymmetrical four-point star mask.
+/// Reusable Visit logo mask for brand-shaped image clips.
 class FourPointStarClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -8,11 +8,17 @@ class FourPointStarClipper extends CustomClipper<Path> {
     final h = size.height;
 
     return Path()
-      ..moveTo(w * 0.50, 0)
-      ..cubicTo(w * 0.58, h * 0.21, w * 0.68, h * 0.31, w, h * 0.42)
-      ..cubicTo(w * 0.77, h * 0.49, w * 0.68, h * 0.61, w * 0.60, h)
-      ..cubicTo(w * 0.46, h * 0.74, w * 0.35, h * 0.66, 0, h * 0.58)
-      ..cubicTo(w * 0.25, h * 0.45, w * 0.33, h * 0.34, w * 0.50, 0)
+      ..moveTo(w * 0.44, h * 0.04)
+      ..lineTo(w * 0.62, h * 0.04)
+      ..lineTo(w * 0.62, h * 0.40)
+      ..lineTo(w * 0.96, h * 0.40)
+      ..lineTo(w * 0.96, h * 0.58)
+      ..cubicTo(w * 0.76, h * 0.58, w * 0.58, h * 0.78, w * 0.58, h * 0.96)
+      ..lineTo(w * 0.40, h * 0.96)
+      ..lineTo(w * 0.40, h * 0.61)
+      ..lineTo(w * 0.07, h * 0.61)
+      ..lineTo(w * 0.07, h * 0.43)
+      ..cubicTo(w * 0.26, h * 0.43, w * 0.44, h * 0.24, w * 0.44, h * 0.04)
       ..close();
   }
 

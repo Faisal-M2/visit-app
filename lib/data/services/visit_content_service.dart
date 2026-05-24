@@ -34,29 +34,16 @@ class VisitContentService {
       final List<Destination> destinations = response
           .map((json) => Destination.fromJson(Map<String, dynamic>.from(json)))
           .toList();
+      final hydratedDestinations = await _applyOpeningHoursFallback(
+        destinations,
+        locale,
+      );
 
       await _cache.saveList(
         _localizedKey(_destinationsCacheKey, locale),
-        destinations
-            .map(
-              (d) => {
-                'id': d.id,
-                'slug': d.slug,
-                'title': d.title,
-                'subtitle': d.subtitle,
-                'summary': d.summary,
-                'description': d.description,
-                'image_url': d.imageUrl,
-                'price_from': d.priceFrom,
-                'currency_code': d.currencyCode,
-                'rating': d.rating,
-                'booking_url': d.bookingUrl,
-                'website_url': d.websiteUrl,
-              },
-            )
-            .toList(),
+        hydratedDestinations.map(_destinationToCacheJson).toList(),
       );
-      return destinations;
+      return hydratedDestinations;
     } catch (e) {
       // Fallback: query destinations and translations, then fetch images separately
       final destResponse =
@@ -85,9 +72,10 @@ class VisitContentService {
           await _supabaseService
                   .requireClient()
                   .from('media_assets')
-                  .select('entity_id, url')
+                  .select('entity_id, url, role, sort_order')
                   .eq('entity_type', 'destination')
-                  .eq('role', 'hero')
+                  .inFilter('role', ['hero', 'primary', 'thumbnail'])
+                  .order('sort_order')
               as List;
 
       // Map translations by destination_id
@@ -101,15 +89,26 @@ class VisitContentService {
       // Map media by entity_id
       final mediaMap = <String, String>{};
       for (final media in mediaResponse) {
-        mediaMap[media['entity_id'] as String] = media['url'] as String;
+        final entityId = media['entity_id'] as String?;
+        final url = media['url'] as String?;
+        if (entityId == null || url == null || url.trim().isEmpty) continue;
+
+        final role = media['role'] as String? ?? '';
+        final hasImage = mediaMap.containsKey(entityId);
+        if (!hasImage || role == 'hero') {
+          mediaMap[entityId] = url;
+        }
       }
       // Combine data
+      final mobileHoursMap = await _getMobileOpeningHoursBySlug(locale);
+
       final List<Destination> destinations = destResponse.map((json) {
         final destId = json['id'] as String;
         final trans = transMap[destId] ?? {};
+        final slug = json['slug'] as String? ?? '';
         return Destination.fromJson({
           'id': json['id'],
-          'slug': json['slug'],
+          'slug': slug,
           'title': trans['title'],
           'subtitle': trans['subtitle'],
           'summary': trans['summary'],
@@ -120,29 +119,13 @@ class VisitContentService {
           'rating': json['rating'],
           'booking_url': json['booking_url'],
           'website_url': json['website_url'],
+          'opening_hours': mobileHoursMap[slug],
         });
       }).toList();
 
       await _cache.saveList(
         _localizedKey(_destinationsCacheKey, locale),
-        destinations
-            .map(
-              (d) => {
-                'id': d.id,
-                'slug': d.slug,
-                'title': d.title,
-                'subtitle': d.subtitle,
-                'summary': d.summary,
-                'description': d.description,
-                'image_url': d.imageUrl,
-                'price_from': d.priceFrom,
-                'currency_code': d.currencyCode,
-                'rating': d.rating,
-                'booking_url': d.bookingUrl,
-                'website_url': d.websiteUrl,
-              },
-            )
-            .toList(),
+        destinations.map(_destinationToCacheJson).toList(),
       );
       return destinations;
     }
@@ -151,10 +134,18 @@ class VisitContentService {
   List<Destination> getCachedDestinations({String locale = 'en'}) {
     final cached = _cache.getList(_localizedKey(_destinationsCacheKey, locale));
     if (cached == null) return [];
-    return cached
+    final destinations = cached
         .whereType<Map>()
         .map((json) => Destination.fromJson(Map<String, dynamic>.from(json)))
         .toList();
+
+    if (destinations.any(
+      (destination) => destination.imageUrl.trim().isEmpty,
+    )) {
+      return [];
+    }
+
+    return destinations;
   }
 
   Future<List<DiscoverItem>> getDiscoverItems({String locale = 'en'}) async {
@@ -283,4 +274,115 @@ class VisitContentService {
   }
 
   String _localizedKey(String key, String locale) => '$key:$locale';
+
+  Future<List<DestinationInfoItem>> getDestinationInfoItems({
+    required String destinationSlug,
+    String locale = 'en',
+  }) async {
+    final response =
+        await _supabaseService
+                .requireClient()
+                .from('mobile_destination_info_items')
+                .select(
+                  'item_key, label, value, icon_key, action_label, action_query, sort_order',
+                )
+                .eq('destination_slug', destinationSlug)
+                .eq('locale', locale)
+                .order('sort_order')
+            as List;
+
+    return response
+        .map(
+          (json) =>
+              DestinationInfoItem.fromJson(Map<String, dynamic>.from(json)),
+        )
+        .where((item) => item.label.isNotEmpty && item.value.isNotEmpty)
+        .toList();
+  }
+
+  Map<String, dynamic> _destinationToCacheJson(Destination destination) {
+    return {
+      'id': destination.id,
+      'slug': destination.slug,
+      'title': destination.title,
+      'subtitle': destination.subtitle,
+      'summary': destination.summary,
+      'description': destination.description,
+      'image_url': destination.imageUrl,
+      'price_label': destination.price,
+      'price_from': destination.priceFrom,
+      'currency_code': destination.currencyCode,
+      'rating': destination.rating,
+      'booking_url': destination.bookingUrl,
+      'website_url': destination.websiteUrl,
+      'opening_hours': destination.openingHours
+          .map((hours) => {'day': hours.day, 'time': hours.time})
+          .toList(),
+    };
+  }
+
+  Future<List<Destination>> _applyOpeningHoursFallback(
+    List<Destination> destinations,
+    String locale,
+  ) async {
+    if (destinations.every(
+      (destination) => destination.openingHours.isNotEmpty,
+    )) {
+      return destinations;
+    }
+
+    final mobileHoursMap = await _getMobileOpeningHoursBySlug(locale);
+    if (mobileHoursMap.isEmpty) return destinations;
+
+    return destinations.map((destination) {
+      if (destination.openingHours.isNotEmpty) return destination;
+      final hours = mobileHoursMap[destination.slug];
+      if (hours == null || hours.isEmpty) return destination;
+      return _withOpeningHours(destination, hours);
+    }).toList();
+  }
+
+  Future<Map<String, List<dynamic>>> _getMobileOpeningHoursBySlug(
+    String locale,
+  ) async {
+    try {
+      final response =
+          await _supabaseService
+                  .requireClient()
+                  .from('mobile_destinations')
+                  .select('slug, opening_hours')
+                  .eq('locale', locale)
+              as List;
+
+      return {
+        for (final row in response)
+          if (row['slug'] is String && row['opening_hours'] is List)
+            row['slug'] as String: row['opening_hours'] as List,
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Destination _withOpeningHours(Destination destination, List<dynamic> hours) {
+    return Destination(
+      id: destination.id,
+      slug: destination.slug,
+      title: destination.title,
+      subtitle: destination.subtitle,
+      summary: destination.summary,
+      description: destination.description,
+      imageUrl: destination.imageUrl,
+      price: destination.price,
+      priceFrom: destination.priceFrom,
+      currencyCode: destination.currencyCode,
+      rating: destination.rating,
+      bookingUrl: destination.bookingUrl,
+      websiteUrl: destination.websiteUrl,
+      openingHours: hours
+          .whereType<Map>()
+          .map((item) => OpeningHours.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
+    );
+  }
 }

@@ -77,6 +77,7 @@ android/**/.cxx/
 ios/Pods/
 ios/.symlinks/
 ios/Flutter/Generated.xcconfig
+ios/Flutter/Secrets.xcconfig
 ios/Flutter/ephemeral/
 ios/Flutter/flutter_export_environment.sh
 ios/Runner/GeneratedPluginRegistrant.*
@@ -89,3 +90,6 @@ ios/**/*.p12
 .vscode/settings.json
 .vscode/launch.json
 .vscode/tasks.json
+
+# Vercel Flutter SDK cache used by scripts/vercel_build.sh
+.vercel_flutter/

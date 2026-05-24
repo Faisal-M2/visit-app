@@ -18,7 +18,7 @@ class MainTabsViewModel extends BaseViewModel {
   Map<String, String> _copy = {};
   int _currentIndex = 0;
   DateTime? _lastRefreshRequest;
-  SharqiaRegion _selectedRegion = SharqiaRegion.dammam;
+  SharqiaRegion _selectedRegion = SharqiaRegion.khobar;
   String _locale = 'en';
 
   List<NavigationItem> get navigationItems => _navigationItems;

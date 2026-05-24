@@ -33,10 +33,13 @@ class TicketWalletViewModel extends BaseViewModel {
 
   String text(String key) => _copy[key] ?? '';
 
-  Future<void> loadContent({bool force = false}) async {
+  Future<void> loadContent({
+    bool force = false,
+    bool bypassDebounce = false,
+  }) async {
     if (isLoading) return;
 
-    if (force && _lastRefreshRequest != null) {
+    if (force && !bypassDebounce && _lastRefreshRequest != null) {
       final elapsed = DateTime.now().difference(_lastRefreshRequest!);
       if (elapsed < refreshDebounce) return;
     }
@@ -68,7 +71,8 @@ class TicketWalletViewModel extends BaseViewModel {
     }
   }
 
-  Future<void> refreshData() => loadContent(force: true);
+  Future<void> refreshData({bool bypassDebounce = false}) =>
+      loadContent(force: true, bypassDebounce: bypassDebounce);
 
   Future<void> setLocale(String locale) async {
     if (_locale == locale) return;

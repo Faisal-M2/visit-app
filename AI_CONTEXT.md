@@ -1,8 +1,8 @@
-# Visit Al Ula — AI Context
+# Visit Sharqia — AI Context
 
 ## Identity
 Flutter tourism app (iOS/Android). Users browse destinations, buy tickets (Moyasar), view QR wallet, scan tickets.
-App name: `Visit Al Ula` | Package: `visit_app` | Dart SDK: ^3.9.2
+App name: `Visit Sharqia` | Package: `visit_app` | Dart SDK: ^3.9.2
 
 ## Stack
 | Concern | Library |
@@ -68,6 +68,10 @@ lib/
     tickets/               # wallet (QR) + scanner (camera)
     search/                # destination search
     placeholder/           # empty tab stub
+assets/
+  images/                  # general raster images
+  icons/                   # app-owned icon/image assets
+  logos/                   # brand/logo source files
 ```
 
 ## Data Models
@@ -92,6 +96,8 @@ Promotion { id, slug, eyebrow, title, summary, ctaLabel,
 
 DiscoverItem   // CMS content card
 NavigationItem // Dynamic tab config { routeKey, label, icon }
+HomeContent    // composite home page feed model backed by HomeContentRepository
+HomeEventDetail // event detail/booking projection for featured and event cards
 ```
 All JSON keys are snake_case. All fields have null-safe defaults in `fromJson`.
 
@@ -124,6 +130,14 @@ Each `get*` → writes to cache. Each `getCached*` → reads from Hive, returns 
 Default locale: `'en'`.
 Actual localized cache key format in code is `baseKey:locale`.
 
+### HomeContentRepository
+`HomeContentRepository.getHomeContent(locale)` returns the composite Home Page feed:
+featured carousel, quick-access circles, CTA, promo banner, discover navigation cards,
+category buttons, What’s New, Events for you, offers, attractions, experience cards,
+store products, utility links, What’s On, social links, and footer/rating content.
+Current implementation is `MockHomeContentRepository` so the UI is backend-replaceable
+without hard-coding feed content in widgets.
+
 ### TicketService — Supabase RPCs
 ```dart
 getMyTickets() → SELECT mobile_tickets ORDER BY created_at DESC (cache: visit_mobile_tickets)
@@ -150,11 +164,12 @@ State: `navigationItems`, `copy`, `currentIndex`, `locale`, `pageController(Page
 Auto-refresh on app resume if backgrounded ≥ 5 min (in `MainTabsView`).
 
 ### HomeViewModel
-State: `destinations`, `discoverItems`, `categories`, `promotions`, `copy`, `locale`.
-`loadContent({force})` → `Future.wait([5 fetches])`. Debounce 2s on force refresh.
+State: `destinations`, `discoverItems`, `categories`, `promotions`, `homeContent`, `copy`, `locale`.
+`loadContent({force})` → CMS fetches + `HomeContentRepository.getHomeContent()`. Debounce 2s on force refresh.
 Cache-first: Hive read → `notifyListeners()` → then network updates.
 `setLocale(locale)` → clears content/copy, resets debounce, refetches current locale.
 `text(key)` → `copy[key] ?? ''`.
+Also owns `homeContent`, home-card favorite state, and selected footer rating state.
 
 ### TicketWalletViewModel
 State: `tickets`, `copy`, `locale`, `isCreating`, `isRefreshingQr`.
@@ -186,7 +201,7 @@ essentials / profile / account → AccountView
 unknown route → PlaceholderView
 ```
 Bottom nav icons/labels come from `navigationItems` (Supabase CMS).
-Server "Essentials" tab is normalized to label "Profile".
+Server "Essentials" tab remains labelled "Essentials".
 `TicketScannerView` is NOT in the PageView — accessed separately from ticket wallet.
 `VisitTopAppBar` language icon opens a language sheet; selecting `en`/`ar` calls
 `setLocale()` on `MainTabsViewModel`, `HomeViewModel`, and `TicketWalletViewModel`.
@@ -202,7 +217,7 @@ Server "Essentials" tab is normalized to label "Profile".
 | `SectionTitle` | Section header text |
 | `BrandMark` | Logo/brand mark widget |
 | `AppBarIcon` | Circular icon button for app bar actions |
-| `FourPointStarClipper` | Custom star-shaped clip path |
+| `FourPointStarClipper` | Visit logo-shaped clip path for image masks |
 
 ## Theme & Colors
 Dark-only theme. Font: Arial. Primary: fuchsia `#E91EAA`. Secondary: gold `#D8A94E`.
@@ -251,6 +266,41 @@ Launch → MainTabsView (tabs load from CMS)
 - Map tab is still not implemented if CMS sends a `map` route.
 
 ## Recent Changes
+2026-05-23:
+- Fixed destination/event detail opening hours: `VisitContentService` now hydrates missing
+  destination hours from `mobile_destinations.opening_hours` by slug where available,
+  and `DestinationDetailView` shows a fallback schedule row instead of an empty section.
+- Completed the booking flow from event tap through the existing detail page: event cards
+  project event title/image/description/price/date onto the destination detail model while
+  keeping a real destination ID for ticket creation, `Book now!` opens auth if needed,
+  launches Moyasar for paid tickets, creates direct tickets for free entries, bypasses
+  ticket-wallet refresh debounce after payment, and returns the user to Essentials.
+- Restored featured/event card taps to the existing `DestinationDetailView` flow so the
+  full image detail page, action pills, sticky `Book now!` bar, Moyasar checkout, and
+  ticket-wallet refresh path are reused. Mock event content carries
+  `bookingDestinationSlug` so repository-backed events resolve to real destination IDs
+  until a dedicated event ticket backend exists.
+- Tightened Home Page vertical spacing between sections by reducing shared section shell,
+  horizontal list, quick-access, sign-in, social, footer, and card list spacing.
+- Rebuilt Home Page around `HomeContent`, `HomeContentRepository`, and reusable section
+  widgets for the featured carousel, quick circles, sign-in CTA, promo banner, discover
+  cards, category grid, event lists, offers, attractions, experiences, store, utility
+  links, What’s On, social follow card, and footer/rating card.
+- Added event detail placeholder navigation from featured/event cards, home-card favorite
+  toggling in `HomeViewModel`, prepared View all actions, and footer rating selection.
+- Changed default selected city to Khobar and kept the bottom navigation label as
+  Essentials to match the Visit Sharqia brief.
+- Renamed app-facing constants and platform display labels from Visit Al Ula to
+  Visit Sharqia.
+- Fixed hero card image loading resilience: `NetworkImageFill` now trims URLs, expands
+  images to the available card bounds, and shows a visible image fallback for empty or
+  failed URLs instead of a black card.
+- Destination cache now rejects stale cached destination rows that have empty `image_url`
+  values so the home screen refreshes from Supabase instead of keeping broken cached cards.
+- `VisitContentService` destination fallback now accepts destination media roles
+  `hero`, `primary`, and `thumbnail`, preferring `hero` when present, and preserves
+  price labels/opening hours in cached destination JSON.
+
 2026-05-22:
 - Initialized Git repository in `visit-app` (`git init`). No commit has been created yet.
   `.env` is ignored and `.env.example` documents required local env keys.
@@ -262,8 +312,15 @@ Launch → MainTabsView (tabs load from CMS)
 - Expanded `.gitignore` coverage for Flutter/Dart generated files, env variants, Supabase
   local state, Android/iOS local build/signing artifacts, and editor local config while
   keeping source files, `pubspec.lock`, `.env.example`, and the Android Gradle wrapper tracked.
-- Home page title now uses the selected city: `Visit <selected city>` instead of static
-  `Visit Al Ula`; title has line limits/ellipsis to avoid top-header overflow.
+- Added source asset folders and registered them in `pubspec.yaml`: `assets/images/`,
+  `assets/icons/`, and `assets/logos/`.
+- App bar brand mark now uses the black-background logo asset
+  `assets/logos/visit-logo-black-1080.png` clipped by `FourPointStarClipper`, avoiding
+  the white square artifact from the transparent PNG.
+- Discover image masks now use the same Visit logo/cross silhouette via
+  `FourPointStarClipper`.
+- Earlier Home page title used the selected city (`Visit <selected city>`) with
+  line limits/ellipsis to avoid top-header overflow.
 - Removed waving emoji from authenticated greeting (`Hey, <user>`).
 - Welcome card layout is responsive: CTA stacks vertically on narrow widths and text is
   line-limited to avoid pixel overflow.
