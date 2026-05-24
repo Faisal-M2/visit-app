@@ -96,22 +96,19 @@ class MockHomeContentRepository implements HomeContentRepository {
           id: 'see-do',
           title: 'See & Do',
           icon: Icons.explore_outlined,
-          imageUrl:
-              'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=500&q=80',
+          imageUrl: '$_visitImagesBase/image-05.jpeg',
         ),
         HomeNavigationCard(
           id: 'deals-offers',
           title: 'Deals & Offers',
           icon: Icons.local_offer_outlined,
-          imageUrl:
-              'https://images.unsplash.com/photo-1556742031-c6961e8560b0?auto=format&fit=crop&w=500&q=80',
+          imageUrl: '$_visitImagesBase/image-04.jpeg',
         ),
         HomeNavigationCard(
           id: 'itineraries',
           title: 'Itineraries',
           icon: Icons.route_outlined,
-          imageUrl:
-              'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=500&q=80',
+          imageUrl: '$_visitImagesBase/image-03.jpeg',
         ),
       ],
       categoryItems: const [
