@@ -159,10 +159,12 @@ class SharqiaSignInCard extends StatelessWidget {
     super.key,
     required this.cta,
     required this.onPressed,
+    this.greeting,
   });
 
   final HomeSignInCta cta;
   final VoidCallback onPressed;
+  final String? greeting;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +181,7 @@ class SharqiaSignInCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              cta.greeting,
+              greeting ?? cta.greeting,
               style: const TextStyle(
                 color: AppColors.fuchsia,
                 fontSize: 20,

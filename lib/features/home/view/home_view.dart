@@ -5,6 +5,7 @@ import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
+import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
@@ -57,6 +58,7 @@ class HomeView extends StatelessWidget {
           SliverToBoxAdapter(
             child: SharqiaSignInCard(
               cta: content.signInCta,
+              greeting: _homeGreeting(context),
               onPressed: () => AuthScreen.push(context),
             ),
           ),
@@ -225,6 +227,14 @@ class HomeView extends StatelessWidget {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _homeGreeting(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+    if (!auth.isAuthenticated) return 'Hello Guest';
+
+    final name = auth.currentUserDisplayName.trim();
+    return name.isEmpty ? 'Hello' : 'Hello $name';
   }
 }
 
