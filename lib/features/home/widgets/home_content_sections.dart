@@ -1232,9 +1232,9 @@ class _EventCard extends StatelessWidget {
                   children: [
                     NetworkImageFill(url: item.imageUrl),
                     Positioned(
-                      left: 10,
-                      top: 10,
-                      child: _Badge(label: item.dateLabel),
+                      left: 0,
+                      bottom: 0,
+                      child: _DateRangeBadge(label: item.dateLabel),
                     ),
                     Positioned(
                       right: 8,
@@ -1537,6 +1537,105 @@ class _Badge extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DateRangeBadge extends StatelessWidget {
+  const _DateRangeBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final dates = _parseDateRange(label);
+    if (dates == null) return _Badge(label: label);
+
+    return Container(
+      height: 52,
+      decoration: const BoxDecoration(color: AppColors.fuchsia),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _DateTile(day: dates.startDay, month: dates.startMonth),
+          Container(
+            width: 1,
+            height: 34,
+            color: Colors.white.withValues(alpha: 0.28),
+          ),
+          _DateTile(day: dates.endDay, month: dates.endMonth),
+        ],
+      ),
+    );
+  }
+
+  _DateRange? _parseDateRange(String value) {
+    final match = RegExp(
+      r'^\s*(\d{1,2})\s+([A-Za-z]+)\s+to\s+(\d{1,2})\s+([A-Za-z]+)\s*$',
+      caseSensitive: false,
+    ).firstMatch(value);
+    if (match == null) return null;
+
+    return _DateRange(
+      startDay: match.group(1)!,
+      startMonth: match.group(2)!,
+      endDay: match.group(3)!,
+      endMonth: match.group(4)!,
+    );
+  }
+}
+
+class _DateTile extends StatelessWidget {
+  const _DateTile({required this.day, required this.month});
+
+  final String day;
+  final String month;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 38,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            day,
+            maxLines: 1,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              height: 1,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            month,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 8,
+              fontWeight: FontWeight.w800,
+              height: 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DateRange {
+  const _DateRange({
+    required this.startDay,
+    required this.startMonth,
+    required this.endDay,
+    required this.endMonth,
+  });
+
+  final String startDay;
+  final String startMonth;
+  final String endDay;
+  final String endMonth;
 }
 
 class _Tag extends StatelessWidget {
