@@ -23,12 +23,12 @@ class VisitContentService {
 
   Future<List<Destination>> getDestinations({String locale = 'en'}) async {
     try {
-      // Query destinations with translations and images using raw SQL via PostgREST
       final response =
-          await _supabaseService.requireClient().rpc(
-                'get_destinations_with_images',
-                params: {'p_locale': locale},
-              )
+          await _supabaseService
+                  .requireClient()
+                  .from('mobile_destinations')
+                  .select()
+                  .eq('locale', locale)
               as List;
 
       final List<Destination> destinations = response
@@ -151,11 +151,9 @@ class VisitContentService {
   Future<List<DiscoverItem>> getDiscoverItems({String locale = 'en'}) async {
     final response = await _supabaseService
         .requireClient()
-        .from('mobile_discover_items')
-        .select(
-          'id, slug, image_url, sort_order, mobile_discover_item_translations!inner(title, subtitle, description)',
-        )
-        .eq('mobile_discover_item_translations.locale', locale)
+        .from('mobile_discover')
+        .select('id, slug, title, image_url, sort_order')
+        .eq('locale', locale)
         .order('sort_order');
 
     await _cache.saveList(_localizedKey(_discoverCacheKey, locale), response);
@@ -176,11 +174,9 @@ class VisitContentService {
   Future<List<CategoryItem>> getCategories({String locale = 'en'}) async {
     final response = await _supabaseService
         .requireClient()
-        .from('categories')
-        .select(
-          'id, slug, icon, sort_order, category_translations!inner(label, description)',
-        )
-        .eq('category_translations.locale', locale)
+        .from('mobile_categories')
+        .select('id, slug, icon_key, label, color_hex, sort_order')
+        .eq('locale', locale)
         .order('sort_order');
 
     await _cache.saveList(_localizedKey(_categoriesCacheKey, locale), response);
@@ -203,12 +199,9 @@ class VisitContentService {
   }) async {
     final response = await _supabaseService
         .requireClient()
-        .from('mobile_navigation_items')
-        .select(
-          'id, route_key, is_visible, sort_order, mobile_navigation_item_translations!inner(label, subtitle)',
-        )
-        .eq('mobile_navigation_item_translations.locale', locale)
-        .eq('is_visible', true)
+        .from('mobile_navigation')
+        .select('id, route_key, label, title, subtitle, icon_key, sort_order')
+        .eq('locale', locale)
         .order('sort_order');
 
     await _cache.saveList(_localizedKey(_navigationCacheKey, locale), response);
@@ -229,12 +222,11 @@ class VisitContentService {
   Future<List<Promotion>> getPromotions({String locale = 'en'}) async {
     final response = await _supabaseService
         .requireClient()
-        .from('promotions')
+        .from('mobile_promotions')
         .select(
-          'id, slug, image_url, sort_order, is_active, promotion_translations!inner(title, description, cta_text)',
+          'id, slug, eyebrow, title, summary, cta_label, discount_percent, accent_color, cta_url, sort_order',
         )
-        .eq('promotion_translations.locale', locale)
-        .eq('is_active', true)
+        .eq('locale', locale)
         .order('sort_order');
 
     await _cache.saveList(_localizedKey(_promotionsCacheKey, locale), response);
@@ -255,7 +247,7 @@ class VisitContentService {
   Future<Map<String, String>> getCopy({String locale = 'en'}) async {
     final response = await _supabaseService
         .requireClient()
-        .from('ui_translations')
+        .from('mobile_copy')
         .select('key,value')
         .eq('locale', locale);
 
