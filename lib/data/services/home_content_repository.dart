@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/data/models/home_content.dart';
 
+const String _visitImagesBase =
+    'https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/incoming';
+
 abstract class HomeContentRepository {
   Future<HomeContent> getHomeContent({String locale = 'en'});
 }
@@ -28,8 +31,7 @@ class MockHomeContentRepository implements HomeContentRepository {
           priceFrom: 120,
           currencyCode: 'SAR',
           bookingDestinationSlug: 'khobar-corniche',
-          imageUrl:
-              'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
+          imageUrl: '$_visitImagesBase/image-01.jpeg',
         ),
         HomeFeatureCard(
           id: 'ithra-short-play-contest',
@@ -43,16 +45,14 @@ class MockHomeContentRepository implements HomeContentRepository {
           priceFrom: 95,
           currencyCode: 'SAR',
           bookingDestinationSlug: 'khobar-corniche',
-          imageUrl:
-              'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1200&q=80',
+          imageUrl: '$_visitImagesBase/image-07.jpeg',
         ),
       ],
       quickAccessItems: const [
         HomeQuickAccessItem(
           id: 'khobar-season',
           label: 'Khobar Season',
-          imageUrl:
-              'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=400&q=80',
+          imageUrl: '$_visitImagesBase/image-23.jpeg',
         ),
         HomeQuickAccessItem(
           id: 'qatif-season',
@@ -63,14 +63,12 @@ class MockHomeContentRepository implements HomeContentRepository {
         HomeQuickAccessItem(
           id: 'ithra-festival',
           label: 'Ithra Festival',
-          imageUrl:
-              'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=400&q=80',
+          imageUrl: '$_visitImagesBase/image-05.jpeg',
         ),
         HomeQuickAccessItem(
           id: 'salt-al-bahar',
           label: 'Salt Al Bahar',
-          imageUrl:
-              'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80',
+          imageUrl: '$_visitImagesBase/image-22.jpeg',
         ),
       ],
       signInCta: const HomeSignInCta(
@@ -84,6 +82,7 @@ class MockHomeContentRepository implements HomeContentRepository {
         title: 'Enjoy up to 45% off',
         summary: 'Best deals and offerings to amazing destinations',
         buttonLabel: 'Get it now',
+        imageUrl: '$_visitImagesBase/image-11.jpeg',
       ),
       discoverCards: const [
         HomeNavigationCard(

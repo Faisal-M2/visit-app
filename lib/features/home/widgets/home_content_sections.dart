@@ -248,84 +248,115 @@ class SharqiaPromoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 152),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFF063B72),
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: Stack(
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Positioned(
-              top: -56,
-              right: -16,
-              child: Container(
-                width: 158,
-                height: 158,
-                decoration: BoxDecoration(
-                  color: AppColors.blue.withValues(alpha: 0.32),
-                  shape: BoxShape.circle,
-                ),
+            SizedBox(
+              height: 242,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NetworkImageFill(url: banner.imageUrl),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x44000000),
+                          Color(0x00000000),
+                          Color(0x55000000),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: const Alignment(0, 0.72),
+                    child: FilledButton(
+                      onPressed: onPressed,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.fuchsia,
+                        foregroundColor: Colors.white,
+                        fixedSize: const Size(156, 44),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        banner.buttonLabel,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Stack(
+              clipBehavior: Clip.none,
               children: [
-                Text(
-                  banner.eyebrow,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(12, 16, 20, 16),
+                  color: const Color(0xFF3C79D0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        banner.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        banner.summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          height: 1.25,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  banner.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    height: 1.05,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  banner.summary,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: onPressed,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.fuchsia,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
+                Positioned(
+                  right: -48,
+                  top: -74,
+                  child: Container(
+                    width: 144,
+                    height: 144,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF3C79D0),
+                      shape: BoxShape.circle,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
                   ),
-                  child: Text(
-                    banner.buttonLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                Positioned(
+                  right: -88,
+                  top: -2,
+                  child: Container(
+                    width: 176,
+                    height: 176,
+                    decoration: const BoxDecoration(
+                      color: AppColors.background,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ],
             ),
           ],
-        ),
       ),
     );
   }
