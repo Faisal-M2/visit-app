@@ -24,5 +24,5 @@ For local web verification:
 
 ```bash
 flutter pub get
-flutter build web --release --base-href=/
+flutter build web --release --base-href=/ --pwa-strategy=none
 ```

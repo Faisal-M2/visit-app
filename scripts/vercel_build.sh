@@ -32,7 +32,7 @@ ENV
 
 flutter pub get
 
-build_args=(--release --base-href=/)
+build_args=(--release --base-href=/ --pwa-strategy=none)
 
 if [[ -n "${MOYASAR_PUBLISHABLE_KEY:-}" ]]; then
   build_args+=("--dart-define=MOYASAR_PUBLISHABLE_KEY=${MOYASAR_PUBLISHABLE_KEY}")
