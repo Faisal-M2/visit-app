@@ -111,9 +111,9 @@ class QuickAccessSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: 102,
+      height: 112,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: items.length,
