@@ -1212,28 +1212,27 @@ class HomeFooterSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: footer.ratingOptions.map((option) {
-                    final selected = selectedRating == option;
-                    return ChoiceChip(
-                      label: Text(option),
-                      selected: selected,
-                      onSelected: (_) => onRatingSelected(option),
-                      selectedColor: AppColors.fuchsia.withValues(alpha: 0.22),
-                      labelStyle: TextStyle(
-                        color: selected
-                            ? AppColors.primaryText
-                            : AppColors.secondaryText,
-                        fontWeight: FontWeight.w700,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(5, (index) {
+                    final starValue = (index + 1).toString();
+                    final filled = selectedRating != null &&
+                        int.tryParse(selectedRating!) != null &&
+                        index < int.parse(selectedRating!);
+                    return GestureDetector(
+                      onTap: () => onRatingSelected(starValue),
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Icon(
+                          filled
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color: filled ? AppColors.gold : AppColors.mutedText,
+                          size: 36,
+                        ),
                       ),
-                      side: BorderSide(
-                        color: selected ? AppColors.fuchsia : AppColors.border,
-                      ),
-                      backgroundColor: AppColors.background,
                     );
-                  }).toList(),
+                  }),
                 ),
               ],
             ),
