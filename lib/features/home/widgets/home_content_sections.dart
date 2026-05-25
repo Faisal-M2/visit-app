@@ -1446,12 +1446,12 @@ class _PriceBadge extends StatelessWidget {
 class _PriceBadgeClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
-    const curveDepth = 28.0;
+    const cut = 22.0;
 
     return Path()
       ..moveTo(0, size.height)
-      ..lineTo(0, curveDepth)
-      ..quadraticBezierTo(0, 0, curveDepth, 0)
+      ..lineTo(0, cut)
+      ..lineTo(cut, 0)
       ..lineTo(size.width, 0)
       ..lineTo(size.width, size.height)
       ..close();
