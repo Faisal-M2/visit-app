@@ -1458,6 +1458,7 @@ class _PriceBadgeClipper extends CustomClipper<Path> {
         size.width - curveDepth,
         size.height,
       )
+      ..lineTo(0, size.height)
       ..close();
   }
 
