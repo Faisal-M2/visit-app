@@ -1447,15 +1447,16 @@ class _PriceBadgeClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     const curveDepth = 24.0;
+    final curveStartX = size.width - curveDepth;
 
     return Path()
       ..moveTo(0, 0)
       ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height - curveDepth)
+      ..lineTo(size.width, size.height * 0.28)
       ..quadraticBezierTo(
-        size.width - 3,
-        size.height,
-        size.width - curveDepth,
+        curveStartX + 3,
+        size.height * 0.42,
+        curveStartX,
         size.height,
       )
       ..lineTo(0, size.height)
