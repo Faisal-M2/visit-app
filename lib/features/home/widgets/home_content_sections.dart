@@ -1549,21 +1549,21 @@ class _DateRangeBadge extends StatelessWidget {
     final dates = _parseDateRange(label);
     if (dates == null) return _Badge(label: label);
 
-    return Container(
-      height: 52,
-      color: AppColors.fuchsia,
-      child: ClipPath(
-        clipper: _DateRangeBadgeClipper(),
-        child: Container(
-          width: 108,
-          height: 52,
-          color: AppColors.fuchsia,
-          padding: const EdgeInsets.only(right: 16),
-          child: Row(
-            children: [
-              _DateTile(day: dates.startDay, month: dates.startMonth),
-              const Text(
+    return ClipPath(
+      clipper: _DateRangeBadgeClipper(),
+      child: Container(
+        width: 122,
+        height: 52,
+        color: AppColors.fuchsia,
+        padding: const EdgeInsets.only(right: 24),
+        child: Row(
+          children: [
+            _DateTile(day: dates.startDay, month: dates.startMonth),
+            const SizedBox(
+              width: 16,
+              child: Text(
                 'to',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 10,
@@ -1571,9 +1571,9 @@ class _DateRangeBadge extends StatelessWidget {
                   height: 1,
                 ),
               ),
-              _DateTile(day: dates.endDay, month: dates.endMonth),
-            ],
-          ),
+            ),
+            _DateTile(day: dates.endDay, month: dates.endMonth),
+          ],
         ),
       ),
     );
