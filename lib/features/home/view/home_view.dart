@@ -39,15 +39,16 @@ class HomeView extends StatelessWidget {
           parent: BouncingScrollPhysics(),
         ),
         slivers: [
-          SliverToBoxAdapter(child: _HomeHeader(content: content)),
-          SliverToBoxAdapter(
-            child: FeaturedCarouselSection(
+          _homeSection(_HomeHeader(content: content), bottom: 18),
+          _homeSection(
+            FeaturedCarouselSection(
               items: content.featured,
               onItemTap: (item) => _openFeaturedDetails(context, item),
             ),
+            bottom: 20,
           ),
-          SliverToBoxAdapter(
-            child: QuickAccessSection(
+          _homeSection(
+            QuickAccessSection(
               items: content.quickAccessItems,
               onItemTap: (_) => _showPreparedAction(
                 context,
@@ -55,15 +56,15 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: SharqiaSignInCard(
+          _homeSection(
+            SharqiaSignInCard(
               cta: content.signInCta,
               greeting: _homeGreeting(context),
               onPressed: () => AuthScreen.push(context),
             ),
           ),
-          SliverToBoxAdapter(
-            child: SharqiaPromoBanner(
+          _homeSection(
+            SharqiaPromoBanner(
               banner: content.promoBanner,
               onPressed: () => _showPreparedAction(
                 context,
@@ -71,8 +72,8 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: DiscoverNavigationSection(
+          _homeSection(
+            DiscoverNavigationSection(
               title: content.labels.discoverMoreTitle,
               items: content.discoverCards,
               onItemTap: (_) => _showPreparedAction(
@@ -81,8 +82,8 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: HomeCategoryButtonGrid(
+          _homeSection(
+            HomeCategoryButtonGrid(
               title: content.labels.categoriesTitle,
               items: content.categoryItems,
               onItemTap: (_) => _showPreparedAction(
@@ -91,8 +92,8 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: EventCardListSection(
+          _homeSection(
+            EventCardListSection(
               title: content.labels.whatsNewTitle,
               actionLabel: content.labels.viewAllLabel,
               items: content.whatsNew,
@@ -105,8 +106,8 @@ class HomeView extends StatelessWidget {
               onFavoriteTap: viewModel.toggleHomeCardFavorite,
             ),
           ),
-          SliverToBoxAdapter(
-            child: EventCardListSection(
+          _homeSection(
+            EventCardListSection(
               title: content.labels.eventsForYouTitle,
               actionLabel: content.labels.viewAllLabel,
               items: content.eventsForYou,
@@ -119,8 +120,8 @@ class HomeView extends StatelessWidget {
               onFavoriteTap: viewModel.toggleHomeCardFavorite,
             ),
           ),
-          SliverToBoxAdapter(
-            child: OfferCardListSection(
+          _homeSection(
+            OfferCardListSection(
               title: content.labels.exploreOffersTitle,
               actionLabel: content.labels.viewAllLabel,
               items: content.offers,
@@ -130,8 +131,8 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: AttractionCardListSection(
+          _homeSection(
+            AttractionCardListSection(
               title: content.labels.exploreAttractionsTitle,
               actionLabel: content.labels.viewAllLabel,
               items: content.attractions,
@@ -141,8 +142,8 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: ExperienceGridSection(
+          _homeSection(
+            ExperienceGridSection(
               title: content.labels.findExperienceTitle,
               items: content.experiences,
               onItemTap: (_) => _showPreparedAction(
@@ -151,8 +152,8 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: VisitStoreSection(
+          _homeSection(
+            VisitStoreSection(
               title: content.labels.visitStoreTitle,
               subtitle: content.storeSubtitle,
               actionLabel: content.labels.viewAllLabel,
@@ -164,17 +165,15 @@ class HomeView extends StatelessWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: UtilityLinksSection(items: content.utilityLinks),
-          ),
-          SliverToBoxAdapter(
-            child: WhatsOnSection(
+          _homeSection(UtilityLinksSection(items: content.utilityLinks)),
+          _homeSection(
+            WhatsOnSection(
               title: content.labels.whatsOnTitle,
               items: content.whatsOn,
             ),
           ),
-          SliverToBoxAdapter(
-            child: SocialFollowSection(
+          _homeSection(
+            SocialFollowSection(
               items: content.social,
               followLabel: content.labels.followLabel,
               title: content.labels.socialTitle,
@@ -236,6 +235,15 @@ class HomeView extends StatelessWidget {
     final name = auth.currentUserDisplayName.trim();
     return name.isEmpty ? 'Hello' : 'Hello $name';
   }
+}
+
+SliverToBoxAdapter _homeSection(Widget child, {double bottom = 24}) {
+  return SliverToBoxAdapter(
+    child: Padding(
+      padding: EdgeInsets.only(bottom: bottom),
+      child: child,
+    ),
+  );
 }
 
 class _HomeHeader extends StatelessWidget {
