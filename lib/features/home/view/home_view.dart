@@ -242,6 +242,8 @@ class _HomeHeader extends StatelessWidget {
   const _HomeHeader({required this.content});
 
   final HomeContent content;
+  static const String _wordmarkAsset =
+      'assets/logos/visit-sharqia-wordmark.png';
 
   @override
   Widget build(BuildContext context) {
@@ -255,15 +257,27 @@ class _HomeHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            content.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineLarge?.copyWith(fontSize: 34),
+          Semantics(
+            label: content.title,
+            child: SizedBox(
+              width: 250,
+              height: 78,
+              child: Image.asset(
+                _wordmarkAsset,
+                fit: BoxFit.contain,
+                alignment: Alignment.centerLeft,
+                errorBuilder: (_, _, _) => Text(
+                  content.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineLarge?.copyWith(fontSize: 34),
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
           Text(
             selectedCity,
             style: const TextStyle(
