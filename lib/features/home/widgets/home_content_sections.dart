@@ -1311,72 +1311,154 @@ class _OfferCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            child: SizedBox(
-              height: 132,
-              width: double.infinity,
-              child: NetworkImageFill(url: item.imageUrl),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Tag(label: item.category),
-                const SizedBox(height: 8),
-                Text(
-                  item.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.primaryText,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  item.priceLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.gold,
-                    fontWeight: FontWeight.w900,
-                  ),
+                child: SizedBox(
+                  height: 132,
+                  width: double.infinity,
+                  child: NetworkImageFill(url: item.imageUrl),
                 ),
-                if (item.oldPriceLabel.isNotEmpty)
-                  Text(
-                    item.oldPriceLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.mutedText,
-                      decoration: TextDecoration.lineThrough,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Tag(label: item.category),
+                    const SizedBox(height: 18),
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.primaryText,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
-                  ),
-                const SizedBox(height: 8),
-                Text(
-                  item.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 12,
-                    height: 1.25,
-                  ),
+                    const SizedBox(height: 8),
+                    Text(
+                      item.description,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.secondaryText,
+                        fontSize: 12,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+            ],
+          ),
+          Positioned(
+            right: 0,
+            top: 108,
+            child: _PriceBadge(
+              priceLabel: item.priceLabel,
+              oldPriceLabel: item.oldPriceLabel,
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _PriceBadge extends StatelessWidget {
+  const _PriceBadge({required this.priceLabel, required this.oldPriceLabel});
+
+  final String priceLabel;
+  final String oldPriceLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final price = priceLabel.replaceFirst(
+      RegExp(r'^Starting from\s+', caseSensitive: false),
+      '',
+    );
+
+    return ClipPath(
+      clipper: _PriceBadgeClipper(),
+      child: Container(
+        width: 118,
+        height: 56,
+        color: AppColors.fuchsia,
+        padding: const EdgeInsets.fromLTRB(30, 8, 10, 7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'Starting from',
+              maxLines: 1,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 8,
+                fontWeight: FontWeight.w600,
+                height: 1,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              price,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                height: 1,
+              ),
+            ),
+            if (oldPriceLabel.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                oldPriceLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                  decoration: TextDecoration.lineThrough,
+                  decorationColor: Colors.white70,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PriceBadgeClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    const curveDepth = 28.0;
+
+    return Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, curveDepth)
+      ..quadraticBezierTo(0, 0, curveDepth, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _AttractionCard extends StatelessWidget {
