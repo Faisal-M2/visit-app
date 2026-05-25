@@ -1361,8 +1361,8 @@ class _OfferCard extends StatelessWidget {
             ],
           ),
           Positioned(
-            right: 0,
-            top: 108,
+            right: 14,
+            top: 104,
             child: _PriceBadge(
               priceLabel: item.priceLabel,
               oldPriceLabel: item.oldPriceLabel,
@@ -1390,10 +1390,10 @@ class _PriceBadge extends StatelessWidget {
     return ClipPath(
       clipper: _PriceBadgeClipper(),
       child: Container(
-        width: 118,
-        height: 56,
+        width: 112,
+        height: 54,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.fromLTRB(30, 8, 10, 7),
+        padding: const EdgeInsets.fromLTRB(24, 8, 18, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1446,14 +1446,20 @@ class _PriceBadge extends StatelessWidget {
 class _PriceBadgeClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
-    const cut = 22.0;
+    const curveDepth = 24.0;
 
     return Path()
       ..moveTo(0, size.height)
-      ..lineTo(0, cut)
-      ..lineTo(cut, 0)
+      ..lineTo(0, curveDepth)
+      ..quadraticBezierTo(3, 0, curveDepth, 0)
       ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
+      ..lineTo(size.width, size.height - curveDepth)
+      ..quadraticBezierTo(
+        size.width - 3,
+        size.height,
+        size.width - curveDepth,
+        size.height,
+      )
       ..close();
   }
 
