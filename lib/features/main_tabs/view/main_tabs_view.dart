@@ -5,7 +5,6 @@ import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/core/widgets/visit_top_app_bar.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
-import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
@@ -100,9 +99,29 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
+  static const _hiddenRouteKeys = {'map', 'ai_concierge', 'ai-concierge', 'concierge'};
+
+  static final _profileItem = NavigationItem(
+    icon: Icons.person_outline_rounded,
+    routeKey: 'profile',
+    label: 'Profile',
+    title: 'Profile',
+    subtitle: '',
+  );
+
   /// Build nav items in display order. The list is reversed so Home appears on the left.
   List<NavigationItem> _buildNavItems(MainTabsViewModel viewModel) {
-    return viewModel.navigationItems.reversed.toList();
+    final filtered = viewModel.navigationItems
+        .where((item) => !_hiddenRouteKeys.contains(item.routeKey.toLowerCase()))
+        .toList();
+    final reversed = filtered.reversed.toList();
+    final alreadyHasProfile = reversed.any(
+      (item) => item.routeKey.toLowerCase() == 'profile' ||
+                 item.routeKey.toLowerCase() == 'essentials' ||
+                 item.routeKey.toLowerCase() == 'account',
+    );
+    if (!alreadyHasProfile) reversed.add(_profileItem);
+    return reversed;
   }
 
   /// Build one page per nav item in the same order as the server returned them.
@@ -111,9 +130,6 @@ class _MainTabsViewState extends State<MainTabsView>
       final key = item.routeKey.toLowerCase();
       return switch (key) {
         'home' => const HomeView(),
-        'ai_concierge' ||
-        'ai-concierge' ||
-        'concierge' => const SafeArea(child: AiConciergeView()),
         'favorites' || 'favourites' => const FavoritesView(),
         'essentials' ||
         'profile' ||
