@@ -127,32 +127,31 @@ class QuickAccessSection extends StatelessWidget {
               width: 76,
               child: Column(
                 children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    padding: EdgeInsets.all(selected ? 3 : 0),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected
-                            ? AppColors.fuchsia
-                            : Colors.transparent,
-                        width: 2,
+                  SizedBox(
+                    width: 68,
+                    height: 68,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeInOut,
+                      padding: EdgeInsets.all(selected ? 4 : 0),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.fuchsia
+                              : Colors.transparent,
+                          width: 2.5,
+                        ),
                       ),
-                    ),
-                    child: ClipOval(
-                      child: SizedBox(
-                        width: selected ? 58 : 64,
-                        height: selected ? 58 : 64,
+                      child: ClipOval(
                         child: NetworkImageFill(url: item.imageUrl),
                       ),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    item.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
+                  AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeInOut,
                     style: TextStyle(
                       color: selected
                           ? AppColors.fuchsia
@@ -160,6 +159,12 @@ class QuickAccessSection extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       height: 1.1,
+                    ),
+                    child: Text(
+                      item.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ],
@@ -172,8 +177,66 @@ class QuickAccessSection extends StatelessWidget {
   }
 }
 
-class RelatedQuickAccessSection extends StatelessWidget {
+class RelatedQuickAccessSection extends StatefulWidget {
   const RelatedQuickAccessSection({
+    super.key,
+    required this.item,
+    required this.favoriteIds,
+    required this.onItemTap,
+    required this.onFavoriteTap,
+  });
+
+  final HomeQuickAccessItem? item;
+  final Set<String> favoriteIds;
+  final ValueChanged<HomeEventCard> onItemTap;
+  final ValueChanged<String> onFavoriteTap;
+
+  @override
+  State<RelatedQuickAccessSection> createState() =>
+      _RelatedQuickAccessSectionState();
+}
+
+class _RelatedQuickAccessSectionState extends State<RelatedQuickAccessSection>
+    with SingleTickerProviderStateMixin {
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final visible = item != null && item.relatedEvents.isNotEmpty;
+
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOutCubic,
+      alignment: Alignment.topCenter,
+      child: visible
+          ? AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.08),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: _RelatedContent(
+                key: ValueKey(item.id),
+                item: item,
+                favoriteIds: widget.favoriteIds,
+                onItemTap: widget.onItemTap,
+                onFavoriteTap: widget.onFavoriteTap,
+              ),
+            )
+          : const SizedBox(width: double.infinity),
+    );
+  }
+}
+
+class _RelatedContent extends StatelessWidget {
+  const _RelatedContent({
     super.key,
     required this.item,
     required this.favoriteIds,
@@ -188,8 +251,6 @@ class RelatedQuickAccessSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (item.relatedEvents.isEmpty) return const SizedBox.shrink();
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 0, 0),
       child: Column(
@@ -1427,7 +1488,8 @@ class _OfferCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 32),
+                    _Tag(label: item.category),
+                    const SizedBox(height: 10),
                     Text(
                       item.title,
                       maxLines: 1,
@@ -1453,11 +1515,6 @@ class _OfferCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          Positioned(
-            left: 14,
-            top: 118,
-            child: _OfferSticker(label: item.category),
           ),
           Positioned(
             right: 14,
@@ -1492,13 +1549,14 @@ class _PriceBadge extends StatelessWidget {
         width: 96,
         height: 46,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.fromLTRB(14, 6, 16, 6),
+        padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
               'Starting from',
+              textAlign: TextAlign.center,
               maxLines: 1,
               style: TextStyle(
                 color: Colors.white,
@@ -1510,6 +1568,7 @@ class _PriceBadge extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               price,
+              textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -1523,6 +1582,7 @@ class _PriceBadge extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 oldPriceLabel,
+                textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -1542,71 +1602,18 @@ class _PriceBadge extends StatelessWidget {
   }
 }
 
-class _OfferSticker extends StatelessWidget {
-  const _OfferSticker({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipPath(
-      clipper: _OfferStickerClipper(),
-      child: Container(
-        height: 32,
-        constraints: const BoxConstraints(minWidth: 86, maxWidth: 128),
-        color: AppColors.fuchsia,
-        padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
-            height: 1,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OfferStickerClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    const curveDepth = 18.0;
-    return Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(curveDepth, size.height)
-      ..quadraticBezierTo(3, size.height * 0.78, 0, size.height * 0.28)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
 class _PriceBadgeClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     const curveDepth = 24.0;
-    final curveStartX = size.width - curveDepth;
 
     return Path()
-      ..moveTo(0, 0)
+      ..moveTo(curveDepth, 0)
       ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height * 0.28)
-      ..quadraticBezierTo(
-        curveStartX + 3,
-        size.height * 0.42,
-        curveStartX,
-        size.height,
-      )
-      ..lineTo(0, size.height)
+      ..lineTo(size.width, size.height)
+      ..lineTo(curveDepth, size.height)
+      ..quadraticBezierTo(3, size.height * 0.72, 0, size.height * 0.50)
+      ..quadraticBezierTo(3, size.height * 0.28, curveDepth, 0)
       ..close();
   }
 

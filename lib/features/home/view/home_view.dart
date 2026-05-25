@@ -54,17 +54,16 @@ class HomeView extends StatelessWidget {
               selectedId: viewModel.selectedQuickAccessId,
               onItemTap: viewModel.selectQuickAccess,
             ),
-            bottom: selectedQuickAccess == null ? 24 : 8,
+            bottom: 8,
           ),
-          if (selectedQuickAccess != null)
-            _homeSection(
-              RelatedQuickAccessSection(
-                item: selectedQuickAccess,
-                favoriteIds: viewModel.favoriteHomeCardIds,
-                onItemTap: (item) => _openEventDetails(context, item),
-                onFavoriteTap: viewModel.toggleHomeCardFavorite,
-              ),
+          _homeSection(
+            RelatedQuickAccessSection(
+              item: selectedQuickAccess,
+              favoriteIds: viewModel.favoriteHomeCardIds,
+              onItemTap: (item) => _openEventDetails(context, item),
+              onFavoriteTap: viewModel.toggleHomeCardFavorite,
             ),
+          ),
           _homeSection(
             SharqiaSignInCard(
               cta: content.signInCta,

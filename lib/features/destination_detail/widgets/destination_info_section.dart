@@ -16,92 +16,96 @@ class DestinationInfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.75)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
-        child: Column(
-          children: [
-            for (var index = 0; index < items.length; index++) ...[
-              _InfoRow(item: items[index], onAction: onAction),
-              if (index != items.length - 1)
-                Divider(
-                  height: 20,
-                  color: AppColors.border.withValues(alpha: 0.55),
-                ),
-            ],
-          ],
-        ),
-      ),
+    return Column(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          _InfoCard(item: items[i], onAction: onAction),
+          if (i != items.length - 1) const SizedBox(height: 12),
+        ],
+      ],
     );
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.item, required this.onAction});
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.item, required this.onAction});
 
   final DestinationInfoItem item;
   final void Function(DestinationInfoItem item) onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+    final icon = _iconFor(item.iconKey);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 28,
-            child: Icon(
-              _iconFor(item.iconKey),
-              color: AppColors.gold,
-              size: 18,
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.fuchsia.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
             ),
+            child: Icon(icon, color: AppColors.fuchsia, size: 22),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: 2),
                 Text(
                   item.label,
                   style: const TextStyle(
                     color: AppColors.primaryText,
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w800,
+                    height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   item.value,
                   style: const TextStyle(
                     color: AppColors.secondaryText,
-                    fontSize: 13,
-                    height: 1.35,
+                    fontSize: 14,
+                    height: 1.45,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 if (item.hasAction) ...[
-                  const SizedBox(height: 3),
-                  TextButton.icon(
-                    onPressed: () => onAction(item),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.blue,
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      alignment: Alignment.centerLeft,
-                      textStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () => onAction(item),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          item.actionLabel!.trim(),
+                          style: const TextStyle(
+                            color: AppColors.blue,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.blue,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.open_in_new_rounded,
+                          color: AppColors.blue,
+                          size: 14,
+                        ),
+                      ],
                     ),
-                    iconAlignment: IconAlignment.end,
-                    icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                    label: Text(item.actionLabel!.trim()),
                   ),
                 ],
               ],
