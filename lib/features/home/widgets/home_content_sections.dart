@@ -1332,8 +1332,7 @@ class _OfferCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Tag(label: item.category),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 32),
                     Text(
                       item.title,
                       maxLines: 1,
@@ -1361,8 +1360,13 @@ class _OfferCard extends StatelessWidget {
             ],
           ),
           Positioned(
+            left: 14,
+            top: 118,
+            child: _OfferSticker(label: item.category),
+          ),
+          Positioned(
             right: 14,
-            top: 104,
+            top: 112,
             child: _PriceBadge(
               priceLabel: item.priceLabel,
               oldPriceLabel: item.oldPriceLabel,
@@ -1390,10 +1394,10 @@ class _PriceBadge extends StatelessWidget {
     return ClipPath(
       clipper: _PriceBadgeClipper(),
       child: Container(
-        width: 112,
-        height: 54,
+        width: 96,
+        height: 46,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.fromLTRB(24, 8, 18, 8),
+        padding: const EdgeInsets.fromLTRB(14, 6, 16, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1403,19 +1407,19 @@ class _PriceBadge extends StatelessWidget {
               maxLines: 1,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 8,
+                fontSize: 7,
                 fontWeight: FontWeight.w600,
                 height: 1,
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Text(
               price,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: FontWeight.w900,
                 height: 1,
               ),
@@ -1428,7 +1432,7 @@ class _PriceBadge extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white70,
-                  fontSize: 8,
+                  fontSize: 7,
                   fontWeight: FontWeight.w700,
                   height: 1,
                   decoration: TextDecoration.lineThrough,
@@ -1441,6 +1445,54 @@ class _PriceBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+class _OfferSticker extends StatelessWidget {
+  const _OfferSticker({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipPath(
+      clipper: _OfferStickerClipper(),
+      child: Container(
+        height: 32,
+        constraints: const BoxConstraints(minWidth: 86, maxWidth: 128),
+        color: AppColors.fuchsia,
+        padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            height: 1,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OfferStickerClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    const curveDepth = 18.0;
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(curveDepth, size.height)
+      ..quadraticBezierTo(3, size.height * 0.78, 0, size.height * 0.28)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _PriceBadgeClipper extends CustomClipper<Path> {
