@@ -99,10 +99,12 @@ class QuickAccessSection extends StatelessWidget {
   const QuickAccessSection({
     super.key,
     required this.items,
+    required this.selectedId,
     required this.onItemTap,
   });
 
   final List<HomeQuickAccessItem> items;
+  final String? selectedId;
   final ValueChanged<HomeQuickAccessItem> onItemTap;
 
   @override
@@ -118,17 +120,31 @@ class QuickAccessSection extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 20),
         itemBuilder: (context, index) {
           final item = items[index];
+          final selected = selectedId == item.id;
           return GestureDetector(
             onTap: () => onItemTap(item),
             child: SizedBox(
               width: 76,
               child: Column(
                 children: [
-                  ClipOval(
-                    child: SizedBox(
-                      width: 64,
-                      height: 64,
-                      child: NetworkImageFill(url: item.imageUrl),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: EdgeInsets.all(selected ? 3 : 0),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selected
+                            ? AppColors.fuchsia
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
+                    child: ClipOval(
+                      child: SizedBox(
+                        width: selected ? 58 : 64,
+                        height: selected ? 58 : 64,
+                        child: NetworkImageFill(url: item.imageUrl),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -137,8 +153,10 @@ class QuickAccessSection extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
+                    style: TextStyle(
+                      color: selected
+                          ? AppColors.fuchsia
+                          : AppColors.secondaryText,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       height: 1.1,
@@ -149,6 +167,83 @@ class QuickAccessSection extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class RelatedQuickAccessSection extends StatelessWidget {
+  const RelatedQuickAccessSection({
+    super.key,
+    required this.item,
+    required this.favoriteIds,
+    required this.onItemTap,
+    required this.onFavoriteTap,
+  });
+
+  final HomeQuickAccessItem item;
+  final Set<String> favoriteIds;
+  final ValueChanged<HomeEventCard> onItemTap;
+  final ValueChanged<String> onFavoriteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (item.relatedEvents.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 0, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.relatedTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.primaryText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.relatedSummary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 13,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 330,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: item.relatedEvents.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 14),
+              itemBuilder: (context, index) {
+                final event = item.relatedEvents[index];
+                return _EventCard(
+                  item: event,
+                  isFavorite: favoriteIds.contains(event.id),
+                  onTap: () => onItemTap(event),
+                  onFavoriteTap: () => onFavoriteTap(event.id),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

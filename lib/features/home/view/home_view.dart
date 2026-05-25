@@ -29,6 +29,7 @@ class HomeView extends StatelessWidget {
     if (content == null) {
       return const _HomeSkeleton();
     }
+    final selectedQuickAccess = viewModel.selectedQuickAccessItem;
 
     return RefreshIndicator(
       color: AppColors.fuchsia,
@@ -50,12 +51,20 @@ class HomeView extends StatelessWidget {
           _homeSection(
             QuickAccessSection(
               items: content.quickAccessItems,
-              onItemTap: (_) => _showPreparedAction(
-                context,
-                content.labels.preparedActionMessage,
+              selectedId: viewModel.selectedQuickAccessId,
+              onItemTap: viewModel.selectQuickAccess,
+            ),
+            bottom: selectedQuickAccess == null ? 24 : 8,
+          ),
+          if (selectedQuickAccess != null)
+            _homeSection(
+              RelatedQuickAccessSection(
+                item: selectedQuickAccess,
+                favoriteIds: viewModel.favoriteHomeCardIds,
+                onItemTap: (item) => _openEventDetails(context, item),
+                onFavoriteTap: viewModel.toggleHomeCardFavorite,
               ),
             ),
-          ),
           _homeSection(
             SharqiaSignInCard(
               cta: content.signInCta,

@@ -30,6 +30,7 @@ class HomeViewModel extends BaseViewModel {
   String _locale = 'en';
   final Set<String> _favoriteHomeCardIds = {};
   String? _selectedRating;
+  String? _selectedQuickAccessId;
 
   List<Destination> get destinations => _destinations;
   List<DiscoverItem> get discoverItems => _discoverItems;
@@ -38,6 +39,20 @@ class HomeViewModel extends BaseViewModel {
   HomeContent? get homeContent => _homeContent;
   Set<String> get favoriteHomeCardIds => Set.unmodifiable(_favoriteHomeCardIds);
   String? get selectedRating => _selectedRating;
+  String? get selectedQuickAccessId => _selectedQuickAccessId;
+  HomeQuickAccessItem? get selectedQuickAccessItem {
+    final items = _homeContent?.quickAccessItems ?? const [];
+    if (items.isEmpty) return null;
+
+    final selectedId = _selectedQuickAccessId;
+    if (selectedId != null) {
+      final matches = items.where((item) => item.id == selectedId);
+      if (matches.isNotEmpty) return matches.first;
+    }
+
+    return items.first;
+  }
+
   Promotion? get primaryPromotion =>
       _promotions.isNotEmpty ? _promotions.first : null;
   Map<String, String> get copy => _copy;
@@ -78,10 +93,12 @@ class HomeViewModel extends BaseViewModel {
       _promotions = results[3] as List<Promotion>;
       _copy = results[4] as Map<String, String>;
       _homeContent = results[5] as HomeContent;
+      _syncSelectedQuickAccess();
       setSuccess();
     } catch (e) {
       try {
         _homeContent ??= await _homeRepository.getHomeContent(locale: _locale);
+        _syncSelectedQuickAccess();
       } catch (_) {
         // Keep existing content if available; surface an error only on a cold start.
       }
@@ -121,6 +138,12 @@ class HomeViewModel extends BaseViewModel {
 
   void selectRating(String rating) {
     _selectedRating = rating;
+    notifyListeners();
+  }
+
+  void selectQuickAccess(HomeQuickAccessItem item) {
+    if (_selectedQuickAccessId == item.id) return;
+    _selectedQuickAccessId = item.id;
     notifyListeners();
   }
 
@@ -193,6 +216,21 @@ class HomeViewModel extends BaseViewModel {
       }
     } catch (_) {
       // Ignore corrupted cache and allow the network fetch to repair it.
+    }
+  }
+
+  void _syncSelectedQuickAccess() {
+    final items = _homeContent?.quickAccessItems ?? const [];
+    if (items.isEmpty) {
+      _selectedQuickAccessId = null;
+      return;
+    }
+
+    final selectedId = _selectedQuickAccessId;
+    final selectedStillExists =
+        selectedId != null && items.any((item) => item.id == selectedId);
+    if (!selectedStillExists) {
+      _selectedQuickAccessId = items.first.id;
     }
   }
 }
