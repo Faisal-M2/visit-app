@@ -31,8 +31,43 @@
 
   <title>Visit Sharqia</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html,
+    body {
+      background: #000;
+      height: 100%;
+      margin: 0;
+    }
+
+    #splash {
+      align-items: center;
+      background: #000;
+      display: flex;
+      inset: 0;
+      justify-content: center;
+      position: fixed;
+      z-index: 9999;
+    }
+
+    #splash img {
+      height: auto;
+      max-width: min(320px, 62vw);
+      width: 320px;
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" aria-label="Visit Sharqia loading">
+    <img src="splash_logo.png" alt="Visit Sharqia">
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('splash');
+      if (splash) {
+        splash.remove();
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
