@@ -249,114 +249,114 @@ class SharqiaPromoBanner extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 242,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  NetworkImageFill(url: banner.imageUrl),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0x44000000),
-                          Color(0x00000000),
-                          Color(0x55000000),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: const Alignment(0, 0.72),
-                    child: FilledButton(
-                      onPressed: onPressed,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.fuchsia,
-                        foregroundColor: Colors.white,
-                        fixedSize: const Size(156, 44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: Text(
-                        banner.buttonLabel,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Stack(
-              clipBehavior: Clip.none,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 242,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(12, 16, 20, 16),
-                  color: const Color(0xFF3C79D0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        banner.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          height: 1.1,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        banner.summary,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          height: 1.25,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  right: -48,
-                  top: -74,
-                  child: Container(
-                    width: 144,
-                    height: 144,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF3C79D0),
-                      shape: BoxShape.circle,
+                NetworkImageFill(url: banner.imageUrl),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x44000000),
+                        Color(0x00000000),
+                        Color(0x55000000),
+                      ],
                     ),
                   ),
                 ),
-                Positioned(
-                  right: -88,
-                  top: -2,
-                  child: Container(
-                    width: 176,
-                    height: 176,
-                    decoration: const BoxDecoration(
-                      color: AppColors.background,
-                      shape: BoxShape.circle,
+                Align(
+                  alignment: const Alignment(0, 0.72),
+                  child: FilledButton(
+                    onPressed: onPressed,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.fuchsia,
+                      foregroundColor: Colors.white,
+                      fixedSize: const Size(156, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      banner.buttonLabel,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-          ],
+          ),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(12, 16, 20, 16),
+                color: const Color(0xFF3C79D0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      banner.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      banner.summary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: -48,
+                top: -74,
+                child: Container(
+                  width: 144,
+                  height: 144,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF3C79D0),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -88,
+                top: -2,
+                child: Container(
+                  width: 176,
+                  height: 176,
+                  decoration: const BoxDecoration(
+                    color: AppColors.background,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1552,15 +1552,17 @@ class _DateRangeBadge extends StatelessWidget {
     return ClipPath(
       clipper: _DateRangeBadgeClipper(),
       child: Container(
-        width: 122,
+        width: 132,
         height: 52,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.only(right: 24),
+        padding: const EdgeInsets.only(right: 28),
         child: Row(
           children: [
-            _DateTile(day: dates.startDay, month: dates.startMonth),
+            Expanded(
+              child: _DateTile(day: dates.startDay, month: dates.startMonth),
+            ),
             const SizedBox(
-              width: 16,
+              width: 14,
               child: Text(
                 'to',
                 textAlign: TextAlign.center,
@@ -1572,7 +1574,9 @@ class _DateRangeBadge extends StatelessWidget {
                 ),
               ),
             ),
-            _DateTile(day: dates.endDay, month: dates.endMonth),
+            Expanded(
+              child: _DateTile(day: dates.endDay, month: dates.endMonth),
+            ),
           ],
         ),
       ),
@@ -1628,7 +1632,6 @@ class _DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 42,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
