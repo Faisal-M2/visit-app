@@ -1552,23 +1552,23 @@ class _DateRangeBadge extends StatelessWidget {
     return ClipPath(
       clipper: _DateRangeBadgeClipper(),
       child: Container(
-        width: 132,
-        height: 52,
+        width: 112,
+        height: 44,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.only(right: 28),
+        padding: const EdgeInsets.only(right: 22),
         child: Row(
           children: [
             Expanded(
               child: _DateTile(day: dates.startDay, month: dates.startMonth),
             ),
             const SizedBox(
-              width: 14,
+              width: 12,
               child: Text(
                 'to',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 10,
+                  fontSize: 9,
                   fontWeight: FontWeight.w500,
                   height: 1,
                 ),
@@ -1602,7 +1602,7 @@ class _DateRangeBadge extends StatelessWidget {
 class _DateRangeBadgeClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
-    const curveDepth = 28.0;
+    const curveDepth = 24.0;
     final curveStartX = size.width - curveDepth;
 
     return Path()
@@ -1640,19 +1640,19 @@ class _DateTile extends StatelessWidget {
             maxLines: 1,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 15,
+              fontSize: 13,
               fontWeight: FontWeight.w900,
               height: 1,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2),
           Text(
             month,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 8,
+              fontSize: 7,
               fontWeight: FontWeight.w800,
               height: 1,
             ),

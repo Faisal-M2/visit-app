@@ -220,11 +220,11 @@ Server "Essentials" tab remains labelled "Essentials".
 | `FourPointStarClipper` | Visit logo-shaped clip path for image masks |
 
 ## Theme & Colors
-Dark-only theme. Font: Arial. Primary: fuchsia `#E91EAA`. Secondary: gold `#D8A94E`.
+Dark-only theme. Font: Arial. Primary: fuchsia `#9A158F`. Secondary: gold `#D8A94E`.
 ```
 background: #121212 | surface: #1B1B1D | elevatedSurface: #18181A | border: #3A3A3F
 primaryText: #FFFFFF | secondaryText: #B8B8C0 | mutedText: #777781
-blue: #17A8FF | gold: #D8A94E | fuchsia: #E91EAA
+blue: #17A8FF | gold: #D8A94E | fuchsia: #9A158F
 ```
 Category colors: blue `#168CFF`, pink `#E933A8`, green `#19A974`, orange `#FF8A2A`,
 yellow `#E8C04F`, purple `#735CFF`, coral `#FF5F6D`, cyan `#00B8D9`.

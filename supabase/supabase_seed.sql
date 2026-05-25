@@ -160,7 +160,7 @@ INSERT INTO mobile_discover (id, slug, title, image_url, sort_order, locale) VAL
 -- ────────────────────────────────────────────────────────────
 INSERT INTO mobile_categories (id, slug, icon_key, label, color_hex, sort_order, locale) VALUES
   (gen_random_uuid(), 'heritage',    'landscape_outlined',       'Heritage',    '#D8A94E', 1, 'en'),
-  (gen_random_uuid(), 'dining',      'restaurant_outlined',      'Dining',      '#E91EAA', 2, 'en'),
+  (gen_random_uuid(), 'dining',      'restaurant_outlined',      'Dining',      '#9A158F', 2, 'en'),
   (gen_random_uuid(), 'events',      'celebration_outlined',     'Events',      '#17A8FF', 3, 'en'),
   (gen_random_uuid(), 'stays',       'hotel_outlined',           'Stays',       '#9C27B0', 4, 'en'),
   (gen_random_uuid(), 'activities',  'local_activity_outlined',  'Activities',  '#4CAF50', 5, 'en'),

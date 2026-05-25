@@ -9,7 +9,7 @@ class AppColors {
   static const Color elevatedSurface = Color(0xFF18181A);
   static const Color border = Color(0xFF3A3A3F);
 
-  static const Color fuchsia = Color(0xFFE91EAA);
+  static const Color fuchsia = Color(0xFF9A158F);
   static const Color gold = Color(0xFFD8A94E);
   static const Color blue = Color(0xFF17A8FF);
 
