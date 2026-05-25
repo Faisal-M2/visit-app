@@ -1551,18 +1551,30 @@ class _DateRangeBadge extends StatelessWidget {
 
     return Container(
       height: 52,
-      decoration: const BoxDecoration(color: AppColors.fuchsia),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _DateTile(day: dates.startDay, month: dates.startMonth),
-          Container(
-            width: 1,
-            height: 34,
-            color: Colors.white.withValues(alpha: 0.28),
+      color: AppColors.fuchsia,
+      child: ClipPath(
+        clipper: _DateRangeBadgeClipper(),
+        child: Container(
+          width: 108,
+          height: 52,
+          color: AppColors.fuchsia,
+          padding: const EdgeInsets.only(right: 16),
+          child: Row(
+            children: [
+              _DateTile(day: dates.startDay, month: dates.startMonth),
+              const Text(
+                'to',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                ),
+              ),
+              _DateTile(day: dates.endDay, month: dates.endMonth),
+            ],
           ),
-          _DateTile(day: dates.endDay, month: dates.endMonth),
-        ],
+        ),
       ),
     );
   }
@@ -1583,6 +1595,30 @@ class _DateRangeBadge extends StatelessWidget {
   }
 }
 
+class _DateRangeBadgeClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    const curveDepth = 28.0;
+    final curveStartX = size.width - curveDepth;
+
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(curveStartX, 0)
+      ..quadraticBezierTo(
+        curveStartX + 3,
+        size.height * 0.58,
+        size.width,
+        size.height * 0.72,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
 class _DateTile extends StatelessWidget {
   const _DateTile({required this.day, required this.month});
 
@@ -1592,7 +1628,7 @@ class _DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 38,
+      width: 42,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
