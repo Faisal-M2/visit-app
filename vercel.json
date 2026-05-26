@@ -49,18 +49,13 @@
       ]
     }
   ],
-  "rewrites": [
+  "routes": [
     {
-      "source": "/well-known/(.*)",
-      "destination": "/well-known/$1"
+      "handle": "filesystem"
     },
     {
-      "source": "/.well-known/(.*)",
-      "destination": "/.well-known/$1"
-    },
-    {
-      "source": "/((?!well-known/|\\.well-known/).*)",
-      "destination": "/index.html"
+      "src": "/.*",
+      "dest": "/index.html"
     }
   ]
 }
