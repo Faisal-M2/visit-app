@@ -99,7 +99,12 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
-  static const _hiddenRouteKeys = {'map', 'ai_concierge', 'ai-concierge', 'concierge'};
+  static const _hiddenRouteKeys = {
+    'map',
+    'ai_concierge',
+    'ai-concierge',
+    'concierge',
+  };
 
   static final _profileItem = NavigationItem(
     icon: Icons.person_outline_rounded,
@@ -112,13 +117,16 @@ class _MainTabsViewState extends State<MainTabsView>
   /// Build nav items in display order. The list is reversed so Home appears on the left.
   List<NavigationItem> _buildNavItems(MainTabsViewModel viewModel) {
     final filtered = viewModel.navigationItems
-        .where((item) => !_hiddenRouteKeys.contains(item.routeKey.toLowerCase()))
+        .where(
+          (item) => !_hiddenRouteKeys.contains(item.routeKey.toLowerCase()),
+        )
         .toList();
     final reversed = filtered.reversed.toList();
     final alreadyHasProfile = reversed.any(
-      (item) => item.routeKey.toLowerCase() == 'profile' ||
-                 item.routeKey.toLowerCase() == 'essentials' ||
-                 item.routeKey.toLowerCase() == 'account',
+      (item) =>
+          item.routeKey.toLowerCase() == 'profile' ||
+          item.routeKey.toLowerCase() == 'essentials' ||
+          item.routeKey.toLowerCase() == 'account',
     );
     if (!alreadyHasProfile) reversed.add(_profileItem);
     return reversed;

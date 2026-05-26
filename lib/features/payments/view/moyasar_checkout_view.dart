@@ -56,7 +56,9 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     }
 
     final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-    final hasApplePayConfig = isIos && MoyasarKeys.hasValidApplePayMerchantId;
+    final supportsApplePaySurface = kIsWeb || isIos;
+    final hasApplePayConfig =
+        supportsApplePaySurface && MoyasarKeys.hasValidApplePayMerchantId;
 
     final paymentConfig = PaymentConfig(
       publishableApiKey: MoyasarKeys.publishableKey,
@@ -111,12 +113,15 @@ class _MoyasarCheckoutBody extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 22),
-            if (hasApplePayConfig) ...[
-              ApplePay(
-                config: paymentConfig,
-                onPaymentResult: (result) =>
-                    _handleResult(context, viewModel, result),
-              ),
+            if (supportsApplePaySurface) ...[
+              if (hasApplePayConfig)
+                ApplePay(
+                  config: paymentConfig,
+                  onPaymentResult: (result) =>
+                      _handleResult(context, viewModel, result),
+                )
+              else
+                const _ApplePayUnavailableCard(),
               const SizedBox(height: 14),
             ],
             _VisitCardPaymentForm(
@@ -154,6 +159,44 @@ class _MoyasarCheckoutBody extends StatelessWidget {
   String _text(PaymentCheckoutViewModel viewModel, String key) {
     final value = viewModel.text(key);
     return value.isNotEmpty ? value : key;
+  }
+}
+
+class _ApplePayUnavailableCard extends StatelessWidget {
+  const _ApplePayUnavailableCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Apple Pay',
+            style: TextStyle(
+              color: AppColors.primaryText,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            'Apple Pay is available on web after configuring MOYASAR_APPLE_PAY_MERCHANT_ID for your domain.',
+            style: TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 12,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

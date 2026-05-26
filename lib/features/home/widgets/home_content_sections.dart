@@ -1216,7 +1216,8 @@ class HomeFooterSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(5, (index) {
                     final starValue = (index + 1).toString();
-                    final filled = selectedRating != null &&
+                    final filled =
+                        selectedRating != null &&
                         int.tryParse(selectedRating!) != null &&
                         index < int.parse(selectedRating!);
                     return GestureDetector(
