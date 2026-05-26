@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/data/models/ticket.dart';
 import 'package:visit_app/features/auth/view/auth_gate_widget.dart';
-import 'package:visit_app/features/tickets/view/ticket_scanner_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 
 class TicketWalletView extends StatefulWidget {
@@ -49,8 +47,6 @@ class _TicketWalletViewState extends State<TicketWalletView> {
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 _WalletHeader(viewModel: viewModel),
-                const SizedBox(height: 18),
-                _WalletActions(viewModel: viewModel),
                 const SizedBox(height: 22),
                 if (viewModel.isLoading && viewModel.tickets.isEmpty)
                   const _TicketSkeleton()
@@ -66,22 +62,16 @@ class _TicketWalletViewState extends State<TicketWalletView> {
                 else if (viewModel.tickets.isEmpty)
                   _WalletMessage(text: viewModel.text('ticket.empty'))
                 else
-                  ...viewModel.tickets.map(
-                    (ticket) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: _TicketCard(
-                        ticket: ticket,
-                        refreshLabel:
-                            viewModel.text('ticket.refreshQr').isNotEmpty
-                            ? viewModel.text('ticket.refreshQr')
-                            : 'Refresh QR',
-                        validUntilLabel:
-                            viewModel.text('ticket.validUntil').isNotEmpty
-                            ? viewModel.text('ticket.validUntil')
-                            : 'Valid until',
-                        onRefresh: () => viewModel.refreshQrToken(ticket),
-                      ),
-                    ),
+                  _TicketCardsList(
+                    tickets: viewModel.tickets,
+                    refreshLabel: viewModel.text('ticket.refreshQr').isNotEmpty
+                        ? viewModel.text('ticket.refreshQr')
+                        : 'Refresh QR',
+                    validUntilLabel:
+                        viewModel.text('ticket.validUntil').isNotEmpty
+                        ? viewModel.text('ticket.validUntil')
+                        : 'Valid until',
+                    onRefresh: viewModel.refreshQrToken,
                   ),
               ]),
             ),
@@ -117,8 +107,6 @@ class _TicketWalletBodyState extends State<TicketWalletBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _WalletActions(viewModel: viewModel),
-        const SizedBox(height: 22),
         if (viewModel.isLoading && viewModel.tickets.isEmpty)
           const _TicketSkeleton()
         else if (!viewModel.isAuthenticated)
@@ -133,20 +121,15 @@ class _TicketWalletBodyState extends State<TicketWalletBody> {
         else if (viewModel.tickets.isEmpty)
           _WalletMessage(text: viewModel.text('ticket.empty'))
         else
-          ...viewModel.tickets.map(
-            (ticket) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: _TicketCard(
-                ticket: ticket,
-                refreshLabel: viewModel.text('ticket.refreshQr').isNotEmpty
-                    ? viewModel.text('ticket.refreshQr')
-                    : 'Refresh QR',
-                validUntilLabel: viewModel.text('ticket.validUntil').isNotEmpty
-                    ? viewModel.text('ticket.validUntil')
-                    : 'Valid until',
-                onRefresh: () => viewModel.refreshQrToken(ticket),
-              ),
-            ),
+          _TicketCardsList(
+            tickets: viewModel.tickets,
+            refreshLabel: viewModel.text('ticket.refreshQr').isNotEmpty
+                ? viewModel.text('ticket.refreshQr')
+                : 'Refresh QR',
+            validUntilLabel: viewModel.text('ticket.validUntil').isNotEmpty
+                ? viewModel.text('ticket.validUntil')
+                : 'Valid until',
+            onRefresh: viewModel.refreshQrToken,
           ),
       ],
     );
@@ -185,69 +168,38 @@ class _WalletHeader extends StatelessWidget {
   }
 }
 
-class _WalletActions extends StatelessWidget {
-  const _WalletActions({required this.viewModel});
+class _TicketCardsList extends StatelessWidget {
+  const _TicketCardsList({
+    required this.tickets,
+    required this.refreshLabel,
+    required this.validUntilLabel,
+    required this.onRefresh,
+  });
 
-  final TicketWalletViewModel viewModel;
+  final List<Ticket> tickets;
+  final String refreshLabel;
+  final String validUntilLabel;
+  final ValueChanged<Ticket> onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: FilledButton.icon(
-            onPressed:
-                viewModel.isAuthenticated &&
-                    !viewModel.isCreating &&
-                    viewModel.state != ViewState.loading
-                ? viewModel.createTicket
-                : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.fuchsia,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppColors.border,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-            ),
-            icon: viewModel.isCreating
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.add_circle_outline, size: 20),
-            label: Text(
-              viewModel.text('ticket.createDemo').isNotEmpty
-                  ? viewModel.text('ticket.createDemo')
-                  : 'Create ticket',
+        for (final ticket in tickets)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: _TicketCard(
+              ticket: ticket,
+              validUntilLabel: validUntilLabel,
+              onTap: () => _showTicketQrSheet(
+                context,
+                ticket: ticket,
+                refreshLabel: refreshLabel,
+                validUntilLabel: validUntilLabel,
+                onRefresh: () => onRefresh(ticket),
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: viewModel.isAuthenticated
-                ? () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const TicketScannerView(),
-                    ),
-                  )
-                : null,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.blue,
-              side: const BorderSide(color: AppColors.blue),
-              padding: const EdgeInsets.symmetric(vertical: 15),
-            ),
-            icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
-            label: Text(
-              viewModel.text('ticket.scan').isNotEmpty
-                  ? viewModel.text('ticket.scan')
-                  : 'Scan ticket',
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -256,91 +208,277 @@ class _WalletActions extends StatelessWidget {
 class _TicketCard extends StatelessWidget {
   const _TicketCard({
     required this.ticket,
-    required this.refreshLabel,
     required this.validUntilLabel,
-    required this.onRefresh,
+    required this.onTap,
   });
 
   final Ticket ticket;
-  final String refreshLabel;
   final String validUntilLabel;
-  final VoidCallback onRefresh;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 138,
-            width: double.infinity,
-            child: ticket.imageUrl.isNotEmpty
-                ? NetworkImageFill(url: ticket.imageUrl)
-                : const ColoredBox(color: AppColors.elevatedSurface),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        ticket.title,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: AppColors.primaryText,
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        ticket.status.toUpperCase(),
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: _statusColor(ticket.status),
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      if (ticket.validUntil != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          '$validUntilLabel ${_formatDate(ticket.validUntil!)}',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.secondaryText),
+                      ticket.imageUrl.isNotEmpty
+                          ? NetworkImageFill(url: ticket.imageUrl)
+                          : const ColoredBox(color: AppColors.elevatedSurface),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0x00000000),
+                              Color(0x11000000),
+                              Color(0xAA000000),
+                            ],
+                          ),
                         ),
-                      ],
-                      const SizedBox(height: 14),
-                      TextButton.icon(
-                        onPressed: onRefresh,
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.fuchsia,
-                          padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      Positioned(
+                        left: 12,
+                        bottom: 12,
+                        child: _TicketStatusBadge(
+                          label: ticket.status.toUpperCase(),
+                          color: _statusColor(ticket.status),
                         ),
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: Text(refreshLabel),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 16),
-                Container(
-                  width: 118,
-                  height: 118,
-                  padding: const EdgeInsets.all(8),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          ticket.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.primaryText,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            height: 1.15,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Icon(
+                        Icons.confirmation_number_outlined,
+                        color: AppColors.fuchsia,
+                        size: 22,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Divider(color: AppColors.border.withValues(alpha: 0.7)),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        color: AppColors.mutedText,
+                        size: 17,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          ticket.validUntil != null
+                              ? '$validUntilLabel ${_formatDate(ticket.validUntil!)}'
+                              : 'Ready to use',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.secondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.fuchsia.withValues(
+                          alpha: 0.92,
+                        ),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+                      label: const Text(
+                        'Show QR',
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TicketStatusBadge extends StatelessWidget {
+  const _TicketStatusBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+            height: 1,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _showTicketQrSheet(
+  BuildContext context, {
+  required Ticket ticket,
+  required String refreshLabel,
+  required String validUntilLabel,
+  required VoidCallback onRefresh,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.surface,
+    barrierColor: Colors.black.withValues(alpha: 0.62),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ticket.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColors.primaryText,
+                                fontWeight: FontWeight.w900,
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          ticket.status.toUpperCase(),
+                          style: TextStyle(
+                            color: _statusColor(ticket.status),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        if (ticket.validUntil != null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            '$validUntilLabel ${_formatDate(ticket.validUntil!)}',
+                            style: const TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                    color: AppColors.primaryText,
+                    tooltip: 'Close',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: Container(
+                  width: 236,
+                  height: 236,
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: QrImageView(
                     data: ticket.qrToken,
@@ -349,30 +487,47 @@ class _TicketCard extends StatelessWidget {
                     version: QrVersions.auto,
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    onRefresh();
+                    Navigator.of(sheetContext).pop();
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.fuchsia,
+                    side: const BorderSide(color: AppColors.fuchsia),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(refreshLabel),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
+    },
+  );
+}
 
-  Color _statusColor(String status) {
-    return switch (status) {
-      'active' => AppColors.blue,
-      'redeemed' => AppColors.gold,
-      'cancelled' || 'expired' => AppColors.fuchsia,
-      _ => AppColors.secondaryText,
-    };
-  }
+Color _statusColor(String status) {
+  return switch (status) {
+    'active' => AppColors.blue,
+    'redeemed' => AppColors.gold,
+    'cancelled' || 'expired' => AppColors.fuchsia,
+    _ => AppColors.secondaryText,
+  };
+}
 
-  String _formatDate(DateTime date) {
-    final local = date.toLocal();
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
-    final year = local.year.toString();
-    return '$day/$month/$year';
-  }
+String _formatDate(DateTime date) {
+  final local = date.toLocal();
+  final day = local.day.toString().padLeft(2, '0');
+  final month = local.month.toString().padLeft(2, '0');
+  final year = local.year.toString();
+  return '$day/$month/$year';
 }
 
 class _WalletMessage extends StatelessWidget {

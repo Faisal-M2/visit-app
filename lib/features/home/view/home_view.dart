@@ -17,6 +17,7 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
+    final isAuthenticated = context.watch<AuthViewModel>().isAuthenticated;
     final content = viewModel.homeContent;
 
     if (viewModel.hasError && content == null) {
@@ -64,13 +65,14 @@ class HomeView extends StatelessWidget {
               onFavoriteTap: viewModel.toggleHomeCardFavorite,
             ),
           ),
-          _homeSection(
-            SharqiaSignInCard(
-              cta: content.signInCta,
-              greeting: _homeGreeting(context),
-              onPressed: () => AuthScreen.push(context),
+          if (!isAuthenticated)
+            _homeSection(
+              SharqiaSignInCard(
+                cta: content.signInCta,
+                greeting: _homeGreeting(context),
+                onPressed: () => AuthScreen.push(context),
+              ),
             ),
-          ),
           _homeSection(
             SharqiaPromoBanner(
               banner: content.promoBanner,

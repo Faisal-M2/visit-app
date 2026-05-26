@@ -411,8 +411,15 @@ class SharqiaPromoBanner extends StatelessWidget {
             height: 242,
             child: Stack(
               fit: StackFit.expand,
+              clipBehavior: Clip.hardEdge,
               children: [
-                NetworkImageFill(url: banner.imageUrl),
+                const ColoredBox(color: AppColors.background),
+                ClipRect(
+                  child: Transform.scale(
+                    scale: 1.08,
+                    child: NetworkImageFill(url: banner.imageUrl),
+                  ),
+                ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -455,15 +462,14 @@ class SharqiaPromoBanner extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(12, 16, 20, 16),
+                padding: const EdgeInsets.fromLTRB(12, 16, 118, 16),
                 color: const Color(0xFF3C79D0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       banner.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -474,8 +480,7 @@ class SharqiaPromoBanner extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       banner.summary,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 3,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,

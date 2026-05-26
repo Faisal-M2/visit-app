@@ -18,6 +18,7 @@ class NetworkImageFill extends StatelessWidget {
       height: double.infinity,
       fit: BoxFit.cover,
       filterQuality: FilterQuality.medium,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       errorBuilder: (_, _, _) => const _NetworkImageFallback(),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;

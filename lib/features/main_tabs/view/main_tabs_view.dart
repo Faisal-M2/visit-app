@@ -5,12 +5,15 @@ import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/core/widgets/visit_top_app_bar.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
+import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/placeholder/view/placeholder_view.dart';
+import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
+import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 
 class MainTabsView extends StatefulWidget {
@@ -61,6 +64,7 @@ class _MainTabsViewState extends State<MainTabsView>
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MainTabsViewModel>();
+    final authViewModel = context.watch<AuthViewModel>();
 
     if (viewModel.hasError && viewModel.navigationItems.isEmpty) {
       return Scaffold(
@@ -79,6 +83,17 @@ class _MainTabsViewState extends State<MainTabsView>
       );
     }
 
+    if (authViewModel.isTicketScanner) {
+      return Scaffold(
+        appBar: VisitTopAppBar(
+          brandWord: viewModel.text('brand.word'),
+          locationName: viewModel.text('location.default'),
+          selectedRegion: viewModel.selectedRegion,
+        ),
+        body: const SafeArea(child: TicketScannerRoleView()),
+      );
+    }
+
     return Scaffold(
       extendBody: true,
       appBar: VisitTopAppBar(
@@ -89,11 +104,11 @@ class _MainTabsViewState extends State<MainTabsView>
       body: PageView(
         controller: viewModel.pageController,
         onPageChanged: viewModel.onPageChanged,
-        children: _buildPages(_buildNavItems(viewModel)),
+        children: _buildPages(_buildNavItems(viewModel, authViewModel)),
       ),
       bottomNavigationBar: AppBottomNavigationBar(
         currentIndex: viewModel.currentIndex,
-        items: _buildNavItems(viewModel),
+        items: _buildNavItems(viewModel, authViewModel),
         onTap: viewModel.onTabTap,
       ),
     );
@@ -114,14 +129,47 @@ class _MainTabsViewState extends State<MainTabsView>
     subtitle: '',
   );
 
+  static final _ticketsItem = NavigationItem(
+    icon: Icons.confirmation_number_outlined,
+    routeKey: 'tickets',
+    label: 'My Tickets',
+    title: 'Tickets',
+    subtitle: '',
+  );
+
+  static final _scannerItem = NavigationItem(
+    icon: Icons.qr_code_scanner_rounded,
+    routeKey: 'scanner',
+    label: 'Scanner',
+    title: 'Scanner',
+    subtitle: '',
+  );
+
   /// Build nav items in display order. The list is reversed so Home appears on the left.
-  List<NavigationItem> _buildNavItems(MainTabsViewModel viewModel) {
+  List<NavigationItem> _buildNavItems(
+    MainTabsViewModel viewModel,
+    AuthViewModel authViewModel,
+  ) {
+    if (authViewModel.isTicketScanner) {
+      return [_scannerItem];
+    }
+
     final filtered = viewModel.navigationItems
         .where(
           (item) => !_hiddenRouteKeys.contains(item.routeKey.toLowerCase()),
         )
         .toList();
     final reversed = filtered.reversed.toList();
+    final alreadyHasTickets = reversed.any((item) {
+      final key = item.routeKey.toLowerCase();
+      return key == 'tickets' ||
+          key == 'ticket' ||
+          key == 'booking' ||
+          key == 'my_tickets' ||
+          key == 'my-tickets';
+    });
+    if (!alreadyHasTickets) reversed.add(_ticketsItem);
+
     final alreadyHasProfile = reversed.any(
       (item) =>
           item.routeKey.toLowerCase() == 'profile' ||
@@ -139,6 +187,12 @@ class _MainTabsViewState extends State<MainTabsView>
       return switch (key) {
         'home' => const HomeView(),
         'favorites' || 'favourites' => const FavoritesView(),
+        'scanner' => const TicketScannerRoleView(),
+        'tickets' ||
+        'ticket' ||
+        'booking' ||
+        'my_tickets' ||
+        'my-tickets' => const SafeArea(child: TicketWalletView()),
         'essentials' ||
         'profile' ||
         'account' => const SafeArea(child: EssentialsView()),

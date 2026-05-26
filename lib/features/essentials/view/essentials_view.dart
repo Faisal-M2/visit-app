@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart';
 
 class EssentialsView extends StatelessWidget {
@@ -8,6 +11,10 @@ class EssentialsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.watch<AuthViewModel>().isTicketScanner) {
+      return const TicketScannerRoleView();
+    }
+
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
@@ -52,12 +59,14 @@ class EssentialsView extends StatelessWidget {
                 items: [
                   _EssentialsItem(
                     icon: Icons.confirmation_number_outlined,
-                    label: 'My Booking',
+                    label: 'Tickets and Booking',
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const Scaffold(
                           backgroundColor: AppColors.background,
-                          appBar: _EssentialsDetailAppBar(title: 'My Booking'),
+                          appBar: _EssentialsDetailAppBar(
+                            title: 'Tickets and Booking',
+                          ),
                           body: TicketWalletView(),
                         ),
                       ),

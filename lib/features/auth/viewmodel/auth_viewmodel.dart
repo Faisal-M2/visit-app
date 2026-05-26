@@ -22,6 +22,24 @@ class AuthViewModel extends BaseViewModel {
   String? get successMessage => _successMessage;
   bool get obscurePassword => _obscurePassword;
   bool get isAuthenticated => _authService.isAuthenticated;
+  bool get isTicketScanner {
+    final meta = _authService.currentUser?.appMetadata ?? {};
+    final role = meta['role']?.toString().toLowerCase();
+    final roles = meta['roles'];
+
+    return role == 'ticket_scanner' ||
+        role == 'scanner' ||
+        role == 'ticket-scanner' ||
+        roles is List &&
+            roles
+                .map((value) => value.toString().toLowerCase())
+                .any(
+                  (value) =>
+                      value == 'ticket_scanner' ||
+                      value == 'scanner' ||
+                      value == 'ticket-scanner',
+                );
+  }
 
   String? get currentUserEmail => _authService.currentUser?.email;
 

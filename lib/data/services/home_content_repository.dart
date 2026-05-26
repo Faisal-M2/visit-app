@@ -213,7 +213,8 @@ class MockHomeContentRepository implements HomeContentRepository {
         title: 'Enjoy up to 45% off',
         summary: 'Best deals and offerings to amazing destinations',
         buttonLabel: 'Get it now',
-        imageUrl: '$_visitImagesBase/image-11.jpeg',
+        imageUrl:
+            'https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/incoming/image-11.jpeg',
       ),
       discoverCards: const [
         HomeNavigationCard(
@@ -233,7 +234,8 @@ class MockHomeContentRepository implements HomeContentRepository {
           id: 'deals-offers',
           title: 'Deals & Offers',
           icon: Icons.local_offer_outlined,
-          imageUrl: '$_visitImagesBase/image-04.jpeg',
+          imageUrl:
+              'https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/incoming/image-04.jpeg',
         ),
         HomeNavigationCard(
           id: 'itineraries',

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart'
     show TicketWalletBody;
 
@@ -15,6 +16,10 @@ class AccountView extends StatelessWidget {
 
     if (!vm.isAuthenticated) {
       return _GuestAccountView();
+    }
+
+    if (vm.isTicketScanner) {
+      return const TicketScannerRoleView();
     }
 
     return _AuthenticatedAccountView(vm: vm);

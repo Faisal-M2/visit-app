@@ -9,6 +9,8 @@ class TicketService {
   static final TicketService instance = TicketService._();
 
   static const String _ticketsCacheKey = 'visit_mobile_tickets';
+  static const String _visitImagesBase =
+      'https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/incoming';
 
   final SupabaseService _supabaseService = SupabaseService.instance;
   final CacheService _cache = CacheService.instance;
@@ -22,8 +24,14 @@ class TicketService {
         .select()
         .order('created_at', ascending: false);
 
-    await _cache.saveList(_ticketsCacheKey, response);
-    return response
+    final ticketsJson = response
+        .map((json) => Map<String, dynamic>.from(json))
+        .toList();
+    _applyHomePageTicketImages(ticketsJson);
+    await _hydrateMissingTicketImages(ticketsJson);
+
+    await _cache.saveList(_ticketsCacheKey, ticketsJson);
+    return ticketsJson
         .map((json) => Ticket.fromJson(Map<String, dynamic>.from(json)))
         .toList();
   }
@@ -31,10 +39,40 @@ class TicketService {
   List<Ticket> getCachedTickets() {
     final cached = _cache.getList(_ticketsCacheKey);
     if (cached == null) return [];
-    return cached
+    final ticketsJson = cached
         .whereType<Map>()
-        .map((json) => Ticket.fromJson(Map<String, dynamic>.from(json)))
+        .map((json) => Map<String, dynamic>.from(json))
         .toList();
+    _applyHomePageTicketImages(ticketsJson);
+    return ticketsJson.map((json) => Ticket.fromJson(json)).toList();
+  }
+
+  void _applyHomePageTicketImages(List<Map<String, dynamic>> tickets) {
+    for (final ticket in tickets) {
+      final imageUrl = _homePageImageForTicket(ticket);
+      if (imageUrl != null) {
+        ticket['image_url'] = imageUrl;
+      }
+    }
+  }
+
+  String? _homePageImageForTicket(Map<String, dynamic> ticket) {
+    final destinationId = ticket['destination_id'] as String? ?? '';
+    final title = (ticket['title'] as String? ?? '').toLowerCase();
+
+    return switch (destinationId) {
+      '33333333-3333-3333-3333-333333333333' =>
+        '$_visitImagesBase/image-23.jpeg',
+      '33333333-3333-3333-3333-333333333331' =>
+        '$_visitImagesBase/image-03.jpeg',
+      '33333333-3333-3333-3333-333333334001' =>
+        '$_visitImagesBase/image-05.jpeg',
+      _ when title.contains('khobar') => '$_visitImagesBase/image-23.jpeg',
+      _ when title.contains('ahsa') || title.contains('oasis') =>
+        '$_visitImagesBase/image-03.jpeg',
+      _ when title.contains('hegra') => '$_visitImagesBase/image-05.jpeg',
+      _ => null,
+    };
   }
 
   Future<String> createTicketForDestination(String destinationId) async {
@@ -71,5 +109,84 @@ class TicketService {
     }
 
     return TicketScanResult.fromJson(Map<String, dynamic>.from(rows.first));
+  }
+
+  Future<void> _hydrateMissingTicketImages(
+    List<Map<String, dynamic>> tickets,
+  ) async {
+    final destinationIds = tickets
+        .where(
+          (ticket) =>
+              (ticket['image_url'] as String?)?.trim().isEmpty != false &&
+              (ticket['destination_id'] as String?)?.trim().isNotEmpty == true,
+        )
+        .map((ticket) => ticket['destination_id'] as String)
+        .toSet()
+        .toList();
+
+    if (destinationIds.isEmpty) return;
+
+    final imageMap = await _getDestinationImages(destinationIds);
+    if (imageMap.isEmpty) return;
+
+    for (final ticket in tickets) {
+      final currentImageUrl = ticket['image_url'] as String?;
+      if (currentImageUrl?.trim().isNotEmpty == true) continue;
+
+      final destinationId = ticket['destination_id'] as String?;
+      final imageUrl = imageMap[destinationId];
+      if (imageUrl != null && imageUrl.trim().isNotEmpty) {
+        ticket['image_url'] = imageUrl;
+      }
+    }
+  }
+
+  Future<Map<String, String>> _getDestinationImages(
+    List<String> destinationIds,
+  ) async {
+    try {
+      final response = await _supabaseService
+          .requireClient()
+          .from('mobile_destinations')
+          .select('id, image_url')
+          .inFilter('id', destinationIds)
+          .eq('locale', 'en');
+
+      return {
+        for (final row in response)
+          if ((row['id'] as String?)?.isNotEmpty == true &&
+              (row['image_url'] as String?)?.trim().isNotEmpty == true)
+            row['id'] as String: row['image_url'] as String,
+      };
+    } catch (_) {
+      return _getDestinationImagesFromMediaAssets(destinationIds);
+    }
+  }
+
+  Future<Map<String, String>> _getDestinationImagesFromMediaAssets(
+    List<String> destinationIds,
+  ) async {
+    final response = await _supabaseService
+        .requireClient()
+        .from('media_assets')
+        .select('entity_id, url, role, sort_order')
+        .eq('entity_type', 'destination')
+        .inFilter('entity_id', destinationIds)
+        .inFilter('role', ['hero', 'primary', 'thumbnail'])
+        .order('sort_order');
+
+    final imagesByDestination = <String, String>{};
+    for (final row in response) {
+      final entityId = row['entity_id'] as String?;
+      final url = row['url'] as String?;
+      if (entityId == null || url == null || url.trim().isEmpty) continue;
+
+      final role = row['role'] as String? ?? '';
+      if (!imagesByDestination.containsKey(entityId) || role == 'hero') {
+        imagesByDestination[entityId] = url;
+      }
+    }
+
+    return imagesByDestination;
   }
 }
