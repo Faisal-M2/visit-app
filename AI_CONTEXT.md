@@ -1,338 +1,675 @@
-# Visit Sharqia — AI Context
+# Visit Sharqia - AI Context
 
 ## Identity
-Flutter tourism app (iOS/Android). Users browse destinations, buy tickets (Moyasar), view QR wallet, scan tickets.
-App name: `Visit Sharqia` | Package: `visit_app` | Dart SDK: ^3.9.2
+Flutter tourism app for iOS, Android, and web. Users browse Sharqia destinations and
+event-style cards, sign in with Supabase Auth, book free or paid tickets, view QR
+tickets, scan ticket QR codes, favorite destinations, and open a lightweight AI
+concierge.
+
+App name: `Visit Sharqia`
+Package: `visit_app`
+Dart SDK: `^3.9.2`
+
+Note: the root app widget is still named `VisitAlUlaApp`; this is a legacy class
+name only. User-facing labels use `Visit Sharqia`.
 
 ## Stack
 | Concern | Library |
 |---|---|
-| State | `provider` ^6.1.5 — ChangeNotifier MVVM |
-| Backend | `supabase_flutter` ^2.12.0 |
-| Cache | `hive` / `hive_flutter` ^2.2.3 |
+| State | `provider` ^6.1.5, ChangeNotifier MVVM |
+| Backend/Auth | `supabase_flutter` ^2.12.0 |
+| Cache | `hive` ^2.2.3, `hive_flutter` ^1.1.0 |
 | Payments | `moyasar` ^3.0.1 |
 | QR display | `qr_flutter` ^4.1.0 |
 | QR scan | `mobile_scanner` ^6.0.0 |
-| Shimmer | `shimmer` ^3.0.0 |
+| Loading UI | `shimmer` ^3.0.0 |
 | Env | `flutter_dotenv` ^6.0.0 |
+| External links | `url_launcher` ^6.3.1 |
+| Sharing | `share_plus` ^10.1.4 |
+
+`shared_preferences` is also listed in `pubspec.yaml`, but the current app cache path
+uses Hive.
 
 ## Secrets / Config
-`.env` (bundled asset, gitignored) → `SUPABASE_URL`, `SUPABASE_ANON_KEY`
-`.env.example` documents required Supabase env keys without secrets.
-`--dart-define` at build → `MOYASAR_PUBLISHABLE_KEY`, `MOYASAR_APPLE_PAY_MERCHANT_ID`, `MOYASAR_APPLE_PAY_LABEL`
-See `dart_defines.release.example.json` for release build example.
-`MoyasarKeys.hasValidPublishableKey` guards payment UI (key must start with `pk_`).
+`.env` is a bundled Flutter asset and is gitignored.
 
-## Bootstrap (`main.dart`)
-1. `dotenv.load('.env')` → crash if SUPABASE vars missing
-2. `Supabase.initialize(url, anonKey)` → `SupabaseService.isSupabaseInitialized = true`
-3. `CacheService.instance.init()` → opens Hive box `app_cache`
-4. `runApp(VisitAlUlaApp())` → `MultiProvider` → `MainTabsView`
+Required local keys:
+```
+SUPABASE_URL
+SUPABASE_ANON_KEY
+```
 
-## Global Providers (app.dart)
+Payment keys are compile-time Dart defines:
 ```
-AuthViewModel, MainTabsViewModel, HomeViewModel, FavoritesViewModel,
-AiConciergeViewModel, TicketWalletViewModel, TicketScannerViewModel
+MOYASAR_PUBLISHABLE_KEY
+MOYASAR_APPLE_PAY_MERCHANT_ID
+MOYASAR_APPLE_PAY_LABEL
 ```
-All provided at root. `PaymentCheckoutViewModel` is created locally per checkout screen.
+
+`MoyasarKeys.hasValidPublishableKey` guards checkout UI; the key must start with
+`pk_`. `dart_defines.release.example.json` documents the release values. Web
+deployments through Vercel inject these values in `scripts/vercel_build.sh`.
+
+Supabase Edge Function secrets needed by `verify-moyasar-payment`:
+```
+SUPABASE_URL
+SUPABASE_ANON_KEY or SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SERVICE_ROLE_KEY
+MOYASAR_SECRET_KEY
+MOYASAR_BASE_URL optional, defaults to https://api.moyasar.com
+```
+
+## Bootstrap
+`lib/main.dart`
+1. `WidgetsFlutterBinding.ensureInitialized()`
+2. `dotenv.load(fileName: '.env')`
+3. Validate `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+4. `Supabase.initialize(url, anonKey)`
+5. `SupabaseService.isSupabaseInitialized = true`
+6. `CacheService.instance.init()` opens Hive box `app_cache`
+7. `FavoritesService.instance.init()` opens Hive box `favorites`
+8. `runApp(const VisitAlUlaApp())`
+
+`lib/app.dart`
+- Registers root providers.
+- Uses dark theme.
+- Starts at `SplashView`, which shows `assets/logos/visit-sharqia-wordmark.png`
+  for 2200 ms, then `pushReplacement` to `MainTabsView`.
+
+## Global Providers
+Registered at the root in `app.dart`:
+```
+AuthViewModel
+MainTabsViewModel
+HomeViewModel
+FavoritesViewModel
+AiConciergeViewModel
+TicketWalletViewModel
+TicketScannerViewModel
+```
+
+`PaymentCheckoutViewModel` is created locally inside `MoyasarCheckoutView`.
 
 ## Architecture Pattern
-`BaseViewModel extends ChangeNotifier` → `ViewState { idle, loading, success, error }` + `errorMessage`.
-Methods: `setLoading()`, `setSuccess()`, `setError([msg])`, `setIdle()`, `onInit()`.
-Views use `context.watch<VM>()`. Navigation is **imperative** (`Navigator.push`) — no named routes.
+`BaseViewModel extends ChangeNotifier` provides:
+```
+ViewState { idle, loading, success, error }
+errorMessage
+isLoading, hasError
+setLoading(), setSuccess(), setError([msg]), setIdle(), onInit()
+```
+
+Views mostly use `context.watch<VM>()` and imperative `Navigator.push` /
+`MaterialPageRoute`. There are no named routes.
 
 ## File Structure
 ```
 lib/
-  main.dart               # bootstrap
-  app.dart                # root widget + providers
+  main.dart
+  app.dart
   core/
     base/base_view_model.dart
     config/moyasar_keys.dart
-    constants/app_colors.dart, app_constants.dart
+    constants/app_colors.dart, app_constants.dart, sharqia_region.dart
     theme/app_theme.dart
     utils/color_parser.dart, icon_mapper.dart
-    widgets/               # shared UI components (see below)
+    widgets/
   data/
-    models/                # plain Dart, fromJson factories (no codegen)
-    services/              # all singletons with ._() private constructor
+    models/
+    services/
   features/
-    main_tabs/             # shell + bottom nav
-    home/                  # browse destinations
-    auth/                  # sign-in / sign-up screens and auth gates
-    account/               # profile/account surface
-    favorites/             # saved destinations
-    ai_concierge/           # assistant tab/view
-    destination_detail/    # detail + booking entry
-    payments/              # Moyasar checkout
-    tickets/               # wallet (QR) + scanner (camera)
-    search/                # destination search
-    placeholder/           # empty tab stub
+    splash/
+    main_tabs/
+    home/
+    auth/
+    account/
+    essentials/
+    favorites/
+    ai_concierge/
+    destination_detail/
+    payments/
+    tickets/
+    search/
+    placeholder/
 assets/
-  images/                  # general raster images
-  icons/                   # app-owned icon/image assets
-  logos/                   # brand/logo source files
+  images/
+  icons/
+  logos/
+supabase/
+  functions/verify-moyasar-payment/
+  migrations/
+web/
+scripts/vercel_build.sh
+vercel.json
 ```
 
 ## Data Models
-```dart
-Destination { id, slug, title, subtitle, summary, description, imageUrl,
-  price(label), priceFrom(double?), currencyCode, rating, bookingUrl?,
-  websiteUrl?, openingHours: [OpeningHours{day,time}] }
+Core models are plain Dart classes with null-safe `fromJson` factories. JSON keys
+from Supabase are snake_case.
 
-Ticket { id, destinationId?, title, qrToken, status, validFrom?, validUntil?,
-  redeemedAt?, createdAt?, imageUrl }
+```
+Destination {
+  id, slug, title, subtitle, summary, description, imageUrl,
+  price, priceFrom, currencyCode, rating, bookingUrl?, websiteUrl?,
+  openingHours: List<OpeningHours>
+}
+
+OpeningHours { day, time }
+
+DestinationInfoItem {
+  key, label, value, iconKey, sortOrder, actionLabel?, actionQuery?
+}
+
+Ticket {
+  id, destinationId?, title, qrToken, status,
+  validFrom?, validUntil?, redeemedAt?, createdAt?, imageUrl
+}
 
 TicketScanResult { status, ticketId?, title, ownerId?, scannedAt? }
 
-PaymentCheckoutArgs { destination, amountHalalas(int), description,
-  currencyCode, metadata: Map }
+PaymentCheckoutArgs {
+  destination, amountHalalas, description, currencyCode, metadata
+}
 
-CategoryItem { id, slug, icon(IconData), label, color(Color) }
-  // icon from IconMapper.fromKey(icon_key); color from ColorParser.fromHex(color_hex)
-
-Promotion { id, slug, eyebrow, title, summary, ctaLabel,
-  discountPercent(int?), accentColor?, ctaUrl? }
-
-DiscoverItem   // CMS content card
-NavigationItem // Dynamic tab config { routeKey, label, icon }
-HomeContent    // composite home page feed model backed by HomeContentRepository
-HomeEventDetail // event detail/booking projection for featured and event cards
+CategoryItem { id, slug, icon, label, color }
+Promotion { id, slug, eyebrow, title, summary, ctaLabel, discountPercent?, accentColor?, ctaUrl? }
+DiscoverItem
+NavigationItem { routeKey, label, title, subtitle, icon }
+HomeContent and nested Home* card/section models
+HomeEventDetail projects HomeFeatureCard/HomeEventCard into a bookable detail page
 ```
-All JSON keys are snake_case. All fields have null-safe defaults in `fromJson`.
 
-## Services (all `instance` singletons)
+## Services
+All app services are `instance` singletons with private constructors.
+
 ### SupabaseService
-```dart
-client → SupabaseClient?   // null if not initialized
-requireClient() → throws StateError if not initialized
-currentUser → User?
-isAuthenticated → bool
+```
+client -> SupabaseClient?
+requireClient() -> SupabaseClient or StateError
+currentUser -> User?
+isAuthenticated -> bool
 ```
 
-### CacheService (Hive box: `app_cache`, values: JSON strings)
-```dart
-init() | saveData(key, Map) | saveList(key, List)
-getData(key)→Map? | getList(key)→List? | clear(key) | clearAll()
+### CacheService
+Hive box: `app_cache`. Values are stored as JSON strings.
+```
+init()
+saveData(key, Map)
+saveList(key, List)
+getData(key) -> Map?
+getList(key) -> List?
+clear(key)
+clearAll()
 ```
 
-### VisitContentService — Supabase tables + Hive cache
-| Method | Table | Cache key |
+### FavoritesService
+Hive box: `favorites`. Stores destination IDs as string values keyed by
+destination ID.
+```
+init()
+favoriteIds -> List<String>
+isFavorite(destinationId)
+add(destinationId)
+remove(destinationId)
+toggle(destinationId)
+```
+
+### AuthService
+Wrapper around Supabase Auth:
+```
+currentUser
+isAuthenticated
+authStateChanges
+signInWithEmail(email, password)
+signUpWithEmail(email, password, displayName?)
+signOut()
+sendPasswordResetEmail(email)
+deleteAccount()
+```
+
+`deleteAccount()` attempts Supabase RPC `delete_user`, then signs out even if the
+RPC is not deployed.
+
+### VisitContentService
+Supabase CMS tables plus Hive cache. Localized cache key format is
+`baseKey:locale`.
+
+| Method | Table | Cache base key |
 |---|---|---|
-| getDestinations(locale) | `mobile_destinations` | `visit_mobile_destinations_$locale` |
-| getDiscoverItems(locale) | `mobile_discover` | `visit_mobile_discover_$locale` |
-| getCategories(locale) | `mobile_categories` | `visit_mobile_categories_$locale` |
-| getNavigationItems(locale) | `mobile_navigation` | `visit_mobile_navigation_$locale` |
-| getPromotions(locale) | `mobile_promotions` | `visit_mobile_promotions_$locale` |
-| getCopy(locale) | `mobile_copy` | `visit_mobile_copy_$locale` |
+| `getDestinations(locale)` | `mobile_destinations` | `visit_mobile_destinations` |
+| `getDiscoverItems(locale)` | `mobile_discover` | `visit_mobile_discover` |
+| `getCategories(locale)` | `mobile_categories` | `visit_mobile_categories` |
+| `getNavigationItems(locale)` | `mobile_navigation` | `visit_mobile_navigation` |
+| `getPromotions(locale)` | `mobile_promotions` | `visit_mobile_promotions` |
+| `getCopy(locale)` | `mobile_copy` | `visit_mobile_copy` |
+| `getDestinationInfoItems(destinationSlug, locale)` | `mobile_destination_info_items` | no cache |
 
-Each `get*` → writes to cache. Each `getCached*` → reads from Hive, returns `[]`/`{}` on miss.
-Default locale: `'en'`.
-Actual localized cache key format in code is `baseKey:locale`.
+Destination loading first tries `mobile_destinations`. If that fails, it falls
+back to `destinations`, `destination_translations`, and `media_assets` with media
+roles `hero`, `primary`, and `thumbnail`. Cached destination rows with empty
+`image_url` are rejected so stale broken cards do not persist. Opening hours are
+hydrated from `mobile_destinations.opening_hours` by slug where needed.
 
 ### HomeContentRepository
-`HomeContentRepository.getHomeContent(locale)` returns the composite Home Page feed:
-featured carousel, quick-access circles, CTA, promo banner, discover navigation cards,
-category buttons, What’s New, Events for you, offers, attractions, experience cards,
-store products, utility links, What’s On, social links, and footer/rating content.
-Current implementation is `MockHomeContentRepository` so the UI is backend-replaceable
-without hard-coding feed content in widgets.
+`HomeContentRepository.getHomeContent(locale)` returns the composite home feed:
+featured carousel, quick access circles and related events, sign-in CTA, promo
+banner, discover cards, category buttons, What's New, Events for you, offers,
+attractions, experiences, store products, utility links, What's On, social links,
+and footer/rating content.
 
-### TicketService — Supabase RPCs
-```dart
-getMyTickets() → SELECT mobile_tickets ORDER BY created_at DESC (cache: visit_mobile_tickets)
-createTicketForDestination(destinationId) → RPC create_ticket_for_destination(p_destination_id)
-refreshTicketQrToken(ticketId) → RPC refresh_ticket_qr_token(p_ticket_id) → new token string
-scanTicketQr(token) → RPC scan_ticket_qr(p_token) → TicketScanResult
+Current implementation is `MockHomeContentRepository`; widgets consume the
+repository model so the feed can later be moved to backend content.
+
+### TicketService
+```
+isAuthenticated
+getMyTickets() -> SELECT mobile_tickets ORDER BY created_at DESC
+getCachedTickets()
+createTicketForDestination(destinationId)
+  -> RPC create_ticket_for_destination(p_destination_id)
+refreshTicketQrToken(ticketId)
+  -> RPC refresh_ticket_qr_token(p_ticket_id)
+scanTicketQr(token)
+  -> RPC scan_ticket_qr(p_token) -> TicketScanResult
 ```
 
-### PaymentService — Supabase RPC
-```dart
-createTicketAfterMoyasarPayment({destinationId, paymentId, paymentStatus,
-  amountHalalas, currencyCode, providerPayload}) → RPC create_ticket_after_moyasar_payment
-```
+Ticket cache key: `visit_mobile_tickets`.
 
-## Feature ViewModels
+### PaymentService
+Payment verification is no longer a direct client-side ticket creation RPC.
+`PaymentService.createTicketAfterMoyasarPayment(...)` invokes Supabase Edge
+Function `verify-moyasar-payment` with the signed-in user's bearer token.
+
+The function:
+1. Verifies the user with Supabase Auth.
+2. Fetches the payment from Moyasar using `MOYASAR_SECRET_KEY`.
+3. Validates payment ID, paid/authorized status, amount, currency, and metadata
+   destination ID.
+4. Uses service role to call RPC `create_ticket_after_verified_moyasar_payment`.
+5. Returns `{ ticketId }`.
+
+Migration `20260523025219_secure_moyasar_payment_ticket_rpc.sql` revokes the old
+direct payment RPC from public/anon/authenticated and grants the verified RPC to
+`service_role`.
+
+## ViewModels
+
+### AuthViewModel
+- Tracks `AuthMode { signIn, signUp }`, `successMessage`, password visibility.
+- Subscribes to Supabase auth state changes and notifies listeners.
+- Exposes current user email/display name.
+- Handles sign in, sign up, reset password, sign out, delete account.
+- Maps common auth failures to friendly messages.
 
 ### MainTabsViewModel
-State: `navigationItems`, `copy`, `currentIndex`, `locale`, `pageController(PageController)`.
-`loadContent()` → parallel fetch navigation + copy for current locale. Cache-first.
-`setLocale(locale)` → clears nav/copy, resets debounce, refetches current locale.
-`onTabTap(i)` → `pageController.animateToPage`.
-`openRoute(routeKey)` → resolves normalized CMS route keys (including `essentials`/`profile`/`account`) and opens that tab safely.
-`onPageChanged(i)` → updates `_currentIndex`.
-Auto-refresh on app resume if backgrounded ≥ 5 min (in `MainTabsView`).
+State:
+```
+navigationItems, copy, currentIndex, selectedRegion, locale, pageController
+```
+- Default selected region: `SharqiaRegion.khobar`.
+- `loadContent({force})` loads navigation and copy, cache-first.
+- `refreshData()` force refreshes with 2 second debounce.
+- `setRegion(region)` updates only local UI selection.
+- `setLocale(locale)` clears nav/copy and refetches.
+- `openRoute(routeKey)` resolves `essentials`, `profile`, and `account` aliases.
+- Disposes the `PageController`.
 
 ### HomeViewModel
-State: `destinations`, `discoverItems`, `categories`, `promotions`, `homeContent`, `copy`, `locale`.
-`loadContent({force})` → CMS fetches + `HomeContentRepository.getHomeContent()`. Debounce 2s on force refresh.
-Cache-first: Hive read → `notifyListeners()` → then network updates.
-`setLocale(locale)` → clears content/copy, resets debounce, refetches current locale.
-`text(key)` → `copy[key] ?? ''`.
-Also owns `homeContent`, home-card favorite state, and selected footer rating state.
+State:
+```
+destinations, discoverItems, categories, promotions, homeContent, copy, locale,
+favoriteHomeCardIds, selectedRating, selectedQuickAccessId
+```
+- `loadContent({force})` parallel-fetches CMS content and `HomeContent`.
+- Cache-first for CMS lists/copy.
+- Falls back to mock `HomeContent` if CMS requests fail.
+- `bookingDestinationFor(HomeEventDetail)` resolves `bookingDestinationSlug` to a
+  real `Destination`, falling back to first destination.
+- `detailDestinationFor(HomeEventDetail)` projects an event card onto the existing
+  `DestinationDetailView` model while preserving a real destination ID for booking.
+- Home card favorite state is separate from persisted destination favorites.
+
+### FavoritesViewModel
+- Loads favorite destination IDs from `FavoritesService`.
+- Resolves IDs against cached destinations from `VisitContentService`.
+- `toggle(destination)` persists the favorite and reloads the filtered list.
+- `refresh()` is meant to be called after destination cache updates.
+
+### AiConciergeViewModel
+- Starts with a static Visit Sharqia assistant greeting.
+- `sendMessage(text)` calls Supabase RPC `ai_concierge_message(p_message, p_locale)`.
+- Falls back to local rule-based answers using cached destinations if the RPC is not
+  available.
+- `setLocale(locale)` updates the locale used for future RPC calls.
 
 ### TicketWalletViewModel
-State: `tickets`, `copy`, `locale`, `isCreating`, `isRefreshingQr`.
-`loadContent()` → getCopy + (if authenticated) getMyTickets.
-`setLocale(locale)` → clears copy, resets debounce, refetches current locale.
-`createTicketForDestination(destinationId)→bool` → RPC + reload.
-`refreshTicketQrToken(ticketId)` → RPC + reloads tickets.
+State:
+```
+tickets, copy, locale, isCreating, isRefreshingQr
+```
+- `loadContent({force, bypassDebounce})` loads copy and, if authenticated, tickets.
+- Cache-first for tickets/copy.
+- `createTicket()` is a demo helper that books the first destination.
+- `createTicketForDestination(destinationId)` creates a ticket through RPC and reloads.
+- `refreshQrToken(ticket)` refreshes token through RPC and reloads tickets.
 
 ### TicketScannerViewModel
-State: `lastResult(TicketScanResult?)`, `copy`.
-`scanToken(token)→TicketScanResult?` — dedupes same token within 2s.
-`messageFor(result)` → looks up `ticket.status.${result.status}` in copy.
+- Loads copy from cache/network.
+- `scanToken(token)` dedupes same token within 2 seconds.
+- Calls `TicketService.scanTicketQr(token)`.
+- `messageFor(result)` reads `ticket.status.<status>`.
 
-### PaymentCheckoutViewModel (created locally, not in root providers)
-Constructed with `(args: PaymentCheckoutArgs, ticketWalletViewModel)`.
-`handlePaymentResult(dynamic result)→bool`:
-  - validates `PaymentResponse` with status `paid|authorized`
-  - calls `PaymentService.createTicketAfterMoyasarPayment`
-  - calls `ticketWalletViewModel.refreshData()`
-  - sets `successMessage` from copy key `payment.success`
+### PaymentCheckoutViewModel
+Created inside `MoyasarCheckoutView`.
+- Loads payment copy with local fallback labels.
+- Handles `PaymentResponse` statuses `paid` and `authorized`.
+- On success calls `PaymentService.createTicketAfterMoyasarPayment(...)`.
+- Refreshes `TicketWalletViewModel` with `bypassDebounce: true`.
+- Includes failure details such as Moyasar reference number and payment ID when present.
 
 ## Navigation / Tabs
-`MainTabsView` builds a `PageView` from normalized CMS navigation items:
-```
-home → HomeView
-ai_concierge / concierge → AiConciergeView
-favorites / favourites → FavoritesView
-essentials / profile / account → AccountView
-unknown route → PlaceholderView
-```
-Bottom nav icons/labels come from `navigationItems` (Supabase CMS).
-Server "Essentials" tab remains labelled "Essentials".
-`TicketScannerView` is NOT in the PageView — accessed separately from ticket wallet.
-`VisitTopAppBar` language icon opens a language sheet; selecting `en`/`ar` calls
-`setLocale()` on `MainTabsViewModel`, `HomeViewModel`, and `TicketWalletViewModel`.
+`MainTabsView` is the main app shell after splash. It:
+- Observes app lifecycle.
+- Refreshes `MainTabsViewModel`, `HomeViewModel`, and `TicketWalletViewModel` if the
+  app resumes after 5+ minutes in background.
+- Builds a `PageView` and custom bottom nav from CMS navigation.
 
-## Key Shared Widgets (lib/core/widgets/)
+Bottom nav behavior:
+- CMS routes `map`, `ai_concierge`, `ai-concierge`, and `concierge` are hidden.
+- Remaining CMS items are reversed so Home appears on the left.
+- A local Profile nav item is appended if CMS does not provide
+  `profile`/`essentials`/`account`.
+
+Page mapping:
+```
+home -> HomeView
+favorites / favourites -> FavoritesView
+essentials / profile / account -> SafeArea(child: EssentialsView())
+unknown -> PlaceholderView
+```
+
+`TicketScannerView` is not a tab. It is opened from wallet actions.
+`AccountView` exists as a pushed profile/account screen from the top app bar, not as the
+current bottom-nav page.
+
+## Top App Bar
+`VisitTopAppBar` shows:
+- `BrandMark`
+- selected region button
+- search
+- language switcher
+- AI concierge shortcut
+- profile/account button
+
+Region picker uses `SharqiaRegion`:
+`dammam`, `khobar`, `dhahran`, `ahsa`, `jubail`, `qatif`, `hafar`,
+`rasTanura`, `khafji`.
+
+Language picker supports `en` and `ar` and calls:
+```
+MainTabsViewModel.setLocale(locale)
+HomeViewModel.setLocale(locale)
+TicketWalletViewModel.setLocale(locale)
+```
+
+## Main Screens
+
+### SplashView
+Black screen with `assets/logos/visit-sharqia-wordmark.png`, then navigates to
+`MainTabsView`.
+
+### HomeView
+Renders `HomeContent` sections:
+featured carousel, quick access, related events, sign-in CTA, promo banner,
+discover cards, category grid, event lists, offers, attractions, experiences,
+store, utility links, What's On, social follow, and footer/rating.
+
+Featured and event cards open `DestinationDetailView` via `HomeEventDetail`.
+Prepared sections show a snack bar instead of real listing pages.
+
+### DestinationDetailView
+- Hero image and rating header.
+- Favorite, share, search, and AI actions.
+- Action pills for Getting There and Website.
+- Loads destination info cards from `mobile_destination_info_items`.
+- Booking sticky bar:
+  - Guest users are sent through `AuthScreen.push(...)`.
+  - `priceFrom <= 0` creates a free ticket directly.
+  - Paid tickets open `MoyasarCheckoutView`.
+  - Successful bookings pop to root and open `essentials`.
+
+### EssentialsView
+Bottom-nav page for travel essentials:
+- Important contacts: emergency 911, ambulance 997, civil defense 998, tourism 930.
+- Useful tools: My Booking, Useful apps.
+- Information: travel guides, phone/SIM info, weather links.
+
+`My Booking` opens a detail scaffold containing `TicketWalletView`.
+External resources use `url_launcher`.
+
+### AccountView
+Pushed from the top app bar.
+- Guests see a sign-in/create-account prompt.
+- Authenticated users see avatar/name/email, embedded `TicketWalletBody`, settings rows,
+  sign out, and delete account.
+
+### FavoritesView
+Shows persisted favorite destinations resolved from cached destination content.
+
+### SearchView
+Full-screen destination search. Filters cached `HomeViewModel.destinations` by title,
+subtitle, and summary, then opens `DestinationDetailView`.
+
+### TicketWalletView / TicketWalletBody
+Shows ticket actions and ticket cards with QR codes.
+- `TicketWalletView` owns a scroll view and header.
+- `TicketWalletBody` is embeddable in Account.
+- "Create ticket" still calls the demo first-destination helper.
+- "Scan ticket" pushes `TicketScannerView`.
+
+### TicketScannerView
+Uses `mobile_scanner`.
+- User starts/stops camera manually.
+- On detection, scans token through Supabase RPC and shows accepted/not accepted dialog.
+- Handles permission/unsupported/start failures with localized copy keys where present.
+
+### MoyasarCheckoutView
+Manual card checkout plus Apple Pay surface on web/iOS when merchant ID is configured.
+Uses Moyasar `PaymentConfig`, `PaymentRequest`, and the internal
+`ThreeDSWebView` for initiated 3DS card payments.
+
+## Key Shared Widgets
 | Widget | Purpose |
 |---|---|
-| `VisitTopAppBar` | Global app bar (brand word + location) |
-| `AppBottomNavigationBar` | Dynamic bottom nav from NavigationItem list |
-| `NetworkImageFill` | BoxFit.cover network image with error fallback |
-| `ShimmerLoading` | Generic shimmer skeleton wrapper |
-| `CustomErrorWidget` | Error state with retry callback |
-| `SectionTitle` | Section header text |
-| `BrandMark` | Logo/brand mark widget |
-| `AppBarIcon` | Circular icon button for app bar actions |
-| `FourPointStarClipper` | Visit logo-shaped clip path for image masks |
+| `VisitTopAppBar` | Global app bar with brand, region, search, language, AI, profile |
+| `AppBottomNavigationBar` | Dynamic bottom nav from `NavigationItem` |
+| `NetworkImageFill` | Cover network image with visible fallback |
+| `ShimmerLoading` / `Skeleton` | Generic skeleton loading UI |
+| `CustomErrorWidget` | Error state with retry |
+| `SectionTitle` | Shared section heading |
+| `BrandMark` | Logo/brand mark for app bar |
+| `AppBarIcon` | Circular app bar icon button |
+| `FourPointStarClipper` | Visit-logo-shaped clipping path |
 
 ## Theme & Colors
-Dark-only theme. Font: Arial. Primary: fuchsia `#9A158F`. Secondary: gold `#D8A94E`.
+Dark-only theme. Font: Arial.
+
+Core colors:
 ```
-background: #121212 | surface: #1B1B1D | elevatedSurface: #18181A | border: #3A3A3F
-primaryText: #FFFFFF | secondaryText: #B8B8C0 | mutedText: #777781
-blue: #17A8FF | gold: #D8A94E | fuchsia: #9A158F
+background: #121212
+surface: #1B1B1D
+elevatedSurface: #18181A
+border: #3A3A3F
+primaryText: #FFFFFF
+secondaryText: #B8B8C0
+mutedText: #777781
+fuchsia: #9A158F
+gold: #D8A94E
+blue: #17A8FF
 ```
-Category colors: blue `#168CFF`, pink `#E933A8`, green `#19A974`, orange `#FF8A2A`,
-yellow `#E8C04F`, purple `#735CFF`, coral `#FF5F6D`, cyan `#00B8D9`.
+
+Category colors:
+```
+blue #168CFF, pink #E933A8, green #19A974, orange #FF8A2A,
+yellow #E8C04F, purple #735CFF, coral #FF5F6D, cyan #00B8D9
+```
 
 ## CMS Copy System
-All UI strings fetched from Supabase `mobile_copy` table, cached in Hive.
-Access via `viewModel.text('dot.notation.key')` → falls back to `''` if missing.
-Known copy keys (partial):
-`app.title`, `brand.word`, `location.default`, `home.hero.summary`,
-`welcome.greeting`, `welcome.summary`, `welcome.cta`,
-`action.addFavorite`, `action.gettingThere`,
-`ticket.unavailable`, `ticket.creationFailed`, `ticket.verificationFailed`,
-`ticket.status.<status_value>`,
-`payment.success`, `payment.status`.
+UI copy is fetched from Supabase `mobile_copy` and cached by locale.
+Access pattern:
+```
+viewModel.text('dot.notation.key') -> copy[key] ?? ''
+```
+
+Important keys used in code include:
+```
+app.title
+brand.word
+location.default
+action.gettingThere
+action.visitWebsite
+detail.aiHint
+detail.from
+detail.bookNow
+ticket.unavailable
+ticket.empty
+ticket.walletTitle
+ticket.walletSummary
+ticket.createDemo
+ticket.scan
+ticket.refreshQr
+ticket.validUntil
+ticket.scanTitle
+ticket.scanSummary
+ticket.startScanning
+ticket.verifying
+ticket.accepted
+ticket.notAccepted
+ticket.scanAgain
+ticket.done
+ticket.cancel
+ticket.cameraPermissionDenied
+ticket.scannerUnsupported
+ticket.cameraStartFailed
+ticket.status.<status_value>
+payment.*
+```
+
+Several screens still contain hardcoded English fallback/UI strings.
+
+## Supabase Backend Notes
+Current checked-in backend files:
+- `supabase/migrations/20260523025219_secure_moyasar_payment_ticket_rpc.sql`
+- `supabase/migrations/20260523085114_destination_detail_info.sql`
+- `supabase/functions/verify-moyasar-payment/index.ts`
+- seed SQL files: `seed.sql`, `seed_correct.sql`, `supabase_seed.sql`
+
+`mobile_destination_info_items` is readable by anon/authenticated users and seeds
+detail info rows for `khobar-corniche`.
+
+## Web Deployment
+The repo includes Vercel support:
+- `vercel.json`
+- `scripts/vercel_build.sh`
+- `web/` Flutter web files and icons
+
+Vercel build:
+1. Clones Flutter into `.vercel_flutter` if missing.
+2. Enables web.
+3. Writes `.env` from Vercel env vars.
+4. Runs `flutter pub get`.
+5. Builds web with `--release --base-href=/ --pwa-strategy=none`.
+6. Passes Moyasar values as `--dart-define` when provided.
+
+Vercel config disables caching for core Flutter web boot files and rewrites routes to
+`index.html`.
 
 ## User Journey
 ```
-Launch → MainTabsView (tabs load from CMS)
-  Home → HeroDiscovery cards → tap → DestinationDetailView (Hero anim)
-    → BookingStickyBar "Book" → MoyasarCheckoutView
-      → pay → RPC creates ticket → TicketWalletViewModel.refreshData()
-  Tickets tab → TicketWalletView → QR codes → "Refresh QR" → RPC
-  Scanner tab → TicketScannerView → camera → scan QR → RPC → result overlay
+Launch
+  -> SplashView
+  -> MainTabsView
+  -> HomeView
+  -> featured/event/destination card
+  -> DestinationDetailView
+  -> Book now
+       guest -> AuthScreen
+       free -> createTicketForDestination RPC
+       paid -> MoyasarCheckoutView
+            -> Moyasar payment / 3DS
+            -> verify-moyasar-payment Edge Function
+            -> create_ticket_after_verified_moyasar_payment RPC
+  -> TicketWalletViewModel.refreshData(bypassDebounce: true)
+  -> return to Essentials
+  -> My Booking / ticket wallet
+  -> QR display or scanner
 ```
 
-## Auth Notes
-- Email/password auth UI exists in `AuthScreen`; accessible from top-right profile icon,
-  auth gates, and guest account view.
-- `TicketService.isAuthenticated` = `supabase.auth.currentUser != null`
-- Ticket endpoints implicitly require auth (Supabase RLS)
-- Auth state is root-provided through `AuthViewModel` and listens to Supabase auth changes.
-- Wallet/account/favorites use auth gates or guest states when unauthenticated.
-
 ## Known Gaps / TODOs
-- `TicketWalletViewModel.createTicket()` (no-arg) uses `destinations.first` — dev helper only
-- Moyasar keys blank unless injected via `--dart-define` (guarded by `hasValidPublishableKey`)
-- Only 1 stub widget test — no real test coverage
-- `TicketScannerView` not wired into the main tab PageView (accessed separately)
-- Map tab is still not implemented if CMS sends a `map` route.
+- `TicketWalletViewModel.createTicket()` still creates a demo ticket for
+  `destinations.first`.
+- Many Home sections are prepared shells and show a snack bar instead of real listing
+  pages.
+- `HomeContentRepository` is still mock/in-memory.
+- `AiConciergeViewModel` needs backend RPC `ai_concierge_message` for real answers.
+- Account settings rows for notifications, language, help, and privacy currently have
+  empty handlers.
+- Some screens still use hardcoded English instead of `mobile_copy`.
+- `FavoritesViewModel` resolves favorites only from cached destinations; a cold cache can
+  make favorites appear empty until home content is loaded.
+- `TicketScannerView` is reachable from wallet actions, not a main tab.
+- CMS `map` and AI concierge routes are intentionally hidden from bottom nav.
+- Only the default Flutter widget test exists; no meaningful automated coverage.
 
 ## Recent Changes
-2026-05-23:
-- Fixed destination/event detail opening hours: `VisitContentService` now hydrates missing
-  destination hours from `mobile_destinations.opening_hours` by slug where available,
-  and `DestinationDetailView` shows a fallback schedule row instead of an empty section.
-- Completed the booking flow from event tap through the existing detail page: event cards
-  project event title/image/description/price/date onto the destination detail model while
-  keeping a real destination ID for ticket creation, `Book now!` opens auth if needed,
-  launches Moyasar for paid tickets, creates direct tickets for free entries, bypasses
-  ticket-wallet refresh debounce after payment, and returns the user to Essentials.
-- Restored featured/event card taps to the existing `DestinationDetailView` flow so the
-  full image detail page, action pills, sticky `Book now!` bar, Moyasar checkout, and
-  ticket-wallet refresh path are reused. Mock event content carries
-  `bookingDestinationSlug` so repository-backed events resolve to real destination IDs
-  until a dedicated event ticket backend exists.
-- Tightened Home Page vertical spacing between sections by reducing shared section shell,
-  horizontal list, quick-access, sign-in, social, footer, and card list spacing.
-- Rebuilt Home Page around `HomeContent`, `HomeContentRepository`, and reusable section
-  widgets for the featured carousel, quick circles, sign-in CTA, promo banner, discover
-  cards, category grid, event lists, offers, attractions, experiences, store, utility
-  links, What’s On, social follow card, and footer/rating card.
-- Added event detail placeholder navigation from featured/event cards, home-card favorite
-  toggling in `HomeViewModel`, prepared View all actions, and footer rating selection.
-- Changed default selected city to Khobar and kept the bottom navigation label as
-  Essentials to match the Visit Sharqia brief.
-- Renamed app-facing constants and platform display labels from Visit Al Ula to
-  Visit Sharqia.
-- Fixed hero card image loading resilience: `NetworkImageFill` now trims URLs, expands
-  images to the available card bounds, and shows a visible image fallback for empty or
-  failed URLs instead of a black card.
-- Destination cache now rejects stale cached destination rows that have empty `image_url`
-  values so the home screen refreshes from Supabase instead of keeping broken cached cards.
-- `VisitContentService` destination fallback now accepts destination media roles
-  `hero`, `primary`, and `thumbnail`, preferring `hero` when present, and preserves
-  price labels/opening hours in cached destination JSON.
 
-2026-05-22:
-- Initialized Git repository in `visit-app` (`git init`). No commit has been created yet.
-  `.env` is ignored and `.env.example` documents required local env keys.
-- Linked local Git repository to GitHub remote `https://github.com/RayanAImn/visit-app.git`
-  and prepared initial push on branch `main`.
-- Android Gradle wrapper files are intentionally tracked for reproducible Android builds;
-  only local Gradle state and local properties remain ignored.
-- Supabase CLI local state (`supabase/.temp/`) is ignored; source seed files remain tracked.
-- Expanded `.gitignore` coverage for Flutter/Dart generated files, env variants, Supabase
-  local state, Android/iOS local build/signing artifacts, and editor local config while
-  keeping source files, `pubspec.lock`, `.env.example`, and the Android Gradle wrapper tracked.
-- Added source asset folders and registered them in `pubspec.yaml`: `assets/images/`,
-  `assets/icons/`, and `assets/logos/`.
-- App bar brand mark now uses the black-background logo asset
-  `assets/logos/visit-logo-black-1080.png` clipped by `FourPointStarClipper`, avoiding
-  the white square artifact from the transparent PNG.
-- Discover image masks now use the same Visit logo/cross silhouette via
+### 2026-05-26
+- Added `SplashView` as the initial screen with the Visit Sharqia wordmark asset.
+- Added Vercel web deployment support through `vercel.json` and
+  `scripts/vercel_build.sh`.
+- Added `FavoritesService` backed by a dedicated Hive `favorites` box and initialized it
+  during bootstrap.
+- Added `SharqiaRegion` and a top-app-bar region picker with English and Arabic labels.
+- Updated top app bar profile behavior: guests open auth, authenticated users open the
+  pushed `AccountView`.
+- Added `EssentialsView` as the bottom-nav profile/essentials surface with contact,
+  booking, useful app, guide, phone, and weather links.
+- Payment ticket creation now goes through Supabase Edge Function
+  `verify-moyasar-payment`, which verifies the payment with Moyasar using a secret key
+  before calling the service-role-only ticket RPC.
+- Added migration for `mobile_destination_info_items` and destination detail info cards.
+- `MoyasarCheckoutView` now includes manual card form validation, 3DS webview handling,
+  Apple Pay availability handling, and richer payment failure messages.
+- `PaymentCheckoutViewModel` refreshes ticket wallet with `bypassDebounce: true` after
+  successful payment.
+- Main tabs now hide CMS `map` and AI-concierge route keys from the bottom nav, reverse
+  display order so Home appears on the left, and inject a local Profile item if CMS does
+  not send one.
+
+### 2026-05-23
+- Fixed destination/event detail opening hours: `VisitContentService` hydrates missing
+  destination hours from `mobile_destinations.opening_hours` by slug where available.
+- Completed booking flow from event tap through the existing detail page.
+- Restored featured/event card taps to `DestinationDetailView`.
+- Tightened Home Page vertical spacing.
+- Rebuilt Home Page around `HomeContent`, `HomeContentRepository`, and reusable section
+  widgets.
+- Added event detail placeholder navigation from featured/event cards, home-card favorite
+  toggling, prepared View all actions, and footer rating selection.
+- Changed default selected city to Khobar and kept the bottom navigation label as
+  Essentials.
+- Renamed app-facing constants and platform labels from Visit Al Ula to Visit Sharqia.
+- Improved `NetworkImageFill` resilience and destination image cache invalidation.
+- Destination fallback now accepts media roles `hero`, `primary`, and `thumbnail`.
+
+### 2026-05-22
+- Initialized Git repository and linked GitHub remote
+  `https://github.com/RayanAImn/visit-app.git`.
+- Expanded `.gitignore` for Flutter/Dart, local env, Supabase local state, Android/iOS
+  local artifacts, and editor config.
+- Added asset folders and registered them in `pubspec.yaml`.
+- App bar brand mark uses `assets/logos/visit-logo-black-1080.png` clipped by
   `FourPointStarClipper`.
-- Earlier Home page title used the selected city (`Visit <selected city>`) with
-  line limits/ellipsis to avoid top-header overflow.
-- Removed waving emoji from authenticated greeting (`Hey, <user>`).
-- Welcome card layout is responsive: CTA stacks vertically on narrow widths and text is
-  line-limited to avoid pixel overflow.
-- Fixed authenticated welcome CTA: "My Account" now uses `MainTabsViewModel.openRoute()`
-  instead of invalid page index `5`.
-- Fixed top-right language button: language options now refetch CMS navigation, home content,
-  and ticket copy for the selected locale instead of only closing the sheet.
-- Fixed auth screen close button: it now explicitly pops with `false` when the screen is on
-  a route, avoiding no-op `maybePop()` behavior.
-- Fixed top-left location button layout: location selector is now a responsive bounded
-  `InkWell` that truncates long region names and collapses to an icon-only button when the
-  AppBar is tight, keeping the visible control and tap target aligned.
-- Fixed city chooser sheet overflow: the location picker is now an `isScrollControlled`
-  draggable bottom sheet backed by a `ListView`, so all cities can be scrolled to on
-  small screens.
+- Discover image masks use the Visit logo/cross silhouette.
+- Fixed authenticated greeting, auth close behavior, language refetch, top-left location
+  button layout, and city chooser overflow.
