@@ -448,7 +448,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
         if (created && context.mounted) {
           final mainTabsViewModel = context.read<MainTabsViewModel>();
           Navigator.of(context).popUntil((route) => route.isFirst);
-          mainTabsViewModel.openRoute('essentials');
+          mainTabsViewModel.openRoute('tickets');
         }
       } finally {
         if (mounted) setState(() => _isBooking = false);
@@ -477,9 +477,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
         ),
       );
       if (success == true && context.mounted) {
+        await ticketViewModel.refreshData(bypassDebounce: true);
+        if (!context.mounted) return;
         final mainTabsViewModel = context.read<MainTabsViewModel>();
         Navigator.of(context).popUntil((route) => route.isFirst);
-        mainTabsViewModel.openRoute('essentials');
+        mainTabsViewModel.openRoute('tickets');
       }
     } finally {
       if (mounted) setState(() => _isBooking = false);

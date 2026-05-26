@@ -96,7 +96,7 @@ class MainTabsViewModel extends BaseViewModel {
   }
 
   void onTabTap(int index) {
-    if (index < 0 || index >= _navigationItems.length) return;
+    if (index < 0) return;
     pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),
@@ -106,9 +106,52 @@ class MainTabsViewModel extends BaseViewModel {
 
   void openRoute(String routeKey) {
     final normalizedRouteKey = routeKey.toLowerCase();
-    final index = _navigationItems.reversed.toList().indexWhere((item) {
+    final items = _navigationItems.reversed.toList();
+    final hasTickets = items.any((item) {
+      final itemKey = item.routeKey.toLowerCase();
+      return itemKey == 'tickets' ||
+          itemKey == 'ticket' ||
+          itemKey == 'booking' ||
+          itemKey == 'my_tickets' ||
+          itemKey == 'my-tickets';
+    });
+    if (!hasTickets) {
+      items.add(
+        const NavigationItem(
+          icon: Icons.confirmation_number_outlined,
+          routeKey: 'tickets',
+          label: 'My Tickets',
+          title: 'Tickets',
+          subtitle: '',
+        ),
+      );
+    }
+
+    final hasProfile = items.any((item) {
+      final itemKey = item.routeKey.toLowerCase();
+      return itemKey == 'profile' ||
+          itemKey == 'essentials' ||
+          itemKey == 'account';
+    });
+    if (!hasProfile) {
+      items.add(
+        const NavigationItem(
+          icon: Icons.person_outline_rounded,
+          routeKey: 'profile',
+          label: 'Profile',
+          title: 'Profile',
+          subtitle: '',
+        ),
+      );
+    }
+
+    final index = items.indexWhere((item) {
       final itemKey = item.routeKey.toLowerCase();
       return itemKey == normalizedRouteKey ||
+          (normalizedRouteKey == 'tickets' &&
+              (itemKey == 'booking' ||
+                  itemKey == 'my_tickets' ||
+                  itemKey == 'my-tickets')) ||
           (normalizedRouteKey == 'essentials' && itemKey == 'profile') ||
           (normalizedRouteKey == 'profile' && itemKey == 'essentials') ||
           (normalizedRouteKey == 'account' &&

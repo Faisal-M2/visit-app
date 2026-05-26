@@ -20,7 +20,10 @@ class _TicketWalletViewState extends State<TicketWalletView> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(context.read<TicketWalletViewModel>().loadContent);
+    Future.microtask(() {
+      if (!mounted) return;
+      context.read<TicketWalletViewModel>().refreshData(bypassDebounce: true);
+    });
   }
 
   @override
