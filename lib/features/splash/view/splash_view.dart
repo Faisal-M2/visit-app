@@ -27,7 +27,7 @@ class _SplashViewState extends State<SplashView> {
       body: Center(
         child: Image(
           image: AssetImage('assets/logos/visit-sharqia-wordmark.png'),
-          width: 220,
+          width: 280,
           fit: BoxFit.contain,
         ),
       ),
