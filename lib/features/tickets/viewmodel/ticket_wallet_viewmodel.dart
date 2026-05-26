@@ -103,14 +103,22 @@ class TicketWalletViewModel extends BaseViewModel {
     }
   }
 
-  Future<bool> createTicketForDestination(String destinationId) async {
+  Future<bool> createTicketForDestination(
+    String destinationId, {
+    String? title,
+    String? imageUrl,
+  }) async {
     if (_isCreating || !_ticketService.isAuthenticated) return false;
 
     _isCreating = true;
     notifyListeners();
 
     try {
-      await _createTicketForDestinationId(destinationId);
+      await _createTicketForDestinationId(
+        destinationId,
+        title: title,
+        imageUrl: imageUrl,
+      );
       return true;
     } catch (_) {
       setError(_message('ticket.creationFailed'));
@@ -139,6 +147,18 @@ class TicketWalletViewModel extends BaseViewModel {
     }
   }
 
+  Future<void> saveTicketDisplayOverride({
+    required String ticketId,
+    required String title,
+    required String imageUrl,
+  }) async {
+    await _ticketService.saveTicketDisplayOverride(
+      ticketId: ticketId,
+      title: title,
+      imageUrl: imageUrl,
+    );
+  }
+
   void _loadFromCache() {
     try {
       final cachedTickets = _ticketService.getCachedTickets();
@@ -155,8 +175,20 @@ class TicketWalletViewModel extends BaseViewModel {
     }
   }
 
-  Future<void> _createTicketForDestinationId(String destinationId) async {
-    await _ticketService.createTicketForDestination(destinationId);
+  Future<void> _createTicketForDestinationId(
+    String destinationId, {
+    String? title,
+    String? imageUrl,
+  }) async {
+    final ticketId = await _ticketService.createTicketForDestination(
+      destinationId,
+      title: title,
+    );
+    await _ticketService.saveTicketDisplayOverride(
+      ticketId: ticketId,
+      title: title ?? '',
+      imageUrl: imageUrl ?? '',
+    );
     _tickets = await _ticketService.getMyTickets();
     setSuccess();
   }

@@ -9,6 +9,8 @@ class TicketService {
   static final TicketService instance = TicketService._();
 
   static const String _ticketsCacheKey = 'visit_mobile_tickets';
+  static const String _ticketDisplayOverridesKey =
+      'visit_ticket_display_overrides';
   static const String _visitImagesBase =
       'https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/incoming';
 
@@ -27,6 +29,7 @@ class TicketService {
     final ticketsJson = response
         .map((json) => Map<String, dynamic>.from(json))
         .toList();
+    _applyTicketDisplayOverrides(ticketsJson);
     _applyHomePageTicketImages(ticketsJson);
     await _hydrateMissingTicketImages(ticketsJson);
 
@@ -43,8 +46,42 @@ class TicketService {
         .whereType<Map>()
         .map((json) => Map<String, dynamic>.from(json))
         .toList();
+    _applyTicketDisplayOverrides(ticketsJson);
     _applyHomePageTicketImages(ticketsJson);
     return ticketsJson.map((json) => Ticket.fromJson(json)).toList();
+  }
+
+  Future<void> saveTicketDisplayOverride({
+    required String ticketId,
+    required String title,
+    required String imageUrl,
+  }) async {
+    if (ticketId.trim().isEmpty) return;
+    if (title.trim().isEmpty && imageUrl.trim().isEmpty) return;
+
+    final overrides = _cache.getData(_ticketDisplayOverridesKey) ?? {};
+    overrides[ticketId] = {'title': title.trim(), 'image_url': imageUrl.trim()};
+    await _cache.saveData(_ticketDisplayOverridesKey, overrides);
+  }
+
+  void _applyTicketDisplayOverrides(List<Map<String, dynamic>> tickets) {
+    final overrides = _cache.getData(_ticketDisplayOverridesKey);
+    if (overrides == null || overrides.isEmpty) return;
+
+    for (final ticket in tickets) {
+      final ticketId = ticket['id'] as String?;
+      final override = overrides[ticketId];
+      if (override is! Map) continue;
+
+      final title = override['title'] as String?;
+      final imageUrl = override['image_url'] as String?;
+      if (title?.trim().isNotEmpty == true) {
+        ticket['title'] = title!.trim();
+      }
+      if (imageUrl?.trim().isNotEmpty == true) {
+        ticket['image_url'] = imageUrl!.trim();
+      }
+    }
   }
 
   void _applyHomePageTicketImages(List<Map<String, dynamic>> tickets) {
@@ -61,11 +98,12 @@ class TicketService {
     final title = (ticket['title'] as String? ?? '').toLowerCase();
 
     return switch (destinationId) {
-      '33333333-3333-3333-3333-333333333333' =>
+      '33333333-3333-3333-3333-333333333333' when title.contains('khobar') =>
         '$_visitImagesBase/image-23.jpeg',
-      '33333333-3333-3333-3333-333333333331' =>
+      '33333333-3333-3333-3333-333333333331'
+          when title.contains('ahsa') || title.contains('oasis') =>
         '$_visitImagesBase/image-03.jpeg',
-      '33333333-3333-3333-3333-333333334001' =>
+      '33333333-3333-3333-3333-333333334001' when title.contains('hegra') =>
         '$_visitImagesBase/image-05.jpeg',
       _ when title.contains('khobar') => '$_visitImagesBase/image-23.jpeg',
       _ when title.contains('ahsa') || title.contains('oasis') =>
@@ -75,10 +113,16 @@ class TicketService {
     };
   }
 
-  Future<String> createTicketForDestination(String destinationId) async {
+  Future<String> createTicketForDestination(
+    String destinationId, {
+    String? title,
+  }) async {
     final response = await _supabaseService.requireClient().rpc(
       'create_ticket_for_destination',
-      params: {'p_destination_id': destinationId},
+      params: {
+        'p_destination_id': destinationId,
+        if (title?.trim().isNotEmpty == true) 'p_title': title!.trim(),
+      },
     );
     return response as String;
   }

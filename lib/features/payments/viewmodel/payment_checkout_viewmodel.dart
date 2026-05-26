@@ -75,13 +75,18 @@ class PaymentCheckoutViewModel extends BaseViewModel {
 
     try {
       setLoading();
-      await _paymentService.createTicketAfterMoyasarPayment(
+      final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
         destinationId: _args.destination.id,
         paymentId: result.id,
         paymentStatus: result.status.name,
         amountHalalas: _args.amountHalalas,
         currencyCode: _args.currencyCode,
         providerPayload: result.toJson(),
+      );
+      await _ticketWalletViewModel.saveTicketDisplayOverride(
+        ticketId: ticketId,
+        title: _args.destination.title,
+        imageUrl: _args.destination.imageUrl,
       );
       await _ticketWalletViewModel.refreshData(bypassDebounce: true);
       _successMessage = _message('payment.success');

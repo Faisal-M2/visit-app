@@ -444,6 +444,8 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
       try {
         final created = await ticketViewModel.createTicketForDestination(
           widget.destination.id,
+          title: widget.destination.title,
+          imageUrl: widget.destination.imageUrl,
         );
         if (created && context.mounted) {
           final mainTabsViewModel = context.read<MainTabsViewModel>();
