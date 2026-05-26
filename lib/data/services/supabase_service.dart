@@ -29,4 +29,15 @@ class SupabaseService {
   User? get currentUser => client?.auth.currentUser;
 
   bool get isAuthenticated => currentUser != null;
+
+  Future<void> refreshExpiredSession() async {
+    final session = client?.auth.currentSession;
+    if (session == null || !session.isExpired) return;
+
+    try {
+      await requireClient().auth.refreshSession();
+    } catch (e) {
+      debugPrint('Unable to refresh expired Supabase session: $e');
+    }
+  }
 }

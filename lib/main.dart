@@ -20,8 +20,13 @@ void main() async {
     throw StateError('Missing Supabase configuration in .env');
   }
 
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  await Supabase.initialize(
+    url: supabaseUrl,
+    anonKey: supabaseAnonKey,
+    authOptions: const FlutterAuthClientOptions(autoRefreshToken: true),
+  );
   SupabaseService.isSupabaseInitialized = true;
+  await SupabaseService.instance.refreshExpiredSession();
   await CacheService.instance.init();
   await FavoritesService.instance.init();
 
