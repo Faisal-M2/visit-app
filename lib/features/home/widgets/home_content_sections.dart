@@ -529,11 +529,13 @@ class DiscoverNavigationSection extends StatelessWidget {
     required this.title,
     required this.items,
     required this.onItemTap,
+    this.isDesktop = false,
   });
 
   final String title;
   final List<HomeNavigationCard> items;
   final ValueChanged<HomeNavigationCard> onItemTap;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
@@ -544,11 +546,11 @@ class DiscoverNavigationSection extends StatelessWidget {
         shrinkWrap: true,
         padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          mainAxisExtent: 96,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: isDesktop ? 3 : 2,
+          crossAxisSpacing: isDesktop ? 16 : 12,
+          mainAxisSpacing: isDesktop ? 16 : 12,
+          mainAxisExtent: isDesktop ? 140 : 96,
         ),
         itemBuilder: (context, index) {
           final item = items[index];
@@ -607,11 +609,13 @@ class HomeCategoryButtonGrid extends StatelessWidget {
     required this.title,
     required this.items,
     required this.onItemTap,
+    this.isDesktop = false,
   });
 
   final String title;
   final List<HomeCategoryButton> items;
   final ValueChanged<HomeCategoryButton> onItemTap;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
@@ -622,11 +626,11 @@ class HomeCategoryButtonGrid extends StatelessWidget {
         shrinkWrap: true,
         padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 18,
-          mainAxisExtent: 100,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: isDesktop ? 6 : 4,
+          crossAxisSpacing: isDesktop ? 20 : 12,
+          mainAxisSpacing: isDesktop ? 24 : 18,
+          mainAxisExtent: isDesktop ? 110 : 100,
         ),
         itemBuilder: (context, index) {
           final item = items[index];
@@ -675,6 +679,7 @@ class EventCardListSection extends StatelessWidget {
     required this.onViewAll,
     required this.onItemTap,
     required this.onFavoriteTap,
+    this.isDesktop = false,
   });
 
   final String title;
@@ -684,9 +689,29 @@ class EventCardListSection extends StatelessWidget {
   final VoidCallback onViewAll;
   final ValueChanged<HomeEventCard> onItemTap;
   final ValueChanged<String> onFavoriteTap;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
+    if (isDesktop) {
+      return _DesktopGridSection(
+        title: title,
+        actionLabel: actionLabel,
+        onViewAll: onViewAll,
+        itemCount: items.length,
+        crossAxisCount: 3,
+        mainAxisExtent: 370,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return _EventCard(
+            item: item,
+            isFavorite: favoriteIds.contains(item.id),
+            onTap: () => onItemTap(item),
+            onFavoriteTap: () => onFavoriteTap(item.id),
+          );
+        },
+      );
+    }
     return _HorizontalSection(
       title: title,
       actionLabel: actionLabel,
@@ -713,15 +738,28 @@ class OfferCardListSection extends StatelessWidget {
     required this.actionLabel,
     required this.items,
     required this.onViewAll,
+    this.isDesktop = false,
   });
 
   final String title;
   final String actionLabel;
   final List<HomeOfferCard> items;
   final VoidCallback onViewAll;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
+    if (isDesktop) {
+      return _DesktopGridSection(
+        title: title,
+        actionLabel: actionLabel,
+        onViewAll: onViewAll,
+        itemCount: items.length,
+        crossAxisCount: 3,
+        mainAxisExtent: 360,
+        itemBuilder: (context, index) => _OfferCard(item: items[index]),
+      );
+    }
     return _HorizontalSection(
       title: title,
       actionLabel: actionLabel,
@@ -740,15 +778,28 @@ class AttractionCardListSection extends StatelessWidget {
     required this.actionLabel,
     required this.items,
     required this.onViewAll,
+    this.isDesktop = false,
   });
 
   final String title;
   final String actionLabel;
   final List<HomeAttractionCard> items;
   final VoidCallback onViewAll;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
+    if (isDesktop) {
+      return _DesktopGridSection(
+        title: title,
+        actionLabel: actionLabel,
+        onViewAll: onViewAll,
+        itemCount: items.length,
+        crossAxisCount: 3,
+        mainAxisExtent: 350,
+        itemBuilder: (context, index) => _AttractionCard(item: items[index]),
+      );
+    }
     return _HorizontalSection(
       title: title,
       actionLabel: actionLabel,
@@ -766,11 +817,13 @@ class ExperienceGridSection extends StatelessWidget {
     required this.title,
     required this.items,
     required this.onItemTap,
+    this.isDesktop = false,
   });
 
   final String title;
   final List<HomeExperienceCard> items;
   final ValueChanged<HomeExperienceCard> onItemTap;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
@@ -781,11 +834,11 @@ class ExperienceGridSection extends StatelessWidget {
         shrinkWrap: true,
         padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          mainAxisExtent: 126,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: isDesktop ? 4 : 2,
+          crossAxisSpacing: isDesktop ? 16 : 12,
+          mainAxisSpacing: isDesktop ? 16 : 12,
+          mainAxisExtent: isDesktop ? 160 : 126,
         ),
         itemBuilder: (context, index) {
           final item = items[index];
@@ -938,10 +991,16 @@ class UtilityLinksSection extends StatelessWidget {
 }
 
 class WhatsOnSection extends StatelessWidget {
-  const WhatsOnSection({super.key, required this.title, required this.items});
+  const WhatsOnSection({
+    super.key,
+    required this.title,
+    required this.items,
+    this.isDesktop = false,
+  });
 
   final String title;
   final List<HomeWhatsOnCard> items;
+  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
@@ -1306,6 +1365,58 @@ class _HorizontalSection extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: itemBuilder,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Desktop grid layout for card sections — replaces horizontal scroll with a grid.
+class _DesktopGridSection extends StatelessWidget {
+  const _DesktopGridSection({
+    required this.title,
+    required this.actionLabel,
+    required this.onViewAll,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.crossAxisCount = 3,
+    this.mainAxisExtent = 360,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onViewAll;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final int crossAxisCount;
+  final double mainAxisExtent;
+
+  @override
+  Widget build(BuildContext context) {
+    if (itemCount == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      child: Column(
+        children: [
+          SectionTitle(
+            title: title,
+            action: actionLabel,
+            onAction: onViewAll,
+          ),
+          const SizedBox(height: 16),
+          GridView.builder(
+            itemCount: itemCount,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              crossAxisSpacing: 20,
+              mainAxisSpacing: 20,
+              mainAxisExtent: mainAxisExtent,
+            ),
+            itemBuilder: itemBuilder,
           ),
         ],
       ),
