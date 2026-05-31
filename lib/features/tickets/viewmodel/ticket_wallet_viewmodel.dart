@@ -7,8 +7,10 @@ class TicketWalletViewModel extends BaseViewModel {
   TicketWalletViewModel({
     TicketService? ticketService,
     VisitContentService? contentService,
+    String initialLocale = 'en',
   }) : _ticketService = ticketService ?? TicketService.instance,
-       _contentService = contentService ?? VisitContentService.instance {
+       _contentService = contentService ?? VisitContentService.instance,
+       _locale = initialLocale {
     loadContent();
   }
 
@@ -22,7 +24,7 @@ class TicketWalletViewModel extends BaseViewModel {
   bool _isCreating = false;
   bool _isRefreshingQr = false;
   DateTime? _lastRefreshRequest;
-  String _locale = 'en';
+  String _locale;
 
   List<Ticket> get tickets => _tickets;
   Map<String, String> get copy => _copy;
@@ -90,7 +92,9 @@ class TicketWalletViewModel extends BaseViewModel {
     notifyListeners();
 
     try {
-      final destinations = await _contentService.getDestinations();
+      final destinations = await _contentService.getDestinations(
+        locale: _locale,
+      );
       if (destinations.isEmpty) {
         throw StateError('No destinations are available for tickets.');
       }
@@ -140,7 +144,7 @@ class TicketWalletViewModel extends BaseViewModel {
       _tickets = await _ticketService.getMyTickets();
       setSuccess();
     } catch (_) {
-      setError('QR refresh failed. Please try again.');
+      setError(_message('ticket.qrRefreshFailed'));
     } finally {
       _isRefreshingQr = false;
       notifyListeners();

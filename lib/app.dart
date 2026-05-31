@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
-import 'package:visit_app/core/constants/app_constants.dart';
 import 'package:visit_app/core/theme/app_theme.dart';
+import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
@@ -16,20 +17,42 @@ class VisitAlUlaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locale = context.locale.languageCode;
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
-        ChangeNotifierProvider(create: (_) => MainTabsViewModel()),
-        ChangeNotifierProvider(create: (_) => HomeViewModel()),
+        ChangeNotifierProvider(
+          create: (_) => MainTabsViewModel(initialLocale: locale),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => HomeViewModel(initialLocale: locale),
+        ),
         ChangeNotifierProvider(create: (_) => FavoritesViewModel()),
-        ChangeNotifierProvider(create: (_) => AiConciergeViewModel()),
-        ChangeNotifierProvider(create: (_) => TicketWalletViewModel()),
-        ChangeNotifierProvider(create: (_) => TicketScannerViewModel()),
+        ChangeNotifierProvider(
+          create: (_) => AiConciergeViewModel(initialLocale: locale),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => TicketWalletViewModel(initialLocale: locale),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => TicketScannerViewModel(initialLocale: locale),
+        ),
       ],
       child: MaterialApp(
-        title: AppConstants.appName,
+        onGenerateTitle: (context) => context.tr('app.name'),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
+        localizationsDelegates: context.localizationDelegates,
+        supportedLocales: context.supportedLocales,
+        locale: context.locale,
+        builder: (context, child) {
+          if (child == null) return const SizedBox.shrink();
+          final mediaQuery = MediaQuery.of(context);
+          return MediaQuery(
+            data: mediaQuery.copyWith(textScaler: AppTypography.textScaler),
+            child: child,
+          );
+        },
         home: const MainTabsView(),
       ),
     );

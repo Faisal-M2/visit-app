@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 
@@ -48,7 +49,7 @@ class AuthViewModel extends BaseViewModel {
     final name = meta?['display_name'] as String?;
     return name?.isNotEmpty == true
         ? name!
-        : currentUserEmail?.split('@').first ?? 'Traveller';
+        : currentUserEmail?.split('@').first ?? tr('auth.fallbackName');
   }
 
   /// Subscribe to Supabase auth state changes so every widget watching
@@ -106,8 +107,7 @@ class AuthViewModel extends BaseViewModel {
         password: password,
         displayName: displayName,
       );
-      _successMessage =
-          'Account created! Please check your email to verify your account.';
+      _successMessage = tr('auth.accountCreated');
       setSuccess();
       return true;
     } catch (e) {
@@ -130,7 +130,7 @@ class AuthViewModel extends BaseViewModel {
     setLoading();
     try {
       await _authService.sendPasswordResetEmail(email);
-      _successMessage = 'Password reset email sent. Please check your inbox.';
+      _successMessage = tr('auth.passwordResetSent');
       setSuccess();
       return true;
     } catch (e) {
@@ -156,18 +156,18 @@ class AuthViewModel extends BaseViewModel {
     final msg = e.toString().toLowerCase();
     if (msg.contains('invalid login credentials') ||
         msg.contains('invalid_credentials')) {
-      return 'Invalid email or password. Please try again.';
+      return tr('auth.invalidCredentials');
     }
     if (msg.contains('email already registered') ||
         msg.contains('user_already_exists')) {
-      return 'An account with this email already exists.';
+      return tr('auth.emailExists');
     }
     if (msg.contains('password should be at least')) {
-      return 'Password must be at least 6 characters.';
+      return tr('auth.passwordMin');
     }
     if (msg.contains('network') || msg.contains('socketexception')) {
-      return 'Network error. Please check your connection.';
+      return tr('errors.network');
     }
-    return 'Something went wrong. Please try again.';
+    return tr('errors.genericTryAgain');
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_view.dart';
 
@@ -20,15 +21,15 @@ class TicketScannerRoleView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ticket Scanner',
+                  context.t('ticket.roleTitle'),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: AppColors.primaryText,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Scan visitor QR passes and validate entry at the venue.',
+                Text(
+                  context.t('ticket.roleSummary'),
                   style: TextStyle(
                     color: AppColors.secondaryText,
                     fontSize: 15,
@@ -53,8 +54,8 @@ class TicketScannerRoleView extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
-                    label: const Text(
-                      'Scan ticket',
+                    label: Text(
+                      context.t('ticket.roleButton'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -71,7 +72,7 @@ class TicketScannerRoleView extends StatelessWidget {
                       foregroundColor: AppColors.secondaryText,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Sign out'),
+                    child: Text(context.t('common.signOut')),
                   ),
                 ),
               ],

@@ -20,7 +20,7 @@ class MoyasarKeys {
 
   static const String _applePayLabelFromEnvironment = String.fromEnvironment(
     'MOYASAR_APPLE_PAY_LABEL',
-    defaultValue: 'Visit Sharqia',
+    defaultValue: '',
   );
 
   static String get publishableKey => _cleanPublishableKey(
@@ -37,7 +37,7 @@ class MoyasarKeys {
 
   static String get applePayLabel => _applePayLabelFromEnvironment.isNotEmpty
       ? _applePayLabelFromEnvironment
-      : dotenv.env['MOYASAR_APPLE_PAY_LABEL'] ?? 'Visit Sharqia';
+      : dotenv.env['MOYASAR_APPLE_PAY_LABEL'] ?? '';
 
   static bool get hasValidPublishableKey =>
       publishableKey.startsWith('pk_') && publishableKey.trim().isNotEmpty;

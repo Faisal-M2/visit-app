@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 
 class AiConciergeView extends StatefulWidget {
@@ -77,11 +78,11 @@ class _AiConciergeViewState extends State<AiConciergeView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'AI Concierge',
+                    context.t('ai.title'),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  const Text(
-                    'Powered by Visit Sharqia',
+                  Text(
+                    context.t('ai.poweredBy'),
                     style: TextStyle(
                       color: AppColors.secondaryText,
                       fontSize: 12,
@@ -149,7 +150,7 @@ class _MessageBubble extends StatelessWidget {
             Container(
               width: 32,
               height: 32,
-              margin: const EdgeInsets.only(right: 8, top: 2),
+              margin: const EdgeInsetsDirectional.only(end: 8, top: 2),
               decoration: const BoxDecoration(
                 color: AppColors.fuchsia,
                 shape: BoxShape.circle,
@@ -166,11 +167,11 @@ class _MessageBubble extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: isUser ? AppColors.fuchsia : AppColors.surface,
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(18),
-                  topRight: const Radius.circular(18),
-                  bottomLeft: Radius.circular(isUser ? 18 : 4),
-                  bottomRight: Radius.circular(isUser ? 4 : 18),
+                borderRadius: BorderRadiusDirectional.only(
+                  topStart: const Radius.circular(18),
+                  topEnd: const Radius.circular(18),
+                  bottomStart: Radius.circular(isUser ? 18 : 4),
+                  bottomEnd: Radius.circular(isUser ? 4 : 18),
                 ),
                 border: isUser ? null : Border.all(color: AppColors.border),
               ),
@@ -201,7 +202,7 @@ class _TypingBubble extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            margin: const EdgeInsets.only(right: 8, top: 2),
+            margin: const EdgeInsetsDirectional.only(end: 8, top: 2),
             decoration: const BoxDecoration(
               color: AppColors.fuchsia,
               shape: BoxShape.circle,
@@ -294,32 +295,31 @@ class _QuickSuggestions extends StatelessWidget {
 
   final ValueChanged<String> onTap;
 
-  static const _suggestions = [
-    'What are the top attractions?',
-    'How do I book tickets?',
-    'What are the opening hours?',
-    'How do I get around Sharqia?',
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final suggestions = [
+      context.t('ai.suggestionAttractions'),
+      context.t('ai.suggestionTickets'),
+      context.t('ai.suggestionHours'),
+      context.t('ai.suggestionTransport'),
+    ];
     return SizedBox(
       height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: _suggestions.length,
+        itemCount: suggestions.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           return ActionChip(
             label: Text(
-              _suggestions[index],
+              suggestions[index],
               style: const TextStyle(
                 color: AppColors.secondaryText,
                 fontSize: 12,
               ),
             ),
-            onPressed: () => onTap(_suggestions[index]),
+            onPressed: () => onTap(suggestions[index]),
             backgroundColor: AppColors.surface,
             side: const BorderSide(color: AppColors.border),
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -372,7 +372,7 @@ class _InputBar extends StatelessWidget {
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSend(),
                 decoration: InputDecoration(
-                  hintText: 'Ask me anything about Sharqia...',
+                  hintText: context.t('ai.hint'),
                   hintStyle: const TextStyle(
                     color: AppColors.mutedText,
                     fontSize: 14,

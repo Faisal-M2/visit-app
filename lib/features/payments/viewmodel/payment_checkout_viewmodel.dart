@@ -10,12 +10,14 @@ class PaymentCheckoutViewModel extends BaseViewModel {
   PaymentCheckoutViewModel({
     required PaymentCheckoutArgs args,
     required TicketWalletViewModel ticketWalletViewModel,
+    String initialLocale = 'en',
     PaymentService? paymentService,
     VisitContentService? contentService,
   }) : _args = args,
        _ticketWalletViewModel = ticketWalletViewModel,
        _paymentService = paymentService ?? PaymentService.instance,
-       _contentService = contentService ?? VisitContentService.instance {
+       _contentService = contentService ?? VisitContentService.instance,
+       _locale = initialLocale {
     loadCopy();
   }
 
@@ -25,6 +27,7 @@ class PaymentCheckoutViewModel extends BaseViewModel {
   final VisitContentService _contentService;
 
   Map<String, String> _copy = {};
+  final String _locale;
   bool _isSubmitting = false;
   String? _successMessage;
 
@@ -34,15 +37,15 @@ class PaymentCheckoutViewModel extends BaseViewModel {
   String text(String key) {
     final value = _copy[key]?.trim();
     if (value != null && value.isNotEmpty) return value;
-    return _fallbackCopy[key] ?? '';
+    return '';
   }
 
   Future<void> loadCopy() async {
-    _copy = _contentService.getCachedCopy();
+    _copy = _contentService.getCachedCopy(locale: _locale);
     notifyListeners();
 
     try {
-      _copy = await _contentService.getCopy();
+      _copy = await _contentService.getCopy(locale: _locale);
       notifyListeners();
     } catch (_) {
       // Checkout still works with local fallback labels.
@@ -129,8 +132,11 @@ class PaymentCheckoutViewModel extends BaseViewModel {
     final baseMessage = _extractMessage(result);
     final referenceNumber = _extractReferenceNumber(result);
     final details = <String>[
-      if (referenceNumber != null) 'Ref: $referenceNumber',
-      'Payment ID: ${result.id}',
+      if (referenceNumber != null)
+        _message(
+          'payment.reference',
+        ).replaceAll('{reference}', referenceNumber),
+      _message('payment.paymentId').replaceAll('{id}', result.id),
     ];
     return '$baseMessage (${details.join(' | ')})';
   }
@@ -148,30 +154,4 @@ class PaymentCheckoutViewModel extends BaseViewModel {
     }
     debugPrint('Moyasar payment error: $result');
   }
-
-  static const Map<String, String> _fallbackCopy = {
-    'payment.checkoutTitle': 'Checkout',
-    'payment.secureTitle': 'Pay securely with Moyasar',
-    'payment.amount': 'Amount',
-    'payment.cardDetails': 'Card details',
-    'payment.nameOnCard': 'Name on card',
-    'payment.cardNumber': 'Card number',
-    'payment.expiry': 'MM/YY',
-    'payment.cvc': 'CVC',
-    'payment.pay': 'Pay',
-    'payment.keyMissing': 'Moyasar publishable key is not configured.',
-    'payment.success': 'Payment completed successfully.',
-    'payment.failed': 'Payment failed. Please try again.',
-    'payment.status': 'Payment status',
-    'payment.nameRequired': 'Name on card is required.',
-    'payment.nameInvalid': 'Enter a valid name.',
-    'payment.cardRequired': 'Card number is required.',
-    'payment.cardInvalid': 'Enter a valid card number.',
-    'payment.expiryInvalid': 'Use MM/YY format.',
-    'payment.expiryDateInvalid': 'Enter a valid expiry date.',
-    'payment.cardExpired': 'Card is expired.',
-    'payment.cvcRequired': 'CVC is required.',
-    'payment.cvcInvalid': 'Enter a valid CVC.',
-    'ticket.creationFailed': 'Ticket could not be created. Please try again.',
-  };
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart';
@@ -23,14 +24,14 @@ class EssentialsView extends StatelessWidget {
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               Text(
-                'Essentials',
+                context.t('essentials.title'),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Find essential travel information about your visit to Sharqia.',
+              Text(
+                context.t('essentials.subtitle'),
                 style: TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 15,
@@ -39,70 +40,69 @@ class EssentialsView extends StatelessWidget {
               ),
               const SizedBox(height: 30),
               _EssentialsSection(
-                title: 'Important contacts',
+                title: context.t('essentials.importantContacts'),
                 items: [
                   _EssentialsItem(
                     icon: Icons.health_and_safety_outlined,
-                    label: 'Emergency contact',
+                    label: context.t('essentials.emergency'),
                     onTap: () => _showEmergencySheet(context),
                   ),
                   _EssentialsItem(
                     icon: Icons.support_agent_outlined,
-                    label: 'Tourism call center',
+                    label: context.t('essentials.tourismCallCenter'),
                     onTap: () => _showTourismSheet(context),
                   ),
                 ],
               ),
               const SizedBox(height: 26),
               _EssentialsSection(
-                title: 'Useful tools',
+                title: context.t('essentials.usefulTools'),
                 items: [
                   _EssentialsItem(
                     icon: Icons.confirmation_number_outlined,
-                    label: 'Tickets and Booking',
+                    label: context.t('essentials.ticketsBooking'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => const Scaffold(
+                        builder: (_) => Scaffold(
                           backgroundColor: AppColors.background,
                           appBar: _EssentialsDetailAppBar(
-                            title: 'Tickets and Booking',
+                            title: context.t('essentials.ticketsBooking'),
                           ),
-                          body: TicketWalletView(),
+                          body: const TicketWalletView(),
                         ),
                       ),
                     ),
                   ),
                   _EssentialsItem(
                     icon: Icons.public_rounded,
-                    label: 'Useful apps',
+                    label: context.t('essentials.usefulApps'),
                     onTap: () => _openDetailPage(
                       context,
-                      title: 'Useful apps',
-                      intro:
-                          'Quick access to official and practical apps for travel in Saudi Arabia.',
-                      links: const [
+                      title: context.t('essentials.usefulApps'),
+                      intro: context.t('essentials.usefulAppsIntro'),
+                      links: [
                         _EssentialsLink(
                           icon: Icons.travel_explore_rounded,
-                          title: 'Visit Saudi',
-                          subtitle: 'Official tourism guides and trip ideas',
+                          title: context.t('essentials.visitSaudi'),
+                          subtitle: context.t('essentials.visitSaudiSubtitle'),
                           url: 'https://www.visitsaudi.com',
                         ),
                         _EssentialsLink(
                           icon: Icons.mosque_outlined,
-                          title: 'Nusuk',
-                          subtitle: 'Umrah planning, permits, and services',
+                          title: context.t('essentials.nusuk'),
+                          subtitle: context.t('essentials.nusukSubtitle'),
                           url: 'https://www.nusuk.sa',
                         ),
                         _EssentialsLink(
                           icon: Icons.verified_user_outlined,
-                          title: 'Tawakkalna',
-                          subtitle: 'Official digital services in Saudi Arabia',
+                          title: context.t('essentials.tawakkalna'),
+                          subtitle: context.t('essentials.tawakkalnaSubtitle'),
                           url: 'https://ta.sdaia.gov.sa',
                         ),
                         _EssentialsLink(
                           icon: Icons.cloud_outlined,
-                          title: 'Anwaa weather',
-                          subtitle: 'Weather information from the NCM',
+                          title: context.t('essentials.anwaa'),
+                          subtitle: context.t('essentials.anwaaSubtitle'),
                           url: 'https://beta.ncm.gov.sa/en',
                         ),
                       ],
@@ -112,35 +112,38 @@ class EssentialsView extends StatelessWidget {
               ),
               const SizedBox(height: 26),
               _EssentialsSection(
-                title: 'Information',
+                title: context.t('essentials.information'),
                 items: [
                   _EssentialsItem(
                     icon: Icons.explore_outlined,
-                    label: 'Travel guides',
+                    label: context.t('essentials.travelGuides'),
                     onTap: () => _openDetailPage(
                       context,
-                      title: 'Travel guides',
-                      intro:
-                          'Official guides and planning resources for Sharqia and Saudi trips.',
-                      links: const [
+                      title: context.t('essentials.travelGuides'),
+                      intro: context.t('essentials.travelGuidesIntro'),
+                      links: [
                         _EssentialsLink(
                           icon: Icons.place_outlined,
-                          title: 'Eastern Province guide',
-                          subtitle: 'Explore destinations around Sharqia',
+                          title: context.t('essentials.easternGuide'),
+                          subtitle: context.t(
+                            'essentials.easternGuideSubtitle',
+                          ),
                           url:
                               'https://www.visitsaudi.com/en/see-do/destinations/eastern-province',
                         ),
                         _EssentialsLink(
                           icon: Icons.route_outlined,
-                          title: 'Saudi road trips',
-                          subtitle: 'Road-trip guide from Visit Saudi',
+                          title: context.t('essentials.roadTrips'),
+                          subtitle: context.t('essentials.roadTripsSubtitle'),
                           url:
                               'https://www.visitsaudi.com/content/dam/saudi-tourism/media/guides/saudi-series-travel-english.pdf',
                         ),
                         _EssentialsLink(
                           icon: Icons.info_outline_rounded,
-                          title: 'Saudi tourism portal',
-                          subtitle: 'Plan places, events, and experiences',
+                          title: context.t('essentials.tourismPortal'),
+                          subtitle: context.t(
+                            'essentials.tourismPortalSubtitle',
+                          ),
                           url: 'https://www.visitsaudi.com',
                         ),
                       ],
@@ -148,29 +151,28 @@ class EssentialsView extends StatelessWidget {
                   ),
                   _EssentialsItem(
                     icon: Icons.phone_iphone_rounded,
-                    label: 'Using your phone in Sharqia',
+                    label: context.t('essentials.phoneSharqia'),
                     onTap: () => _openDetailPage(
                       context,
-                      title: 'Using your phone in Sharqia',
-                      intro:
-                          'Mobile data is widely available. Use official carrier pages for current prepaid and eSIM options.',
-                      links: const [
+                      title: context.t('essentials.phoneSharqia'),
+                      intro: context.t('essentials.phoneSharqiaIntro'),
+                      links: [
                         _EssentialsLink(
                           icon: Icons.sim_card_outlined,
-                          title: 'stc',
-                          subtitle: 'Mobile and eSIM services',
+                          title: context.t('essentials.stc'),
+                          subtitle: context.t('essentials.stcSubtitle'),
                           url: 'https://www.stc.com.sa',
                         ),
                         _EssentialsLink(
                           icon: Icons.sim_card_outlined,
-                          title: 'Mobily',
-                          subtitle: 'Prepaid, tourist, and data packages',
+                          title: context.t('essentials.mobily'),
+                          subtitle: context.t('essentials.mobilySubtitle'),
                           url: 'https://www.mobily.com.sa',
                         ),
                         _EssentialsLink(
                           icon: Icons.sim_card_outlined,
-                          title: 'Zain',
-                          subtitle: 'Mobile plans and visitor options',
+                          title: context.t('essentials.zain'),
+                          subtitle: context.t('essentials.zainSubtitle'),
                           url: 'https://sa.zain.com',
                         ),
                       ],
@@ -178,23 +180,22 @@ class EssentialsView extends StatelessWidget {
                   ),
                   _EssentialsItem(
                     icon: Icons.wb_sunny_outlined,
-                    label: 'Weather in Sharqia',
+                    label: context.t('essentials.weatherSharqia'),
                     onTap: () => _openDetailPage(
                       context,
-                      title: 'Weather in Sharqia',
-                      intro:
-                          'Check official weather forecasts and alerts before outdoor plans.',
-                      links: const [
+                      title: context.t('essentials.weatherSharqia'),
+                      intro: context.t('essentials.weatherSharqiaIntro'),
+                      links: [
                         _EssentialsLink(
                           icon: Icons.cloud_queue_outlined,
-                          title: 'National Center for Meteorology',
-                          subtitle: 'Official Saudi weather services',
+                          title: context.t('essentials.ncm'),
+                          subtitle: context.t('essentials.ncmSubtitle'),
                           url: 'https://beta.ncm.gov.sa/en',
                         ),
                         _EssentialsLink(
                           icon: Icons.map_outlined,
-                          title: 'Meteo portal',
-                          subtitle: 'Forecast maps and weather products',
+                          title: context.t('essentials.meteo'),
+                          subtitle: context.t('essentials.meteoSubtitle'),
                           url: 'https://meteo.ncm.gov.sa/en/',
                         ),
                       ],
@@ -217,20 +218,19 @@ class EssentialsView extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => _ContactSheet(
-        title: 'Emergency contact',
-        body:
-            'For urgent police, ambulance, or civil defense help in the Eastern Province, call the unified emergency number.',
-        primaryLabel: 'Call 911',
+        title: context.t('essentials.emergency'),
+        body: context.t('essentials.emergencyBody'),
+        primaryLabel: context.t('essentials.call911'),
         primaryIcon: Icons.call_rounded,
         onPrimaryTap: () => _launchUri(context, 'tel:911'),
         extraActions: [
           _ContactAction(
-            label: 'Ambulance 997',
+            label: context.t('essentials.ambulance997'),
             icon: Icons.medical_services_outlined,
             onTap: () => _launchUri(context, 'tel:997'),
           ),
           _ContactAction(
-            label: 'Civil Defense 998',
+            label: context.t('essentials.civilDefense998'),
             icon: Icons.local_fire_department_outlined,
             onTap: () => _launchUri(context, 'tel:998'),
           ),
@@ -247,15 +247,14 @@ class EssentialsView extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => _ContactSheet(
-        title: 'Tourism call center',
-        body:
-            'For tourism support inside Saudi Arabia, call the Ministry of Tourism contact center.',
-        primaryLabel: 'Call 930',
+        title: context.t('essentials.tourismCallCenter'),
+        body: context.t('essentials.tourismBody'),
+        primaryLabel: context.t('essentials.call930'),
         primaryIcon: Icons.call_rounded,
         onPrimaryTap: () => _launchUri(context, 'tel:930'),
         extraActions: [
           _ContactAction(
-            label: 'Open Ministry of Tourism',
+            label: context.t('essentials.openMinistry'),
             icon: Icons.open_in_new_rounded,
             onTap: () => _launchUri(context, 'https://www.mt.gov.sa/'),
           ),
@@ -281,15 +280,16 @@ class EssentialsView extends StatelessWidget {
   static Future<void> _launchUri(BuildContext context, String value) async {
     final uri = Uri.parse(value);
     final messenger = ScaffoldMessenger.of(context);
+    final targetLabel = uri.scheme == 'tel'
+        ? value.replaceFirst('tel:', '')
+        : context.t('common.link');
+    final errorMessage = context.t(
+      'errors.openLink',
+      namedArgs: {'target': targetLabel},
+    );
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Could not open ${uri.scheme == 'tel' ? value.replaceFirst('tel:', '') : 'link'}.',
-          ),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
     }
   }
 }
@@ -374,8 +374,10 @@ class _EssentialsItem extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.arrow_back_ios_new_rounded
+                    : Icons.arrow_forward_ios_rounded,
                 color: AppColors.fuchsia,
                 size: 16,
               ),

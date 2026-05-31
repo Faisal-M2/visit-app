@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/app_bottom_navigation_bar.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
@@ -69,7 +70,9 @@ class _MainTabsViewState extends State<MainTabsView>
     if (viewModel.hasError && viewModel.navigationItems.isEmpty) {
       return Scaffold(
         body: CustomErrorWidget(
-          message: viewModel.errorMessage ?? 'Something went wrong.',
+          message: viewModel.errorMessage?.isNotEmpty == true
+              ? viewModel.errorMessage!
+              : context.t('errors.generic'),
           onRetry: viewModel.loadContent,
         ),
       );
@@ -104,11 +107,13 @@ class _MainTabsViewState extends State<MainTabsView>
       body: PageView(
         controller: viewModel.pageController,
         onPageChanged: viewModel.onPageChanged,
-        children: _buildPages(_buildNavItems(viewModel, authViewModel)),
+        children: _buildPages(
+          _buildNavItems(context, viewModel, authViewModel),
+        ),
       ),
       bottomNavigationBar: AppBottomNavigationBar(
         currentIndex: viewModel.currentIndex,
-        items: _buildNavItems(viewModel, authViewModel),
+        items: _buildNavItems(context, viewModel, authViewModel),
         onTap: viewModel.onTabTap,
       ),
     );
@@ -121,37 +126,38 @@ class _MainTabsViewState extends State<MainTabsView>
     'concierge',
   };
 
-  static final _profileItem = NavigationItem(
+  NavigationItem _profileItem(BuildContext context) => NavigationItem(
     icon: Icons.person_outline_rounded,
     routeKey: 'profile',
-    label: 'Profile',
-    title: 'Profile',
+    label: context.t('nav.profile'),
+    title: context.t('nav.profile'),
     subtitle: '',
   );
 
-  static final _ticketsItem = NavigationItem(
+  NavigationItem _ticketsItem(BuildContext context) => NavigationItem(
     icon: Icons.confirmation_number_outlined,
     routeKey: 'tickets',
-    label: 'My Tickets',
-    title: 'Tickets',
+    label: context.t('nav.tickets'),
+    title: context.t('nav.ticketsTitle'),
     subtitle: '',
   );
 
-  static final _scannerItem = NavigationItem(
+  NavigationItem _scannerItem(BuildContext context) => NavigationItem(
     icon: Icons.qr_code_scanner_rounded,
     routeKey: 'scanner',
-    label: 'Scanner',
-    title: 'Scanner',
+    label: context.t('nav.scanner'),
+    title: context.t('nav.scanner'),
     subtitle: '',
   );
 
   /// Build nav items in display order. The list is reversed so Home appears on the left.
   List<NavigationItem> _buildNavItems(
+    BuildContext context,
     MainTabsViewModel viewModel,
     AuthViewModel authViewModel,
   ) {
     if (authViewModel.isTicketScanner) {
-      return [_scannerItem];
+      return [_scannerItem(context)];
     }
 
     final filtered = viewModel.navigationItems
@@ -168,7 +174,7 @@ class _MainTabsViewState extends State<MainTabsView>
           key == 'my_tickets' ||
           key == 'my-tickets';
     });
-    if (!alreadyHasTickets) reversed.add(_ticketsItem);
+    if (!alreadyHasTickets) reversed.add(_ticketsItem(context));
 
     final alreadyHasProfile = reversed.any(
       (item) =>
@@ -176,7 +182,7 @@ class _MainTabsViewState extends State<MainTabsView>
           item.routeKey.toLowerCase() == 'essentials' ||
           item.routeKey.toLowerCase() == 'account',
     );
-    if (!alreadyHasProfile) reversed.add(_profileItem);
+    if (!alreadyHasProfile) reversed.add(_profileItem(context));
     return reversed;
   }
 

@@ -102,7 +102,53 @@ Strict content management requires client approval for content, marketing, and p
 * **Target Completion Date:** 15 June 2026 (Planned 100%).
 * **Current Allocation:** Development/Outreach (60%), Content Integration (20%), Partnership/Onboarding (10%), Launching (10%).
 
-## 8. Development & Contact Information
+## 8. Current App Implementation Snapshot
+**Last Rescanned:** 31 May 2026
+
+The checked-in product is a Flutter app named **Visit Sharqia** for iOS, Android, and
+web. It is the Sharqia-focused implementation of the broader Visit tourism platform.
+
+### 8.1. Implemented User Capabilities
+* Browse destination and event-style cards across Sharqia.
+* Search destinations and open detailed destination/event pages.
+* Favorite destinations locally through a Hive-backed favorites store.
+* Sign in, sign up, reset password, sign out, and delete account through Supabase Auth.
+* Book free tickets directly from the destination detail page.
+* Pay for paid tickets through Moyasar, including manual card checkout, 3DS handling,
+  and configured Apple Pay surfaces.
+* View booked tickets in a dedicated **My Tickets** tab with destination/event images,
+  ticket status, validity, and QR code display.
+* Use a lightweight AI concierge surface, with Supabase RPC integration planned and a
+  local fallback response path.
+* Switch language between English and Arabic and select Sharqia regions from the top app
+  bar.
+
+### 8.2. Staff / Operations Capability
+* Supabase users with scanner role metadata (`ticket_scanner`, `ticket-scanner`, or
+  `scanner`) are routed to a dedicated ticket-scanner interface.
+* Scanner-role users can scan visitor ticket QR codes and validate them through the
+  Supabase `scan_ticket_qr` RPC.
+
+### 8.3. Current Technical Foundation
+* **Frontend:** Flutter with Provider / ChangeNotifier MVVM.
+* **Backend:** Supabase Auth, Postgres tables/views/RPCs, and Edge Functions.
+* **Local Cache:** Hive for content, tickets, and favorites.
+* **Payments:** Moyasar client SDK plus a secure Supabase Edge Function,
+  `verify-moyasar-payment`, that verifies payments server-side before ticket creation.
+* **Deployment:** Vercel web deployment support through `vercel.json` and
+  `scripts/vercel_build.sh`.
+
+### 8.4. Active Product Gaps
+* Several home sections are prepared shells and still need real listing pages.
+* `HomeContentRepository` is still mock/in-memory and should eventually move to backend
+  content management.
+* AI concierge requires the production `ai_concierge_message` Supabase RPC for real
+  assistant responses.
+* Account settings rows for notifications, language, help, and privacy are placeholders.
+* Some UI strings remain hardcoded in English instead of coming from the CMS copy system.
+* Automated test coverage is still minimal.
+
+## 9. Development & Contact Information
 * **Technology Arm:** VR House (TECH House)
 * **Experience & Strategy Arm:** Brand Expert Consultancy
 * **Contact Email:** visit@vr-house.net

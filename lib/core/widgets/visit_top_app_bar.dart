@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/constants/sharqia_region.dart';
+import 'package:visit_app/core/localization/app_locale.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/brand_mark.dart';
 import 'package:visit_app/features/account/view/account_view.dart';
@@ -12,6 +15,7 @@ import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
+import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 
 class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -41,7 +45,9 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
           const SizedBox(width: 10),
           Flexible(
             child: _LocationButton(
-              label: selectedRegion?.displayName ?? locationName,
+              label: selectedRegion == null
+                  ? locationName
+                  : context.t(selectedRegion!.translationKey),
               onPressed: onLocationTap ?? () => _showRegionPicker(context),
             ),
           ),
@@ -102,7 +108,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,8 +124,8 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-            const Text(
-              'Language / اللغة',
+            Text(
+              context.t('language.title'),
               style: TextStyle(
                 color: AppColors.primaryText,
                 fontSize: 18,
@@ -128,15 +134,13 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
             const SizedBox(height: 20),
             _LanguageOption(
-              flag: '🇬🇧',
-              label: 'English',
+              label: context.t('language.english'),
               locale: 'en',
               onSelect: (locale) => _setLocale(context, locale),
             ),
             const SizedBox(height: 12),
             _LanguageOption(
-              flag: '🇸🇦',
-              label: 'العربية',
+              label: context.t('language.arabic'),
               locale: 'ar',
               onSelect: (locale) => _setLocale(context, locale),
             ),
@@ -150,11 +154,16 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final mainTabsViewModel = context.read<MainTabsViewModel>();
     final homeViewModel = context.read<HomeViewModel>();
     final ticketWalletViewModel = context.read<TicketWalletViewModel>();
+    final ticketScannerViewModel = context.read<TicketScannerViewModel>();
+    final aiConciergeViewModel = context.read<AiConciergeViewModel>();
     Navigator.of(context).pop();
+    await context.setLocale(Locale(locale));
     await Future.wait([
       mainTabsViewModel.setLocale(locale),
       homeViewModel.setLocale(locale),
       ticketWalletViewModel.setLocale(locale),
+      ticketScannerViewModel.setLocale(locale),
+      aiConciergeViewModel.setLocale(locale),
     ]);
   }
 }
@@ -173,7 +182,7 @@ class _LocationButton extends StatelessWidget {
         final borderRadius = BorderRadius.circular(18);
 
         return Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Tooltip(
             message: label,
             child: Material(
@@ -255,7 +264,7 @@ class _ProfileButton extends StatelessWidget {
         child: Container(
           width: 32,
           height: 32,
-          margin: const EdgeInsets.only(right: 4),
+          margin: const EdgeInsetsDirectional.only(end: 4),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               colors: [AppColors.fuchsia, AppColors.blue],
@@ -292,7 +301,7 @@ class _ProfileButton extends StatelessWidget {
           builder: (_) => Scaffold(
             backgroundColor: AppColors.background,
             appBar: AppBar(
-              title: const Text('Account'),
+              title: Text(context.t('account.title')),
               backgroundColor: AppColors.background,
               leading: const BackButton(),
             ),
@@ -321,7 +330,7 @@ class _RegionPickerSheet extends StatelessWidget {
         builder: (context, scrollController) {
           return ListView(
             controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 36),
             children: [
               Center(
                 child: Container(
@@ -334,8 +343,8 @@ class _RegionPickerSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              const Text(
-                'Select Region / اختر المنطقة',
+              Text(
+                context.t('regions.selectTitle'),
                 style: TextStyle(
                   color: AppColors.primaryText,
                   fontSize: 18,
@@ -397,7 +406,7 @@ class _RegionOption extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    region.displayName,
+                    context.t(region.translationKey),
                     style: TextStyle(
                       color: AppColors.primaryText,
                       fontWeight: FontWeight.w700,
@@ -405,7 +414,7 @@ class _RegionOption extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    region.displayNameAr,
+                    context.t(region.altTranslationKey),
                     style: const TextStyle(
                       color: AppColors.secondaryText,
                       fontSize: 12,
@@ -429,13 +438,11 @@ class _RegionOption extends StatelessWidget {
 
 class _LanguageOption extends StatelessWidget {
   const _LanguageOption({
-    required this.flag,
     required this.label,
     required this.locale,
     required this.onSelect,
   });
 
-  final String flag;
   final String label;
   final String locale;
   final ValueChanged<String> onSelect;
@@ -453,7 +460,13 @@ class _LanguageOption extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(flag, style: const TextStyle(fontSize: 22)),
+            Icon(
+              locale == AppLocale.arabic.languageCode
+                  ? Icons.format_textdirection_r_to_l_rounded
+                  : Icons.format_textdirection_l_to_r_rounded,
+              color: AppColors.fuchsia,
+              size: 22,
+            ),
             const SizedBox(width: 14),
             Text(
               label,

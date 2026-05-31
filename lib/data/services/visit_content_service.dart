@@ -3,6 +3,7 @@ import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/discover_item.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
 import 'package:visit_app/data/models/promotion.dart';
+import 'package:visit_app/core/localization/translation_assets.dart';
 import 'package:visit_app/data/services/cache_service.dart';
 import 'package:visit_app/data/services/supabase_service.dart';
 
@@ -245,16 +246,26 @@ class VisitContentService {
   }
 
   Future<Map<String, String>> getCopy({String locale = 'en'}) async {
-    final response = await _supabaseService
-        .requireClient()
-        .from('mobile_copy')
-        .select('key,value')
-        .eq('locale', locale);
+    try {
+      final response = await _supabaseService
+          .requireClient()
+          .from('mobile_copy')
+          .select('key,value')
+          .eq('locale', locale);
 
-    final copy = {
-      for (final json in response)
-        json['key'] as String: json['value'] as String? ?? '',
-    };
+      final copy = {
+        for (final json in response)
+          json['key'] as String: json['value'] as String? ?? '',
+      };
+      if (copy.isNotEmpty) {
+        await _cache.saveData(_localizedKey(_copyCacheKey, locale), copy);
+        return copy;
+      }
+    } catch (_) {
+      // Fall back to bundled app copy.
+    }
+
+    final copy = await TranslationAssets.loadFlatCopy(locale);
     await _cache.saveData(_localizedKey(_copyCacheKey, locale), copy);
     return copy;
   }

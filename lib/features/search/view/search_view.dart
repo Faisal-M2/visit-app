@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
@@ -44,7 +45,7 @@ class _SearchViewState extends State<SearchView> {
           autofocus: true,
           style: const TextStyle(color: AppColors.primaryText),
           decoration: InputDecoration(
-            hintText: 'Search destinations...',
+            hintText: context.t('search.hint'),
             hintStyle: const TextStyle(color: AppColors.mutedText),
             border: InputBorder.none,
             suffixIcon: _query.isNotEmpty
@@ -65,7 +66,7 @@ class _SearchViewState extends State<SearchView> {
         ),
       ),
       body: _query.isEmpty
-          ? _RecentEmpty(copy: copy)
+          ? const _RecentEmpty()
           : results.isEmpty
           ? const _NoResults()
           : ListView.separated(
@@ -93,9 +94,7 @@ class _SearchViewState extends State<SearchView> {
 }
 
 class _RecentEmpty extends StatelessWidget {
-  const _RecentEmpty({required this.copy});
-
-  final Map<String, String> copy;
+  const _RecentEmpty();
 
   @override
   Widget build(BuildContext context) {
@@ -109,18 +108,18 @@ class _RecentEmpty extends StatelessWidget {
             size: 48,
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Search destinations',
-            style: TextStyle(
+          Text(
+            context.t('search.title'),
+            style: const TextStyle(
               color: AppColors.secondaryText,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Find places, experiences and attractions',
-            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
+          Text(
+            context.t('search.subtitle'),
+            style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
         ],
       ),
@@ -133,24 +132,28 @@ class _NoResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off_rounded, color: AppColors.mutedText, size: 48),
-          SizedBox(height: 16),
+          const Icon(
+            Icons.search_off_rounded,
+            color: AppColors.mutedText,
+            size: 48,
+          ),
+          const SizedBox(height: 16),
           Text(
-            'No results found',
-            style: TextStyle(
+            context.t('search.noResults'),
+            style: const TextStyle(
               color: AppColors.secondaryText,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
-            'Try different keywords',
-            style: TextStyle(color: AppColors.mutedText, fontSize: 13),
+            context.t('search.tryDifferent'),
+            style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
           ),
         ],
       ),
@@ -207,8 +210,10 @@ class _SearchResultTile extends StatelessWidget {
           ],
         ],
       ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios_rounded,
+      trailing: Icon(
+        Directionality.of(context) == TextDirection.rtl
+            ? Icons.arrow_back_ios_new_rounded
+            : Icons.arrow_forward_ios_rounded,
         color: AppColors.mutedText,
         size: 16,
       ),

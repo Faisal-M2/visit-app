@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
@@ -32,9 +33,9 @@ class _TicketWalletViewState extends State<TicketWalletView> {
 
     if (viewModel.hasError && viewModel.tickets.isEmpty) {
       return CustomErrorWidget(
-        message:
-            viewModel.errorMessage ??
-            _fallbackText(viewModel.text('ticket.unavailable')),
+        message: viewModel.errorMessage?.isNotEmpty == true
+            ? viewModel.errorMessage!
+            : context.t('ticket.unavailable'),
         onRetry: viewModel.loadContent,
       );
     }
@@ -57,9 +58,8 @@ class _TicketWalletViewState extends State<TicketWalletView> {
                   AuthGateWidget(
                     isAuthenticated: false,
                     icon: Icons.confirmation_number_outlined,
-                    title: 'Your tickets live here',
-                    body:
-                        'Sign in to view your booked tickets, access QR codes, and manage your visits.',
+                    title: context.t('ticket.guestTitle'),
+                    body: context.t('ticket.guestBody'),
                     child: const SizedBox.shrink(),
                   )
                 else if (viewModel.tickets.isEmpty)
@@ -69,11 +69,11 @@ class _TicketWalletViewState extends State<TicketWalletView> {
                     tickets: viewModel.tickets,
                     refreshLabel: viewModel.text('ticket.refreshQr').isNotEmpty
                         ? viewModel.text('ticket.refreshQr')
-                        : 'Refresh QR',
+                        : context.t('ticket.refreshQr'),
                     validUntilLabel:
                         viewModel.text('ticket.validUntil').isNotEmpty
                         ? viewModel.text('ticket.validUntil')
-                        : 'Valid until',
+                        : context.t('ticket.validUntil'),
                     onRefresh: viewModel.refreshQrToken,
                   ),
               ]),
@@ -83,9 +83,6 @@ class _TicketWalletViewState extends State<TicketWalletView> {
       ),
     );
   }
-
-  String _fallbackText(String value) =>
-      value.isNotEmpty ? value : 'ticket.unavailable';
 }
 
 /// Embeddable ticket section — actions + ticket cards, no own scroll view.
@@ -116,9 +113,8 @@ class _TicketWalletBodyState extends State<TicketWalletBody> {
           AuthGateWidget(
             isAuthenticated: false,
             icon: Icons.confirmation_number_outlined,
-            title: 'Your tickets live here',
-            body:
-                'Sign in to view your booked tickets, access QR codes, and manage your visits.',
+            title: context.t('ticket.guestTitle'),
+            body: context.t('ticket.guestBody'),
             child: const SizedBox.shrink(),
           )
         else if (viewModel.tickets.isEmpty)
@@ -128,10 +124,10 @@ class _TicketWalletBodyState extends State<TicketWalletBody> {
             tickets: viewModel.tickets,
             refreshLabel: viewModel.text('ticket.refreshQr').isNotEmpty
                 ? viewModel.text('ticket.refreshQr')
-                : 'Refresh QR',
+                : context.t('ticket.refreshQr'),
             validUntilLabel: viewModel.text('ticket.validUntil').isNotEmpty
                 ? viewModel.text('ticket.validUntil')
-                : 'Valid until',
+                : context.t('ticket.validUntil'),
             onRefresh: viewModel.refreshQrToken,
           ),
       ],
@@ -152,7 +148,7 @@ class _WalletHeader extends StatelessWidget {
         Text(
           viewModel.text('ticket.walletTitle').isNotEmpty
               ? viewModel.text('ticket.walletTitle')
-              : 'Tickets',
+              : context.t('ticket.walletTitle'),
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             color: AppColors.primaryText,
             fontWeight: FontWeight.w800,
@@ -261,10 +257,15 @@ class _TicketCard extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        left: 12,
+                        left: Directionality.of(context) == TextDirection.rtl
+                            ? null
+                            : 12,
+                        right: Directionality.of(context) == TextDirection.rtl
+                            ? 12
+                            : null,
                         bottom: 12,
                         child: _TicketStatusBadge(
-                          label: ticket.status.toUpperCase(),
+                          label: context.t('ticket.status.${ticket.status}'),
                           color: _statusColor(ticket.status),
                         ),
                       ),
@@ -317,7 +318,7 @@ class _TicketCard extends StatelessWidget {
                         child: Text(
                           ticket.validUntil != null
                               ? '$validUntilLabel ${_formatDate(ticket.validUntil!)}'
-                              : 'Ready to use',
+                              : context.t('ticket.ready'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -346,8 +347,8 @@ class _TicketCard extends StatelessWidget {
                         ),
                       ),
                       icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                      label: const Text(
-                        'Show QR',
+                      label: Text(
+                        context.t('ticket.showQr'),
                         style: TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
@@ -445,7 +446,7 @@ void _showTicketQrSheet(
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          ticket.status.toUpperCase(),
+                          context.t('ticket.status.${ticket.status}'),
                           style: TextStyle(
                             color: _statusColor(ticket.status),
                             fontSize: 12,
@@ -469,7 +470,7 @@ void _showTicketQrSheet(
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     icon: const Icon(Icons.close_rounded),
                     color: AppColors.primaryText,
-                    tooltip: 'Close',
+                    tooltip: context.t('common.close'),
                   ),
                 ],
               ),
@@ -549,7 +550,7 @@ class _WalletMessage extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Text(
-        text.isNotEmpty ? text : 'No tickets are available.',
+        text.isNotEmpty ? text : context.t('ticket.empty'),
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: AppColors.secondaryText,
           height: 1.45,

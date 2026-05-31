@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 
 class CustomErrorWidget extends StatelessWidget {
   const CustomErrorWidget({
@@ -33,7 +34,7 @@ class CustomErrorWidget extends StatelessWidget {
                 foregroundColor: AppColors.fuchsia,
                 side: const BorderSide(color: AppColors.fuchsia),
               ),
-              child: const Text('Retry'),
+              child: Text(context.t('common.retry')),
             ),
           ],
         ),

@@ -5,8 +5,11 @@ import 'package:visit_app/data/models/navigation_item.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 class MainTabsViewModel extends BaseViewModel {
-  MainTabsViewModel({VisitContentService? contentService})
-    : _contentService = contentService ?? VisitContentService.instance {
+  MainTabsViewModel({
+    VisitContentService? contentService,
+    String initialLocale = 'en',
+  }) : _contentService = contentService ?? VisitContentService.instance,
+       _locale = initialLocale {
     loadContent();
   }
 
@@ -19,7 +22,7 @@ class MainTabsViewModel extends BaseViewModel {
   int _currentIndex = 0;
   DateTime? _lastRefreshRequest;
   SharqiaRegion _selectedRegion = SharqiaRegion.khobar;
-  String _locale = 'en';
+  String _locale;
 
   List<NavigationItem> get navigationItems => _navigationItems;
   Map<String, String> get copy => _copy;
@@ -55,7 +58,7 @@ class MainTabsViewModel extends BaseViewModel {
       setSuccess();
     } catch (e) {
       if (_navigationItems.isEmpty) {
-        setError('Something went wrong. Please try again later.');
+        setError(text('errors.genericTryAgain'));
       }
     }
   }
@@ -117,11 +120,11 @@ class MainTabsViewModel extends BaseViewModel {
     });
     if (!hasTickets) {
       items.add(
-        const NavigationItem(
+        NavigationItem(
           icon: Icons.confirmation_number_outlined,
           routeKey: 'tickets',
-          label: 'My Tickets',
-          title: 'Tickets',
+          label: text('nav.tickets'),
+          title: text('nav.ticketsTitle'),
           subtitle: '',
         ),
       );
@@ -135,11 +138,11 @@ class MainTabsViewModel extends BaseViewModel {
     });
     if (!hasProfile) {
       items.add(
-        const NavigationItem(
+        NavigationItem(
           icon: Icons.person_outline_rounded,
           routeKey: 'profile',
-          label: 'Profile',
-          title: 'Profile',
+          label: text('nav.profile'),
+          title: text('nav.profile'),
           subtitle: '',
         ),
       );

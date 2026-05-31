@@ -7,8 +7,10 @@ class TicketScannerViewModel extends BaseViewModel {
   TicketScannerViewModel({
     TicketService? ticketService,
     VisitContentService? contentService,
+    String initialLocale = 'en',
   }) : _ticketService = ticketService ?? TicketService.instance,
-       _contentService = contentService ?? VisitContentService.instance;
+       _contentService = contentService ?? VisitContentService.instance,
+       _locale = initialLocale;
 
   final TicketService _ticketService;
   final VisitContentService _contentService;
@@ -17,23 +19,27 @@ class TicketScannerViewModel extends BaseViewModel {
   DateTime? _lastScanTime;
   TicketScanResult? _lastResult;
   Map<String, String> _copy = {};
+  String _locale;
 
   TicketScanResult? get lastResult => _lastResult;
   bool get isAuthenticated => _ticketService.isAuthenticated;
 
   String text(String key) => _copy[key] ?? '';
 
-  Future<void> loadCopy() async {
-    _copy = _contentService.getCachedCopy();
+  Future<void> loadCopy({String? locale}) async {
+    if (locale != null) _locale = locale;
+    _copy = _contentService.getCachedCopy(locale: _locale);
     notifyListeners();
 
     try {
-      _copy = await _contentService.getCopy();
+      _copy = await _contentService.getCopy(locale: _locale);
       notifyListeners();
     } catch (_) {
       // The scanner can still operate without remote copy.
     }
   }
+
+  Future<void> setLocale(String locale) => loadCopy(locale: locale);
 
   Future<TicketScanResult?> scanToken(String token) async {
     final sanitizedToken = token.trim();

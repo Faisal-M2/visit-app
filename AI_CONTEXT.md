@@ -3,8 +3,8 @@
 ## Identity
 Flutter tourism app for iOS, Android, and web. Users browse Sharqia destinations and
 event-style cards, sign in with Supabase Auth, book free or paid tickets, view QR
-tickets, scan ticket QR codes, favorite destinations, and open a lightweight AI
-concierge.
+tickets, favorite destinations, and open a lightweight AI concierge. Staff users with
+a ticket-scanner role get a focused scanner shell for validating visitor QR codes.
 
 App name: `Visit Sharqia`
 Package: `visit_app`
@@ -66,15 +66,20 @@ MOYASAR_BASE_URL optional, defaults to https://api.moyasar.com
 3. Validate `SUPABASE_URL` and `SUPABASE_ANON_KEY`
 4. `Supabase.initialize(url, anonKey)`
 5. `SupabaseService.isSupabaseInitialized = true`
-6. `CacheService.instance.init()` opens Hive box `app_cache`
-7. `FavoritesService.instance.init()` opens Hive box `favorites`
-8. `runApp(const VisitAlUlaApp())`
+6. `SupabaseService.instance.refreshExpiredSession()` refreshes a stale persisted
+   session if one exists
+7. `CacheService.instance.init()` opens Hive box `app_cache`
+8. `FavoritesService.instance.init()` opens Hive box `favorites`
+9. `runApp(const VisitAlUlaApp())`
 
 `lib/app.dart`
 - Registers root providers.
 - Uses dark theme.
-- Starts at `SplashView`, which shows `assets/logos/visit-sharqia-wordmark.png`
-  for 2200 ms, then `pushReplacement` to `MainTabsView`.
+- Starts directly at `MainTabsView`.
+
+`SplashView` still exists and shows `assets/logos/visit-sharqia-wordmark.png` for
+2200 ms before pushing `MainTabsView`, but it is not currently wired as the root
+`home`.
 
 ## Global Providers
 Registered at the root in `app.dart`:
@@ -143,6 +148,9 @@ scripts/vercel_build.sh
 vercel.json
 ```
 
+`lib/features/tickets/view/ticket_scanner_role_view.dart` is the dedicated landing
+surface for scanner-role accounts.
+
 ## Data Models
 Core models are plain Dart classes with null-safe `fromJson` factories. JSON keys
 from Supabase are snake_case.
@@ -188,6 +196,7 @@ client -> SupabaseClient?
 requireClient() -> SupabaseClient or StateError
 currentUser -> User?
 isAuthenticated -> bool
+refreshExpiredSession()
 ```
 
 ### CacheService
@@ -265,8 +274,9 @@ repository model so the feed can later be moved to backend content.
 isAuthenticated
 getMyTickets() -> SELECT mobile_tickets ORDER BY created_at DESC
 getCachedTickets()
-createTicketForDestination(destinationId)
-  -> RPC create_ticket_for_destination(p_destination_id)
+saveTicketDisplayOverride(ticketId, title, imageUrl)
+createTicketForDestination(destinationId, title?)
+  -> RPC create_ticket_for_destination(p_destination_id, p_title?)
 refreshTicketQrToken(ticketId)
   -> RPC refresh_ticket_qr_token(p_ticket_id)
 scanTicketQr(token)
@@ -274,6 +284,12 @@ scanTicketQr(token)
 ```
 
 Ticket cache key: `visit_mobile_tickets`.
+Ticket display override cache key: `visit_ticket_display_overrides`.
+
+Ticket loading applies local display overrides, hardcoded image mappings for selected
+homepage ticket/destination combinations, and then hydrates missing images from
+`mobile_destinations` or `media_assets`. This keeps event-style tickets showing the
+event title/image even though the backend ticket belongs to a real destination.
 
 ### PaymentService
 Payment verification is no longer a direct client-side ticket creation RPC.
@@ -298,6 +314,8 @@ direct payment RPC from public/anon/authenticated and grants the verified RPC to
 - Tracks `AuthMode { signIn, signUp }`, `successMessage`, password visibility.
 - Subscribes to Supabase auth state changes and notifies listeners.
 - Exposes current user email/display name.
+- Exposes `isTicketScanner`, derived from Supabase app metadata role values
+  `ticket_scanner`, `ticket-scanner`, or `scanner` in `role` or `roles`.
 - Handles sign in, sign up, reset password, sign out, delete account.
 - Maps common auth failures to friendly messages.
 
@@ -311,7 +329,8 @@ navigationItems, copy, currentIndex, selectedRegion, locale, pageController
 - `refreshData()` force refreshes with 2 second debounce.
 - `setRegion(region)` updates only local UI selection.
 - `setLocale(locale)` clears nav/copy and refetches.
-- `openRoute(routeKey)` resolves `essentials`, `profile`, and `account` aliases.
+- `openRoute(routeKey)` resolves ticket aliases plus `essentials`, `profile`, and
+  `account` aliases.
 - Disposes the `PageController`.
 
 ### HomeViewModel
@@ -350,7 +369,10 @@ tickets, copy, locale, isCreating, isRefreshingQr
 - `loadContent({force, bypassDebounce})` loads copy and, if authenticated, tickets.
 - Cache-first for tickets/copy.
 - `createTicket()` is a demo helper that books the first destination.
-- `createTicketForDestination(destinationId)` creates a ticket through RPC and reloads.
+- `createTicketForDestination(destinationId, title?, imageUrl?)` creates a ticket
+  through RPC, stores local display overrides, and reloads.
+- `saveTicketDisplayOverride(ticketId, title, imageUrl)` persists local card display
+  metadata for event-style paid tickets.
 - `refreshQrToken(ticket)` refreshes token through RPC and reloads tickets.
 
 ### TicketScannerViewModel
@@ -364,6 +386,8 @@ Created inside `MoyasarCheckoutView`.
 - Loads payment copy with local fallback labels.
 - Handles `PaymentResponse` statuses `paid` and `authorized`.
 - On success calls `PaymentService.createTicketAfterMoyasarPayment(...)`.
+- Stores ticket title/image display overrides after the Edge Function returns the
+  ticket ID.
 - Refreshes `TicketWalletViewModel` with `bypassDebounce: true`.
 - Includes failure details such as Moyasar reference number and payment ID when present.
 
@@ -377,18 +401,24 @@ Created inside `MoyasarCheckoutView`.
 Bottom nav behavior:
 - CMS routes `map`, `ai_concierge`, `ai-concierge`, and `concierge` are hidden.
 - Remaining CMS items are reversed so Home appears on the left.
+- A local My Tickets nav item is appended if CMS does not provide
+  `tickets`/`ticket`/`booking`/`my_tickets`/`my-tickets`.
 - A local Profile nav item is appended if CMS does not provide
   `profile`/`essentials`/`account`.
+- If the signed-in user is a ticket-scanner account, the normal tab shell is replaced
+  with a single `TicketScannerRoleView` surface.
 
 Page mapping:
 ```
 home -> HomeView
 favorites / favourites -> FavoritesView
+scanner -> TicketScannerRoleView
+tickets / ticket / booking / my_tickets / my-tickets -> SafeArea(child: TicketWalletView())
 essentials / profile / account -> SafeArea(child: EssentialsView())
 unknown -> PlaceholderView
 ```
 
-`TicketScannerView` is not a tab. It is opened from wallet actions.
+`TicketScannerView` is opened from `TicketScannerRoleView`.
 `AccountView` exists as a pushed profile/account screen from the top app bar, not as the
 current bottom-nav page.
 
@@ -416,7 +446,8 @@ TicketWalletViewModel.setLocale(locale)
 
 ### SplashView
 Black screen with `assets/logos/visit-sharqia-wordmark.png`, then navigates to
-`MainTabsView`.
+`MainTabsView`. The widget remains in the repo, but `MaterialApp.home` currently points
+directly to `MainTabsView`.
 
 ### HomeView
 Renders `HomeContent` sections:
@@ -434,9 +465,10 @@ Prepared sections show a snack bar instead of real listing pages.
 - Loads destination info cards from `mobile_destination_info_items`.
 - Booking sticky bar:
   - Guest users are sent through `AuthScreen.push(...)`.
-  - `priceFrom <= 0` creates a free ticket directly.
+  - `priceFrom <= 0` creates a free ticket directly and stores the current title/image
+    as display overrides.
   - Paid tickets open `MoyasarCheckoutView`.
-  - Successful bookings pop to root and open `essentials`.
+  - Successful bookings pop to root and open the `tickets` route.
 
 ### EssentialsView
 Bottom-nav page for travel essentials:
@@ -464,8 +496,14 @@ subtitle, and summary, then opens `DestinationDetailView`.
 Shows ticket actions and ticket cards with QR codes.
 - `TicketWalletView` owns a scroll view and header.
 - `TicketWalletBody` is embeddable in Account.
-- "Create ticket" still calls the demo first-destination helper.
-- "Scan ticket" pushes `TicketScannerView`.
+- Ticket cards include a network image, status badge, validity row, and QR bottom sheet.
+- The scanner is not exposed in the normal wallet UI; scanner-role users use
+  `TicketScannerRoleView`.
+
+### TicketScannerRoleView
+Dedicated scanner landing surface for users whose Supabase app metadata identifies them
+as scanner staff. It exposes a single Scan ticket action that pushes
+`TicketScannerView`, plus sign out.
 
 ### TicketScannerView
 Uses `mobile_scanner`.
@@ -561,11 +599,16 @@ Several screens still contain hardcoded English fallback/UI strings.
 Current checked-in backend files:
 - `supabase/migrations/20260523025219_secure_moyasar_payment_ticket_rpc.sql`
 - `supabase/migrations/20260523085114_destination_detail_info.sql`
+- `supabase/migrations/20260526121349_ticket_custom_title.sql`
 - `supabase/functions/verify-moyasar-payment/index.ts`
 - seed SQL files: `seed.sql`, `seed_correct.sql`, `supabase_seed.sql`
 
 `mobile_destination_info_items` is readable by anon/authenticated users and seeds
 detail info rows for `khobar-corniche`.
+
+`20260526121349_ticket_custom_title.sql` updates
+`create_ticket_for_destination` to accept optional `p_title`; it falls back to the
+English destination translation title or slug when the title is blank.
 
 ## Web Deployment
 The repo includes Vercel support:
@@ -587,7 +630,6 @@ Vercel config disables caching for core Flutter web boot files and rewrites rout
 ## User Journey
 ```
 Launch
-  -> SplashView
   -> MainTabsView
   -> HomeView
   -> featured/event/destination card
@@ -600,14 +642,19 @@ Launch
             -> verify-moyasar-payment Edge Function
             -> create_ticket_after_verified_moyasar_payment RPC
   -> TicketWalletViewModel.refreshData(bypassDebounce: true)
-  -> return to Essentials
-  -> My Booking / ticket wallet
-  -> QR display or scanner
+  -> return to Tickets tab
+  -> QR display
+
+Scanner staff path
+  -> Sign in with scanner metadata role
+  -> MainTabsView renders TicketScannerRoleView
+  -> Scan ticket
+  -> TicketScannerView
 ```
 
 ## Known Gaps / TODOs
 - `TicketWalletViewModel.createTicket()` still creates a demo ticket for
-  `destinations.first`.
+  `destinations.first`, although the current wallet UI does not expose that helper.
 - Many Home sections are prepared shells and show a snack bar instead of real listing
   pages.
 - `HomeContentRepository` is still mock/in-memory.
@@ -617,14 +664,31 @@ Launch
 - Some screens still use hardcoded English instead of `mobile_copy`.
 - `FavoritesViewModel` resolves favorites only from cached destinations; a cold cache can
   make favorites appear empty until home content is loaded.
-- `TicketScannerView` is reachable from wallet actions, not a main tab.
+- `SplashView` exists but is not currently wired as `MaterialApp.home`.
+- `TicketScannerView` is reachable through the scanner-role surface, not the normal
+  visitor wallet.
 - CMS `map` and AI concierge routes are intentionally hidden from bottom nav.
 - Only the default Flutter widget test exists; no meaningful automated coverage.
 
 ## Recent Changes
 
+### 2026-05-31
+- Root app startup currently goes directly to `MainTabsView`; `SplashView` remains in
+  the repo but is not wired as `MaterialApp.home`.
+- Bootstrap now calls `SupabaseService.instance.refreshExpiredSession()` after
+  Supabase initialization.
+- Added scanner-role behavior: `AuthViewModel.isTicketScanner` checks Supabase app
+  metadata, and scanner users get `TicketScannerRoleView` instead of the normal tab
+  shell.
+- Added a local My Tickets tab when CMS navigation does not provide one, plus ticket
+  route aliases in tab opening.
+- Ticket booking now passes event/destination title and image context into wallet
+  display overrides so generated tickets can preserve event-style card presentation.
+- Added `20260526121349_ticket_custom_title.sql`, updating
+  `create_ticket_for_destination` to support optional custom ticket titles.
+
 ### 2026-05-26
-- Added `SplashView` as the initial screen with the Visit Sharqia wordmark asset.
+- Added `SplashView` with the Visit Sharqia wordmark asset.
 - Added Vercel web deployment support through `vercel.json` and
   `scripts/vercel_build.sh`.
 - Added `FavoritesService` backed by a dedicated Hive `favorites` box and initialized it

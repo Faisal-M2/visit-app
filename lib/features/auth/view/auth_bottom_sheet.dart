@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 
 /// Shows a modal bottom sheet with sign-in / sign-up tabs.
@@ -66,7 +67,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 16, 24, 24 + bottomPadding),
+      padding: EdgeInsetsDirectional.fromSTEB(24, 16, 24, 24 + bottomPadding),
       child: Form(
         key: _formKey,
         child: Column(
@@ -95,35 +96,37 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
               ),
-              tabs: const [
-                Tab(text: 'Sign In'),
-                Tab(text: 'Sign Up'),
+              tabs: [
+                Tab(text: context.t('common.signIn')),
+                Tab(text: context.t('common.signUp')),
               ],
             ),
             const SizedBox(height: 24),
             if (viewModel.mode == AuthMode.signUp) ...[
               _Field(
                 controller: _nameController,
-                label: 'Full name',
+                label: context.t('auth.fullName'),
                 icon: Icons.person_outline,
               ),
               const SizedBox(height: 14),
             ],
             _Field(
               controller: _emailController,
-              label: 'Email address',
+              label: context.t('auth.email'),
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
               validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'Email is required';
-                if (!v.contains('@')) return 'Enter a valid email';
+                if (v == null || v.trim().isEmpty) {
+                  return context.t('auth.emailRequired');
+                }
+                if (!v.contains('@')) return context.t('auth.emailInvalid');
                 return null;
               },
             ),
             const SizedBox(height: 14),
             _Field(
               controller: _passwordController,
-              label: 'Password',
+              label: context.t('auth.password'),
               icon: Icons.lock_outline,
               obscureText: viewModel.obscurePassword,
               suffixIcon: IconButton(
@@ -137,20 +140,22 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
                 onPressed: viewModel.togglePasswordVisibility,
               ),
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Password is required';
+                if (v == null || v.isEmpty) {
+                  return context.t('auth.passwordRequired');
+                }
                 if (viewModel.mode == AuthMode.signUp && v.length < 6) {
-                  return 'Password must be at least 6 characters';
+                  return context.t('auth.passwordMin');
                 }
                 return null;
               },
             ),
             if (viewModel.mode == AuthMode.signIn) ...[
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () => _handleForgotPassword(viewModel),
-                  child: const Text(
-                    'Forgot password?',
+                  child: Text(
+                    context.t('auth.forgotPassword'),
                     style: TextStyle(
                       color: AppColors.secondaryText,
                       fontSize: 13,
@@ -203,8 +208,8 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
                     )
                   : Text(
                       viewModel.mode == AuthMode.signIn
-                          ? 'Sign In'
-                          : 'Create Account',
+                          ? context.t('common.signIn')
+                          : context.t('common.createAccount'),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -243,7 +248,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your email address first.')),
+        SnackBar(content: Text(context.t('auth.emailFirstSheet'))),
       );
       return;
     }

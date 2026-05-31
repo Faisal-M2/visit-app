@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart' show Share;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
@@ -38,20 +39,24 @@ class DestinationDetailView extends StatefulWidget {
 class _DestinationDetailViewState extends State<DestinationDetailView> {
   bool _isBooking = false;
   List<DestinationInfoItem> _infoItems = const [];
+  String? _loadedInfoLocale;
 
   String text(String key) => widget.copy[key] ?? '';
 
   @override
-  void initState() {
-    super.initState();
-    _loadInfoItems();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = context.localeCode;
+    if (_loadedInfoLocale != locale) {
+      _loadInfoItems(locale);
+    }
   }
 
   @override
   void didUpdateWidget(covariant DestinationDetailView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.destination.slug != widget.destination.slug) {
-      _loadInfoItems();
+      _loadInfoItems(context.localeCode);
     }
   }
 
@@ -74,7 +79,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
           ),
           AppBarIcon(
             icon: Icons.ios_share_outlined,
-            onPressed: () => _shareDestination(),
+            onPressed: _shareDestination,
           ),
           AppBarIcon(
             icon: Icons.search_rounded,
@@ -121,9 +126,9 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 20,
-                        right: 20,
+                      PositionedDirectional(
+                        start: 20,
+                        end: 20,
                         bottom: 34,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +143,13 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '${widget.destination.rating} premium rated',
+                                  context.t(
+                                    'detail.premiumRated',
+                                    namedArgs: {
+                                      'rating': widget.destination.rating
+                                          .toString(),
+                                    },
+                                  ),
                                   style: const TextStyle(
                                     color: AppColors.gold,
                                     fontWeight: FontWeight.w800,
@@ -162,7 +173,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 132),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 132),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -170,11 +181,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                         gettingThereLabel:
                             text('action.gettingThere').isNotEmpty
                             ? text('action.gettingThere')
-                            : 'Getting There',
+                            : context.t('action.gettingThere'),
                         visitWebsiteLabel:
                             text('action.visitWebsite').isNotEmpty
                             ? text('action.visitWebsite')
-                            : 'Website',
+                            : context.t('action.visitWebsite'),
                         onGettingThere: () => _showGettingThereSheet(context),
                         onVisitWebsite: () => _launchWebsite(context),
                       ),
@@ -198,7 +209,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                         child: AiConciergeHint(
                           text: text('detail.aiHint').isNotEmpty
                               ? text('detail.aiHint')
-                              : 'Ask our AI Concierge anything about this destination — transport, tips, best times to visit and more.',
+                              : context.t('detail.aiHint'),
                         ),
                       ),
                     ],
@@ -211,10 +222,10 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
             price: widget.destination.price,
             fromLabel: text('detail.from').isNotEmpty
                 ? text('detail.from')
-                : 'Start from',
+                : context.t('detail.from'),
             bookNowLabel: text('detail.bookNow').isNotEmpty
                 ? text('detail.bookNow')
-                : 'Book now!',
+                : context.t('detail.bookNow'),
             isBooking: _isBooking,
             onBookNow: () => _bookTicket(context),
           ),
@@ -232,7 +243,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +262,10 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
             const Icon(Icons.route_outlined, color: AppColors.blue, size: 28),
             const SizedBox(height: 12),
             Text(
-              'Getting to ${destination.title}',
+              context.t(
+                'detail.gettingTo',
+                namedArgs: {'destination': destination.title},
+              ),
               style: const TextStyle(
                 color: AppColors.primaryText,
                 fontSize: 18,
@@ -259,10 +273,12 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Located in Sharqia, Saudi Arabia. The easiest way to get there is by '
-              'booking a ride via Uber or Careem, or joining a guided tour.',
-              style: TextStyle(color: AppColors.secondaryText, height: 1.45),
+            Text(
+              context.t('detail.gettingThereBody'),
+              style: const TextStyle(
+                color: AppColors.secondaryText,
+                height: 1.45,
+              ),
             ),
             const SizedBox(height: 20),
             Row(
@@ -271,7 +287,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                   child: OutlinedButton.icon(
                     onPressed: () => _launchMaps('uber', destination.title),
                     icon: const Icon(Icons.local_taxi_outlined),
-                    label: const Text('Uber'),
+                    label: Text(context.t('detail.uber')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.black,
                       backgroundColor: Colors.white,
@@ -288,7 +304,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                   child: OutlinedButton.icon(
                     onPressed: () => _launchMaps('careem', destination.title),
                     icon: const Icon(Icons.directions_car_outlined),
-                    label: const Text('Careem'),
+                    label: Text(context.t('detail.careem')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: const Color(0xFF1DB954),
@@ -308,7 +324,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
               child: FilledButton.icon(
                 onPressed: () => _launchMaps('googlemaps', destination.title),
                 icon: const Icon(Icons.map_outlined),
-                label: const Text('Open in Google Maps'),
+                label: Text(context.t('detail.openGoogleMaps')),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.blue,
                   foregroundColor: Colors.white,
@@ -326,9 +342,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
   }
 
   Future<void> _launchMaps(String app, String destinationName) async {
-    final encoded = Uri.encodeComponent(
-      '$destinationName, Sharqia, Saudi Arabia',
+    final query = context.t(
+      'detail.mapsQuery',
+      namedArgs: {'destination': destinationName},
     );
+    final encoded = Uri.encodeComponent(query);
     Uri uri;
     switch (app) {
       case 'uber':
@@ -344,9 +362,9 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     }
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open the app.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.t('errors.openApp'))));
       }
     }
   }
@@ -354,21 +372,18 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
   Future<void> _launchWebsite(BuildContext context) async {
     final url = widget.destination.websiteUrl;
     if (url == null || url.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No website available for this destination.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.t('errors.noWebsite'))));
       return;
     }
     final uri = Uri.tryParse(url);
     if (uri == null) return;
     final messenger = ScaffoldMessenger.of(context);
+    final openWebsiteError = context.t('errors.openWebsite');
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && mounted) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not open website.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(openWebsiteError)));
     }
   }
 
@@ -376,15 +391,17 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final destination = widget.destination;
     final url = destination.websiteUrl ?? destination.bookingUrl ?? '';
     final message = url.isNotEmpty
-        ? '${destination.title} — ${destination.summary}\n$url'
-        : '${destination.title} — ${destination.summary}\nVisit Sharqia';
+        ? '${destination.title} - ${destination.summary}\n$url'
+        : '${destination.title} - ${destination.summary}\n${context.t('app.name')}';
     await Share.share(message);
   }
 
-  Future<void> _loadInfoItems() async {
+  Future<void> _loadInfoItems(String locale) async {
+    _loadedInfoLocale = locale;
     try {
       final items = await VisitContentService.instance.getDestinationInfoItems(
         destinationSlug: widget.destination.slug,
+        locale: locale,
       );
       if (!mounted) return;
       setState(() => _infoItems = items);
@@ -421,9 +438,8 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     if (!ticketViewModel.isAuthenticated) {
       final signedIn = await AuthScreen.push(
         context,
-        headline: 'Sign in to book',
-        subheadline:
-            'Create or access your account to complete payment and receive your QR ticket.',
+        headline: context.t('detail.signInToBook'),
+        subheadline: context.t('detail.signInToBookBody'),
         isRequired: true,
       );
       if (signedIn != true || !context.mounted) return;
@@ -433,7 +449,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
 
     if (!ticketViewModel.isAuthenticated) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Sign in to book tickets.')),
+        SnackBar(content: Text(context.t('detail.signInToBookTickets'))),
       );
       return;
     }
@@ -466,7 +482,10 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
             args: PaymentCheckoutArgs(
               destination: widget.destination,
               amountHalalas: amountHalalas,
-              description: 'Visit Sharqia ticket - ${widget.destination.title}',
+              description: context.t(
+                'detail.ticketDescription',
+                namedArgs: {'destination': widget.destination.title},
+              ),
               currencyCode: widget.destination.currencyCode,
               metadata: {
                 'destination_id': widget.destination.id,

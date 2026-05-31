@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:moyasar/moyasar.dart';
 // ignore: implementation_imports
 import 'package:moyasar/src/widgets/three_d_s_webview.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/config/moyasar_keys.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
 import 'package:visit_app/features/payments/viewmodel/payment_checkout_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
@@ -22,6 +24,7 @@ class MoyasarCheckoutView extends StatelessWidget {
       create: (_) => PaymentCheckoutViewModel(
         args: args,
         ticketWalletViewModel: context.read<TicketWalletViewModel>(),
+        initialLocale: context.locale.languageCode,
       ),
       child: _MoyasarCheckoutBody(args: args),
     );
@@ -40,13 +43,15 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     if (!MoyasarKeys.hasValidPublishableKey) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(title: Text(_text(viewModel, 'payment.checkoutTitle'))),
+        appBar: AppBar(
+          title: Text(_text(context, viewModel, 'payment.checkoutTitle')),
+        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              '${_text(viewModel, 'payment.keyMissing')}\n'
-              'Set --dart-define=MOYASAR_PUBLISHABLE_KEY=pk_live_xxx',
+              '${_text(context, viewModel, 'payment.keyMissing')}\n'
+              '${context.t('payment.keyHelp')}',
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.gold, height: 1.45),
             ),
@@ -70,7 +75,9 @@ class _MoyasarCheckoutBody extends StatelessWidget {
       applePay: hasApplePayConfig
           ? ApplePayConfig(
               merchantId: MoyasarKeys.applePayMerchantId,
-              label: MoyasarKeys.applePayLabel,
+              label: MoyasarKeys.applePayLabel.isNotEmpty
+                  ? MoyasarKeys.applePayLabel
+                  : context.t('app.name'),
               manual: false,
               saveCard: false,
             )
@@ -80,7 +87,9 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(_text(viewModel, 'payment.checkoutTitle'))),
+      appBar: AppBar(
+        title: Text(_text(context, viewModel, 'payment.checkoutTitle')),
+      ),
       body: SafeArea(
         child: ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -92,7 +101,7 @@ class _MoyasarCheckoutBody extends StatelessWidget {
           ),
           children: [
             Text(
-              _text(viewModel, 'payment.secureTitle'),
+              _text(context, viewModel, 'payment.secureTitle'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: AppColors.primaryText,
                 fontWeight: FontWeight.w800,
@@ -100,7 +109,7 @@ class _MoyasarCheckoutBody extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '${_text(viewModel, 'payment.amount')}: ${args.currencyCode} ${(args.amountHalalas / 100).toStringAsFixed(2)}',
+              '${_text(context, viewModel, 'payment.amount')}: ${args.currencyCode} ${(args.amountHalalas / 100).toStringAsFixed(2)}',
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(color: AppColors.secondaryText),
@@ -145,8 +154,9 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     if (!context.mounted) return;
 
     final message = success
-        ? viewModel.successMessage ?? _text(viewModel, 'payment.success')
-        : viewModel.errorMessage ?? _text(viewModel, 'payment.failed');
+        ? viewModel.successMessage ??
+              _text(context, viewModel, 'payment.success')
+        : viewModel.errorMessage ?? _text(context, viewModel, 'payment.failed');
 
     ScaffoldMessenger.of(
       context,
@@ -156,9 +166,13 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     }
   }
 
-  String _text(PaymentCheckoutViewModel viewModel, String key) {
+  String _text(
+    BuildContext context,
+    PaymentCheckoutViewModel viewModel,
+    String key,
+  ) {
     final value = viewModel.text(key);
-    return value.isNotEmpty ? value : key;
+    return value.isNotEmpty ? value : context.t(key);
   }
 }
 
@@ -175,20 +189,20 @@ class _ApplePayUnavailableCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Apple Pay',
-            style: TextStyle(
+            context.t('payment.applePay'),
+            style: const TextStyle(
               color: AppColors.primaryText,
               fontWeight: FontWeight.w800,
             ),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            'Apple Pay is available on web after configuring MOYASAR_APPLE_PAY_MERCHANT_ID for your domain.',
-            style: TextStyle(
+            context.t('payment.applePayUnavailable'),
+            style: const TextStyle(
               color: AppColors.secondaryText,
               fontSize: 12,
               height: 1.35,
@@ -268,7 +282,7 @@ class _VisitCardPaymentFormState extends State<_VisitCardPaymentForm> {
       final transactionUrl = paymentSource.transactionUrl;
       if (transactionUrl == null || transactionUrl.isEmpty) {
         result.status = PaymentStatus.failed;
-        paymentSource.message = '3DS transaction URL is missing.';
+        paymentSource.message = context.t('payment.threeDsMissing');
         widget.onPaymentResult(result);
         return;
       }
@@ -410,7 +424,7 @@ class _VisitCardPaymentFormState extends State<_VisitCardPaymentForm> {
 
   String _text(String key) {
     final value = widget.viewModel.text(key);
-    return value.isNotEmpty ? value : key;
+    return value.isNotEmpty ? value : context.t(key);
   }
 
   String? _validateName(String? value) {
