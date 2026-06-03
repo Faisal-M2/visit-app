@@ -34,6 +34,189 @@
     "khafji": "Al-Khafji",
     "khafjiAlt": "Al-Khafji"
   },
+  "cityAbout": {
+    "title": "About {city}",
+    "openAction": "About this city",
+    "overview": "Overview",
+    "importantPlaces": "Important places",
+    "weather": "Weather",
+    "temperature": "Typical temperatures",
+    "bestSeason": "Best time to visit",
+    "practicalInfo": "Practical info",
+    "cities": {
+      "dammam": {
+        "kicker": "Capital of the Eastern Province",
+        "shortSummary": "A coastal business hub with corniche walks, museums, parks, and family attractions.",
+        "description": "Dammam is the administrative heart of the Eastern Province and one of the best starting points for exploring Sharqia. The city combines waterfront promenades, shopping districts, museums, family parks, and easy access to Khobar and Dhahran.",
+        "weather": "Dammam has a hot coastal climate. Summers are very hot and humid, while winter and early spring are mild and more comfortable for outdoor plans.",
+        "temperature": "Winter is usually mild, around 15 to 25 C. Summer days can rise above 40 C with high humidity.",
+        "bestSeason": "November to March for walking, waterfront visits, and outdoor events.",
+        "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Dammam Corniche", "body": "A waterfront promenade for walking, sea views, family outings, and evening stops."},
+          {"title": "King Abdulaziz Center for World Culture routes", "body": "Easy access from Dammam to Dhahran cultural attractions including Ithra."},
+          {"title": "Marjan Island", "body": "A popular leisure spot connected to the coast, known for views and relaxed family visits."}
+        ],
+        "tips": [
+          "Plan outdoor activities early morning or after sunset in summer.",
+          "Use Dammam as a base if you want quick access to Khobar, Dhahran, and the airport.",
+          "Weekend evenings are busier around the corniche and malls."
+        ]
+      },
+      "khobar": {
+        "kicker": "Waterfront lifestyle city",
+        "shortSummary": "Sharqia's dining, cafe, waterfront, and shopping hotspot.",
+        "description": "Khobar is one of the most visitor-friendly cities in Sharqia, known for its corniche, restaurants, cafes, waterfront developments, and easy access to Bahrain through the King Fahd Causeway.",
+        "weather": "Khobar has a humid Gulf climate. The sea breeze helps in the evenings, but summer afternoons can feel very hot.",
+        "temperature": "Cooler months are usually 16 to 26 C. Summer often reaches 38 to 44 C with humidity.",
+        "bestSeason": "November to April for waterfront dining, walking, and family activities.",
+        "imageUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Khobar Corniche", "body": "A long waterfront area with sea views, walking routes, cafes, and family spaces."},
+          {"title": "Ajdan Walk", "body": "A modern lifestyle destination for restaurants, cafes, and evening visits."},
+          {"title": "Half Moon Bay access", "body": "Khobar is a practical starting point for beach and resort trips toward Half Moon Bay."}
+        ],
+        "tips": [
+          "Reserve restaurants ahead during weekends and holiday seasons.",
+          "Evening is the best time for corniche walks and cafe visits.",
+          "Use ride apps if you are moving between waterfront, malls, and dining areas."
+        ]
+      },
+      "dhahran": {
+        "kicker": "Culture, knowledge, and energy",
+        "shortSummary": "A refined city known for Ithra, education, energy heritage, and nearby premium retail.",
+        "description": "Dhahran is closely connected to Saudi Arabia's energy story and is one of the most polished cultural stops in Sharqia. It is especially known for Ithra, nearby universities, and quiet access to Khobar and Dammam.",
+        "weather": "Dhahran is hot in summer and pleasant in winter. Indoor cultural visits are useful during the hottest months.",
+        "temperature": "Winter is around 14 to 25 C. Summer can exceed 42 C, especially during midday.",
+        "bestSeason": "October to April for outdoor movement, with indoor cultural visits available all year.",
+        "imageUrl": "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Ithra", "body": "One of Saudi Arabia's major cultural landmarks, with exhibitions, theatre, library, cinema, and family programs."},
+          {"title": "Dhahran Expo", "body": "A major exhibition and events venue serving business, culture, and public events."},
+          {"title": "Mall of Dhahran area", "body": "A convenient retail and dining zone near Khobar and Dammam routes."}
+        ],
+        "tips": [
+          "Check Ithra schedules before visiting because exhibitions and shows change regularly.",
+          "Dhahran works well as a half-day cultural stop in a wider Khobar or Dammam itinerary.",
+          "Use indoor attractions during summer afternoons."
+        ]
+      },
+      "ahsa": {
+        "kicker": "Oasis heritage destination",
+        "shortSummary": "A UNESCO-listed oasis region with caves, palm farms, souqs, and deep cultural identity.",
+        "description": "Al Ahsa is one of Sharqia's strongest heritage destinations. It is known for its oasis landscape, palm farms, traditional markets, historic neighborhoods, and natural landmarks that make it different from the coastal cities.",
+        "weather": "Al Ahsa is drier than the coast and can be very hot in summer. Winter is more comfortable for heritage walks and farm visits.",
+        "temperature": "Winter often ranges from 12 to 25 C. Summer can reach 43 to 46 C in exposed areas.",
+        "bestSeason": "November to March for heritage routes, outdoor markets, caves, and oasis experiences.",
+        "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Al Qarah Mountain", "body": "A signature natural landmark with caves, views, and a strong link to local identity."},
+          {"title": "Qaisariah Souq", "body": "A historic market for local products, traditional shopping, and cultural atmosphere."},
+          {"title": "Al Ahsa Oasis", "body": "A palm-filled landscape and UNESCO World Heritage destination with farms and heritage routes."}
+        ],
+        "tips": [
+          "Wear comfortable shoes for souq and heritage walking routes.",
+          "Plan outdoor stops outside midday heat, especially from May to September.",
+          "Combine Al Qarah, the oasis, and Qaisariah Souq in one full-day itinerary."
+        ]
+      },
+      "jubail": {
+        "kicker": "Industrial coast and clean beaches",
+        "shortSummary": "A coastal city with beaches, parks, modern planning, and family-friendly waterfronts.",
+        "description": "Jubail is known for its industrial importance, but it also has clean coastal areas, planned neighborhoods, beach parks, and relaxed family destinations. It works well for visitors looking for quieter sea views north of Dammam.",
+        "weather": "Jubail has a coastal Gulf climate with humidity in summer and mild winter evenings.",
+        "temperature": "Winter is usually 14 to 25 C. Summer can exceed 40 C with humid conditions.",
+        "bestSeason": "November to April for beaches, parks, and waterfront picnics.",
+        "imageUrl": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Al Nakheel Beach", "body": "A clean beach area popular for families, walking, and relaxed sea views."},
+          {"title": "Fanateer Corniche", "body": "A calm waterfront district with parks, walking areas, and dining nearby."},
+          {"title": "Jubail Mangrove and coastal areas", "body": "Natural coastal spots that show another side of Jubail beyond industry."}
+        ],
+        "tips": [
+          "Beach plans are best early morning or before sunset.",
+          "Bring sun protection and water for longer outdoor stops.",
+          "Jubail is better explored by car because attractions are spread out."
+        ]
+      },
+      "qatif": {
+        "kicker": "Islands, palm farms, and heritage",
+        "shortSummary": "A historic coastal area known for Tarout Island, traditional markets, and local culture.",
+        "description": "Qatif has a strong local identity shaped by coastal life, palm farms, old settlements, and island heritage. It is one of the best places in Sharqia for visitors interested in history and traditional community life.",
+        "weather": "Qatif is coastal and humid, with mild winters and very hot summers.",
+        "temperature": "Winter is often 15 to 25 C. Summer commonly reaches 38 to 43 C with humidity.",
+        "bestSeason": "November to March for heritage walks, island visits, and markets.",
+        "imageUrl": "https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Tarout Castle", "body": "A major heritage landmark on Tarout Island and one of the region's most recognizable historic sites."},
+          {"title": "Tarout Island", "body": "An island area with old neighborhoods, coastal views, and layered history."},
+          {"title": "Qatif markets", "body": "Local market areas known for traditional goods, dates, produce, and community atmosphere."}
+        ],
+        "tips": [
+          "Respect residential heritage areas and local community spaces.",
+          "Pair Tarout Castle with nearby island walks for a focused visit.",
+          "Visit markets earlier in the day for a more active local feel."
+        ]
+      },
+      "hafar": {
+        "kicker": "Northern gateway of Sharqia",
+        "shortSummary": "A desert gateway city known for road trips, winter gatherings, and northern routes.",
+        "description": "Hafar Al-Batin sits in the northern part of the Eastern Province and has a different character from the coast. It is linked to desert routes, winter camping culture, and regional travel between Saudi Arabia, Kuwait, and central areas.",
+        "weather": "Hafar Al-Batin is inland and drier, with hot summers and cooler winter nights.",
+        "temperature": "Winter can be cool, around 8 to 22 C. Summer often rises above 42 C.",
+        "bestSeason": "November to February for desert outings and cooler evenings.",
+        "imageUrl": "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Desert routes", "body": "Open desert routes around the city are popular in cooler months for trips and gatherings."},
+          {"title": "Local markets", "body": "City markets offer practical shopping and a local northern Sharqia atmosphere."},
+          {"title": "King Khalid Military City area routes", "body": "A regional landmark area that shapes movement and identity around Hafar Al-Batin."}
+        ],
+        "tips": [
+          "Check weather before desert travel because temperatures shift sharply between day and night.",
+          "Carry water and navigation support when driving outside the city.",
+          "Winter evenings can be cold, so bring a light jacket."
+        ]
+      },
+      "rasTanura": {
+        "kicker": "Quiet Gulf coast",
+        "shortSummary": "A compact coastal city known for sea views, beaches, and a quieter pace.",
+        "description": "Ras Tanura is a smaller coastal city with a calm Gulf atmosphere. It is known for its relationship with the sea, beaches, and nearby energy industry, making it a quieter alternative to the larger coastal cities.",
+        "weather": "Ras Tanura is humid and coastal. Evenings are more comfortable than afternoons during warm months.",
+        "temperature": "Winter is usually 15 to 25 C. Summer can reach 38 to 43 C with high humidity.",
+        "bestSeason": "November to April for beach walks and relaxed coastal visits.",
+        "imageUrl": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Ras Tanura Beach", "body": "A calm beach area for sea views, walking, and relaxed family time."},
+          {"title": "Coastal viewpoints", "body": "Small coastal stops around the city offer quiet Gulf views."},
+          {"title": "Nearby Safwa and Qatif routes", "body": "Good short routes connect Ras Tanura to nearby heritage and market areas."}
+        ],
+        "tips": [
+          "Use Ras Tanura for a slower beach-focused visit.",
+          "Avoid midday beach plans during summer.",
+          "Check local access rules for beach areas before planning a long stop."
+        ]
+      },
+      "khafji": {
+        "kicker": "Northern Gulf border city",
+        "shortSummary": "A coastal city near Kuwait with beaches, quiet travel routes, and Gulf views.",
+        "description": "Al-Khafji is a northern coastal city near the Kuwait border. It is quieter than the central Sharqia cities and works best for visitors looking for calm Gulf views, road-trip stops, and simple beach time.",
+        "weather": "Al-Khafji has a coastal climate with humid summers and pleasant winter weather.",
+        "temperature": "Winter is usually 13 to 24 C. Summer can rise above 40 C with humidity.",
+        "bestSeason": "November to March for beach visits and road trips.",
+        "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {"title": "Khafji Corniche", "body": "A coastal walking and sea-view area suited to relaxed evening visits."},
+          {"title": "Beach areas", "body": "Simple Gulf beach spots for quiet outings and family stops."},
+          {"title": "Northern coastal route", "body": "A road-trip route with views and access toward nearby border-area destinations."}
+        ],
+        "tips": [
+          "Plan Khafji as a calm road-trip or beach stop.",
+          "Carry essentials if you are driving long coastal stretches.",
+          "Winter is the most comfortable time for extended outdoor visits."
+        ]
+      }
+    }
+  },
   "common": {
     "cancel": "Cancel",
     "close": "Close",
@@ -144,7 +327,28 @@
     "signInToBook": "Sign in to book",
     "signInToBookBody": "Create or access your account to complete payment and receive your QR ticket.",
     "signInToBookTickets": "Sign in to book tickets.",
-    "ticketDescription": "Visit Sharqia ticket - {destination}"
+    "ticketDescription": "Visit Sharqia ticket - {destination}",
+    "info": {
+      "price": "Price",
+      "schedule": "Schedule",
+      "booking": "Booking",
+      "experienceType": "Experience type",
+      "duration": "Duration",
+      "arrivalTime": "Arrival time",
+      "ageRestrictions": "Age restrictions",
+      "parking": "Parking",
+      "scheduleAvailable": "Available from {date}",
+      "bookingRequired": "Advanced booking required",
+      "guidedBilingual": "Guided (English - Arabic)",
+      "durationDefault": "1 hour and 30 minutes",
+      "arrivalDefault": "At least 15 minutes before booking time",
+      "ageDefault": "5 years and above",
+      "parkingDefault": "Old Town South Parking",
+      "parkingQuery": "Old Town South Parking, Sharqia, Saudi Arabia",
+      "getDirections": "Get directions",
+      "perPerson": "per person",
+      "pricePerPerson": "From {price} per person"
+    }
   },
   "ticket": {
     "walletTitle": "Tickets",

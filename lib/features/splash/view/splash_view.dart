@@ -26,8 +26,8 @@ class _SplashViewState extends State<SplashView> {
       backgroundColor: Colors.black,
       body: Center(
         child: Image(
-          image: AssetImage('assets/logos/visit-sharqia-wordmark.png'),
-          width: 280,
+          image: AssetImage('assets/logos/512-visitlogo-transparent.png'),
+          width: 120,
           fit: BoxFit.contain,
         ),
       ),

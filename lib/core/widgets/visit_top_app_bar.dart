@@ -12,6 +12,7 @@ import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
 import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/city_about/view/city_about_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
@@ -360,6 +361,15 @@ class _RegionPickerSheet extends StatelessWidget {
                     context.read<MainTabsViewModel>().setRegion(region);
                     Navigator.of(context).pop();
                   },
+                  onAbout: () {
+                    final navigator = Navigator.of(context);
+                    navigator.pop();
+                    navigator.push(
+                      MaterialPageRoute(
+                        builder: (_) => CityAboutView(region: region),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -375,62 +385,88 @@ class _RegionOption extends StatelessWidget {
     required this.region,
     required this.isSelected,
     required this.onSelect,
+    required this.onAbout,
   });
 
   final SharqiaRegion region;
   final bool isSelected;
   final VoidCallback onSelect;
+  final VoidCallback onAbout;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onSelect,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.fuchsia.withValues(alpha: 0.12)
-              : AppColors.background,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppColors.fuchsia : AppColors.border,
-          ),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? AppColors.fuchsia.withValues(alpha: 0.12)
+            : AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isSelected ? AppColors.fuchsia : AppColors.border,
         ),
-        child: Row(
-          children: [
-            const Icon(Icons.place_outlined, size: 18, color: AppColors.gold),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t(region.translationKey),
-                    style: TextStyle(
-                      color: AppColors.primaryText,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onSelect,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 14),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 18,
+                      color: AppColors.gold,
                     ),
-                  ),
-                  Text(
-                    context.t(region.altTranslationKey),
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
-                      fontSize: 12,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.t(region.translationKey),
+                            style: const TextStyle(
+                              color: AppColors.primaryText,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                          Text(
+                            context.t(region.altTranslationKey),
+                            style: const TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    if (isSelected)
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.fuchsia,
+                        size: 20,
+                      ),
+                  ],
+                ),
               ),
             ),
-            if (isSelected)
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.fuchsia,
-                size: 20,
-              ),
-          ],
-        ),
+          ),
+          Tooltip(
+            message: context.t('cityAbout.openAction'),
+            child: IconButton(
+              onPressed: onAbout,
+              icon: const Icon(Icons.info_outline_rounded),
+              color: AppColors.gold,
+              iconSize: 21,
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            ),
+          ),
+        ],
       ),
     );
   }

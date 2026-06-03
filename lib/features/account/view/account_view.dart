@@ -6,7 +6,7 @@ import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart'
-    show TicketWalletBody;
+    show TicketWalletView;
 
 class AccountView extends StatelessWidget {
   const AccountView({super.key});
@@ -211,8 +211,12 @@ class _AuthenticatedAccountView extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 _SectionLabel(text: context.t('account.myTickets')),
-                const SizedBox(height: 16),
-                const TicketWalletBody(),
+                const SizedBox(height: 12),
+                _AccountTile(
+                  icon: Icons.confirmation_number_outlined,
+                  label: context.t('account.myTickets'),
+                  onTap: () => _openTicketsPage(context),
+                ),
                 const SizedBox(height: 24),
                 _SectionLabel(text: context.t('account.settings')),
                 const SizedBox(height: 12),
@@ -257,6 +261,22 @@ class _AuthenticatedAccountView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _openTicketsPage(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(context.t('account.myTickets')),
+            backgroundColor: AppColors.background,
+            leading: const BackButton(),
+          ),
+          body: const TicketWalletView(),
+        ),
+      ),
     );
   }
 

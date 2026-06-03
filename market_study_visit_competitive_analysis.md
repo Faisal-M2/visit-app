@@ -143,7 +143,9 @@ The product should answer local needs like:
 | High | Real listing pages for home sections | Current home sections are partly shells. "View all" should open real pages for events, attractions, offers, restaurants, experiences, and essentials. | Both competitors have complete browsing flows. |
 | High | Backend CMS for home content | Home content should be controlled from backend/admin, not mock/in-memory data. | Visit Saudi wins on official content maturity. |
 | High | Dining and cafe directory | Add restaurants, cafes, local markets, malls, and reservation/contact actions. | WeBook has dining/reservation strength. |
+| High | Social login with Apple, Google, and Facebook | Add one-tap sign-in options so users can create accounts faster before booking, saving favorites, using AI concierge, or viewing tickets. This should sit alongside email/password auth and follow platform requirements, especially Apple Sign In for iOS. | WeBook and mature consumer apps reduce checkout friction with fast account creation and social login options. |
 | High | Visit Card / local offers | Add discount pass, partner offers, QR/redeem flow, categories, expiry, and usage history. | WeBook has offers/commerce; Visit Saudi has rewards links. |
+| High | Saudi Rewards / Visit Saudi points collaboration | Add a checkout option for users to earn or redeem Saudi Rewards points, ideally through collaboration with Visit Saudi or the Saudi Rewards ecosystem. This should appear near promo code and payment details, similar to the WeBook checkout pattern shown in the screenshot. | WeBook shows Saudi Rewards beside promo code during checkout; Visit Saudi booking pages reference Saudi Rewards points. |
 | Medium | Provider / partner portal | Businesses should submit listings, events, offers, photos, prices, and booking info. | WeBook has mature partner marketplace capability. |
 | Medium | Content approval workflow | Add admin/client approval before publishing destinations, events, offers, and provider content. | Visit Saudi wins on official trust. |
 | Medium | Packages and experiences booking | Add richer products with inclusions, exclusions, cancellation policy, VAT, provider details, and booking terms. | Visit Saudi booking pages are more mature. |
@@ -178,12 +180,11 @@ The product should answer local needs like:
 
 | Phase | Focus | Outcome |
 |---|---|---|
-| Phase 1 | Core product gaps | CMS backend, real listing pages, localization, account settings, and better search. |
+| Phase 1 | Core product gaps | CMS backend, real listing pages, social login, localization, account settings, and better search. |
 | Phase 2 | Local advantage | AI concierge backend, smart itineraries, map/nearby discovery, and richer destination details. |
-| Phase 3 | Commercial layer | Visit Card, partner portal, offers, experience packages, and analytics dashboard. |
+| Phase 3 | Commercial layer | Visit Card, Saudi Rewards / Visit Saudi points collaboration, partner portal, offers, experience packages, and analytics dashboard. |
 | Phase 4 | Differentiation | City Quests, creator guides, Visit TV, loyalty, and rewards. |
 
 ## Final Positioning
 
 Visit Sharqia is the mobile-first local companion for discovering, planning, booking, and experiencing the Eastern Province with curated Sharqia identity and practical tourism tools.
-

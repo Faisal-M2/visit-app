@@ -494,3 +494,22 @@ Keep requirements and user-facing feature maps explicit: visitors display QR cod
 **Acceptance criteria:**  
 All product documents use consistent role language for visitor ticket display versus staff ticket scanning.
 
+## ISS-025: Home page loads many sections as one parallel batch
+
+**Severity:** Medium  
+**Status:** Open  
+**Area:** Home / Performance / Scalability  
+**Related requirements:** NFR-003, NFR-004  
+**Evidence:** `HomeViewModel.loadContent()` uses one `Future.wait(...)` call to load destinations, discover items, categories, promotions, copy, and home content together.
+
+**Description:**  
+The current home screen loads several datasets at the same time. This is acceptable for the current app size because the requests run in parallel, but it can become a performance issue as the home page grows. If more sections, larger lists, recommendations, offers, events, or personalized content are added to the same batch, the user may wait longer before the home screen feels ready.
+
+**Impact:**  
+The first home load can become slower and more fragile. A slow or failing lower-priority section may delay the overall home state, even though the user mainly needs the first visible screen quickly.
+
+**Suggested fix:**  
+Split home loading into progressive sections. Load critical above-the-fold content first, such as copy, hero/featured destinations, and navigation. Then load lower-priority sections like discover, categories, promotions, offers, events, and recommendations independently. Keep using cached Hive data first, then refresh sections in the background. Add limits or pagination for large lists.
+
+**Acceptance criteria:**  
+The home screen can render its first visible content quickly without waiting for every home section. Lower sections show their own loading, cached, empty, or error states independently. Large home datasets are limited or paginated so future content growth does not block initial rendering.
