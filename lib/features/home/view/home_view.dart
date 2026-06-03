@@ -265,12 +265,15 @@ class _HomeHeader extends StatelessWidget {
   const _HomeHeader({required this.content});
 
   final HomeContent content;
-  static const String _wordmarkAsset =
-      'assets/logos/visit-sharqia-wordmark.png';
+  static const String _wordmarkArabicAsset = 'assets/logos/text-logo-ar.png';
+  static const String _wordmarkEnglishAsset = 'assets/logos/text-logo-en.png';
 
   @override
   Widget build(BuildContext context) {
     final selectedCity = context.watch<MainTabsViewModel>().selectedRegion;
+    final wordmarkAsset = context.localeCode == 'ar'
+        ? _wordmarkArabicAsset
+        : _wordmarkEnglishAsset;
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 16),
@@ -283,7 +286,7 @@ class _HomeHeader extends StatelessWidget {
               width: 250,
               height: 78,
               child: Image.asset(
-                _wordmarkAsset,
+                wordmarkAsset,
                 fit: BoxFit.contain,
                 alignment: AlignmentDirectional.centerStart,
                 errorBuilder: (_, _, _) => Text(

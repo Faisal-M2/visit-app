@@ -32,7 +32,7 @@ class CategoryGridSection extends StatelessWidget {
               crossAxisCount: 4,
               crossAxisSpacing: 12,
               mainAxisSpacing: 18,
-              mainAxisExtent: 96,
+              mainAxisExtent: 106,
             ),
             itemBuilder: (context, index) {
               final item = categories[index];
@@ -72,13 +72,14 @@ class _CategoryGridItem extends StatelessWidget {
           const SizedBox(height: 9),
           Text(
             item.label,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.secondaryText,
               fontSize: 11,
               fontWeight: FontWeight.w700,
+              height: 1.1,
             ),
           ),
         ],

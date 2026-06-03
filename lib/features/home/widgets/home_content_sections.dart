@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/section_title.dart';
 import 'package:visit_app/data/models/home_content.dart';
@@ -111,6 +112,7 @@ class QuickAccessSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final labelFontFamily = AppTypography.fontFamilyFor(context.localeCode);
     return SizedBox(
       height: 124,
       child: ListView.separated(
@@ -157,6 +159,7 @@ class QuickAccessSection extends StatelessWidget {
                       color: selected
                           ? AppColors.fuchsia
                           : AppColors.secondaryText,
+                      fontFamily: labelFontFamily,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       height: 1.1,
@@ -403,6 +406,8 @@ class SharqiaPromoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -441,13 +446,20 @@ class SharqiaPromoBanner extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.fuchsia,
                       foregroundColor: Colors.white,
-                      fixedSize: const Size(156, 44),
+                      minimumSize: const Size(156, 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 11,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     child: Text(
                       banner.buttonLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.visible,
+                      softWrap: false,
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
@@ -493,7 +505,8 @@ class SharqiaPromoBanner extends StatelessWidget {
                 ),
               ),
               Positioned(
-                right: -48,
+                left: isRtl ? -48 : null,
+                right: isRtl ? null : -48,
                 top: -74,
                 child: Container(
                   width: 144,
@@ -505,7 +518,8 @@ class SharqiaPromoBanner extends StatelessWidget {
                 ),
               ),
               Positioned(
-                right: -88,
+                left: isRtl ? -88 : null,
+                right: isRtl ? null : -88,
                 top: -2,
                 child: Container(
                   width: 176,
@@ -616,6 +630,8 @@ class HomeCategoryButtonGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelFontFamily = AppTypography.fontFamilyFor(context.localeCode);
+
     return _SectionShell(
       title: title,
       child: GridView.builder(
@@ -655,7 +671,7 @@ class HomeCategoryButtonGrid extends StatelessWidget {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     height: 1.1,
-                  ),
+                  ).copyWith(fontFamily: labelFontFamily),
                 ),
               ],
             ),
@@ -1370,6 +1386,8 @@ class _EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1394,7 +1412,8 @@ class _EventCard extends StatelessWidget {
                   children: [
                     NetworkImageFill(url: item.imageUrl),
                     Positioned(
-                      left: 0,
+                      left: isRtl ? null : 0,
+                      right: isRtl ? 0 : null,
                       bottom: 0,
                       child: _DateRangeBadge(label: item.dateLabel),
                     ),
@@ -1466,6 +1485,8 @@ class _OfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     return Container(
       width: 252,
       decoration: BoxDecoration(
@@ -1523,7 +1544,8 @@ class _OfferCard extends StatelessWidget {
             ],
           ),
           Positioned(
-            right: 14,
+            left: isRtl ? 14 : null,
+            right: isRtl ? null : 14,
             top: 112,
             child: _PriceBadge(
               priceLabel: item.priceLabel,
@@ -1544,6 +1566,7 @@ class _PriceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final startingFrom = context.t('home.startingFrom');
     final price = priceLabel.replaceFirst(
       RegExp(
@@ -1554,12 +1577,12 @@ class _PriceBadge extends StatelessWidget {
     );
 
     return ClipPath(
-      clipper: _PriceBadgeClipper(),
+      clipper: _PriceBadgeClipper(isRtl: isRtl),
       child: Container(
         width: 96,
         height: 46,
         color: AppColors.fuchsia,
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1613,9 +1636,35 @@ class _PriceBadge extends StatelessWidget {
 }
 
 class _PriceBadgeClipper extends CustomClipper<Path> {
+  const _PriceBadgeClipper({required bool isRtl}) : _isRtl = isRtl;
+
+  final bool? _isRtl;
+  bool get isRtl => _isRtl ?? false;
+
   @override
   Path getClip(Size size) {
     const curveDepth = 24.0;
+
+    if (isRtl) {
+      final curveStartX = size.width - curveDepth;
+      return Path()
+        ..moveTo(0, 0)
+        ..lineTo(curveStartX, 0)
+        ..quadraticBezierTo(
+          size.width - 3,
+          size.height * 0.28,
+          size.width,
+          size.height * 0.50,
+        )
+        ..quadraticBezierTo(
+          size.width - 3,
+          size.height * 0.72,
+          curveStartX,
+          size.height,
+        )
+        ..lineTo(0, size.height)
+        ..close();
+    }
 
     return Path()
       ..moveTo(curveDepth, 0)
@@ -1628,7 +1677,8 @@ class _PriceBadgeClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+  bool shouldReclip(covariant _PriceBadgeClipper oldClipper) =>
+      oldClipper.isRtl != isRtl;
 }
 
 class _AttractionCard extends StatelessWidget {
@@ -1798,37 +1848,52 @@ class _DateRangeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final dateTo = context.t('home.dateTo');
     final dates = _parseDateRange(label, dateTo);
     if (dates == null) return _Badge(label: label);
 
     return ClipPath(
-      clipper: _DateRangeBadgeClipper(),
+      clipper: _DateRangeBadgeClipper(isRtl: isRtl),
       child: Container(
-        width: 112,
+        width: 124,
         height: 44,
         color: AppColors.fuchsia,
-        padding: const EdgeInsetsDirectional.only(end: 22),
+        padding: EdgeInsetsDirectional.only(
+          start: isRtl ? 0 : 2,
+          end: isRtl ? 24 : 18,
+        ),
         child: Row(
           children: [
             Expanded(
-              child: _DateTile(day: dates.startDay, month: dates.startMonth),
+              child: _DateTile(
+                day: dates.startDay,
+                month: dates.startMonth,
+                textAlign: isRtl ? TextAlign.right : TextAlign.center,
+              ),
             ),
             SizedBox(
-              width: 12,
+              width: 22,
               child: Text(
                 dateTo,
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.visible,
+                softWrap: false,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 9,
+                  fontSize: 8,
                   fontWeight: FontWeight.w500,
                   height: 1,
                 ),
               ),
             ),
             Expanded(
-              child: _DateTile(day: dates.endDay, month: dates.endMonth),
+              child: _DateTile(
+                day: dates.endDay,
+                month: dates.endMonth,
+                textAlign: isRtl ? TextAlign.right : TextAlign.center,
+              ),
             ),
           ],
         ),
@@ -1855,9 +1920,30 @@ class _DateRangeBadge extends StatelessWidget {
 }
 
 class _DateRangeBadgeClipper extends CustomClipper<Path> {
+  const _DateRangeBadgeClipper({required bool isRtl}) : _isRtl = isRtl;
+
+  final bool? _isRtl;
+  bool get isRtl => _isRtl ?? false;
+
   @override
   Path getClip(Size size) {
     const curveDepth = 24.0;
+
+    if (isRtl) {
+      return Path()
+        ..moveTo(size.width, 0)
+        ..lineTo(curveDepth, 0)
+        ..quadraticBezierTo(
+          curveDepth - 3,
+          size.height * 0.58,
+          0,
+          size.height * 0.72,
+        )
+        ..lineTo(0, size.height)
+        ..lineTo(size.width, size.height)
+        ..close();
+    }
+
     final curveStartX = size.width - curveDepth;
 
     return Path()
@@ -1875,14 +1961,20 @@ class _DateRangeBadgeClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+  bool shouldReclip(covariant _DateRangeBadgeClipper oldClipper) =>
+      oldClipper.isRtl != isRtl;
 }
 
 class _DateTile extends StatelessWidget {
-  const _DateTile({required this.day, required this.month});
+  const _DateTile({
+    required this.day,
+    required this.month,
+    required this.textAlign,
+  });
 
   final String day;
   final String month;
+  final TextAlign textAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -1893,6 +1985,7 @@ class _DateTile extends StatelessWidget {
           Text(
             day,
             maxLines: 1,
+            textAlign: textAlign,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -1905,6 +1998,7 @@ class _DateTile extends StatelessWidget {
             month,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textAlign: textAlign,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 7,

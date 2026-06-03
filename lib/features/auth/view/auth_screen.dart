@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 
 /// Full-screen authentication page.
@@ -84,6 +85,7 @@ class _AuthScreenState extends State<AuthScreen>
     // Use the global AuthViewModel so sign-in state is shared app-wide.
     final viewModel = context.watch<AuthViewModel>();
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -194,7 +196,8 @@ class _AuthScreenState extends State<AuthScreen>
                               ),
                               indicatorSize: TabBarIndicatorSize.tab,
                               dividerColor: Colors.transparent,
-                              labelStyle: const TextStyle(
+                              labelStyle: TextStyle(
+                                fontFamily: fontFamily,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14,
                               ),
@@ -311,7 +314,8 @@ class _AuthScreenState extends State<AuthScreen>
                                     viewModel.mode == AuthMode.signIn
                                         ? context.t('common.signIn')
                                         : context.t('common.createAccount'),
-                                    style: const TextStyle(
+                                    style: TextStyle(
+                                      fontFamily: fontFamily,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -364,6 +368,7 @@ class _AuthScreenState extends State<AuthScreen>
                               child: Text(
                                 context.t('auth.continueAsGuest'),
                                 style: TextStyle(
+                                  fontFamily: fontFamily,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
