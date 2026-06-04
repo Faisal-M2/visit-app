@@ -20,9 +20,6 @@ class HomeView extends StatelessWidget {
   static const double _desktopBreakpoint = 900;
   static const double _desktopMaxWidth = 1280;
 
-  /// On web, always use desktop layout.
-  static bool get _isWeb => identical(0, 0.0);
-
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
@@ -43,7 +40,7 @@ class HomeView extends StatelessWidget {
     }
     final selectedQuickAccess = viewModel.selectedQuickAccessItem;
     final isDesktop =
-        _isWeb || MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
+        MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
 
     return RefreshIndicator(
       color: AppColors.fuchsia,

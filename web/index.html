@@ -43,22 +43,29 @@
       align-items: center;
       background: #000;
       display: flex;
+      flex-direction: column;
       inset: 0;
       justify-content: center;
       position: fixed;
       z-index: 9999;
     }
 
-    #splash img {
+    #splash .logo {
       height: auto;
-      max-width: min(120px, 32vw);
       width: 120px;
+    }
+
+    #splash .wordmark {
+      height: auto;
+      margin-top: 28px;
+      width: 220px;
     }
   </style>
 </head>
 <body>
   <div id="splash" aria-label="Visit Sharqia loading">
-    <img src="assets/assets/logos/text-logo-en.png" alt="Visit Sharqia">
+    <img class="logo" src="assets/assets/logos/App-icon.png" alt="">
+    <img class="wordmark" src="assets/assets/logos/text-logo-en.png" alt="Visit Sharqia">
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
