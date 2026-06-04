@@ -383,7 +383,6 @@ class _DesktopNavBar extends StatelessWidget {
                 ),
               );
             }),
-            ),
           ),
           const SizedBox(width: 48),
           // Center: Navigation links
