@@ -60,6 +60,18 @@ class _AiConciergeViewState extends State<AiConciergeView> {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
           child: Row(
             children: [
+              // Back button
+              GestureDetector(
+                onTap: () => Navigator.of(context).maybePop(),
+                child: const Padding(
+                  padding: EdgeInsetsDirectional.only(end: 8),
+                  child: Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.primaryText,
+                    size: 24,
+                  ),
+                ),
+              ),
               Container(
                 width: 40,
                 height: 40,
