@@ -39,9 +39,6 @@ class _MainTabsViewState extends State<MainTabsView>
   static const double _desktopBreakpoint = 900;
   DateTime? _backgroundedAt;
 
-  /// On web, always use desktop layout regardless of window size.
-  bool get _isWeb => identical(0, 0.0); // Dart web identity trick
-
   @override
   void initState() {
     super.initState();
@@ -76,7 +73,7 @@ class _MainTabsViewState extends State<MainTabsView>
   }
 
   bool _isDesktop(BuildContext context) =>
-      _isWeb || MediaQuery.of(context).size.width >= _desktopBreakpoint;
+      MediaQuery.of(context).size.width >= _desktopBreakpoint;
 
   @override
   Widget build(BuildContext context) {
