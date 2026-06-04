@@ -34,6 +34,270 @@
     "khafji": "الخفجي",
     "khafjiAlt": "Al-Khafji"
   },
+  "cityAbout": {
+    "title": "عن {city}",
+    "openAction": "عن هذه المدينة",
+    "overview": "نبذة",
+    "importantPlaces": "أهم الأماكن",
+    "weather": "الطقس",
+    "temperature": "درجات الحرارة المعتادة",
+    "bestSeason": "أفضل وقت للزيارة",
+    "practicalInfo": "معلومات عملية",
+    "cities": {
+      "dammam": {
+        "kicker": "عاصمة المنطقة الشرقية",
+        "shortSummary": "مدينة ساحلية وحيوية تضم الواجهات البحرية والمتاحف والحدائق والوجهات العائلية.",
+        "description": "الدمام هي المركز الإداري للمنطقة الشرقية ونقطة بداية مناسبة لاكتشاف الشرقية. تجمع المدينة بين الواجهات البحرية ومناطق التسوق والمتاحف والحدائق العائلية، مع وصول سهل إلى الخبر والظهران.",
+        "weather": "تتمتع الدمام بطقس ساحلي حار. يكون الصيف شديد الحرارة والرطوبة، بينما يكون الشتاء وبداية الربيع ألطف وأكثر مناسبة للأنشطة الخارجية.",
+        "temperature": "الشتاء غالباً معتدل بين 15 و25 درجة مئوية. في الصيف قد تتجاوز الحرارة 40 درجة مع رطوبة عالية.",
+        "bestSeason": "من نوفمبر إلى مارس للمشي وزيارات الواجهة البحرية والفعاليات الخارجية.",
+        "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "كورنيش الدمام",
+            "body": "واجهة بحرية للمشي ومشاهدة البحر والزيارات العائلية والجلسات المسائية."
+          },
+          {
+            "title": "مسارات مركز الملك عبدالعزيز الثقافي العالمي",
+            "body": "وصول سهل من الدمام إلى وجهات الظهران الثقافية مثل إثراء."
+          },
+          {
+            "title": "جزيرة المرجان",
+            "body": "وجهة ترفيهية شعبية متصلة بالساحل وتشتهر بالإطلالات والزيارات العائلية الهادئة."
+          }
+        ],
+        "tips": [
+          "خطط للأنشطة الخارجية صباحاً أو بعد غروب الشمس في الصيف.",
+          "استخدم الدمام كنقطة انطلاق إذا أردت الوصول بسرعة إلى الخبر والظهران والمطار.",
+          "تكون الواجهات البحرية والمجمعات أكثر ازدحاماً في أمسيات نهاية الأسبوع."
+        ]
+      },
+      "khobar": {
+        "kicker": "مدينة الواجهة البحرية ونمط الحياة",
+        "shortSummary": "إحدى أبرز وجهات المطاعم والمقاهي والتسوق والواجهات البحرية في الشرقية.",
+        "description": "الخبر من أكثر مدن الشرقية ملاءمة للزوار، وتشتهر بالكورنيش والمطاعم والمقاهي والوجهات البحرية الحديثة، إضافة إلى قربها من جسر الملك فهد المؤدي إلى البحرين.",
+        "weather": "تتمتع الخبر بطقس خليجي رطب. تساعد نسائم البحر في المساء، لكن فترات الظهيرة صيفاً قد تكون شديدة الحرارة.",
+        "temperature": "الأشهر اللطيفة تكون غالباً بين 16 و26 درجة مئوية. الصيف يصل كثيراً إلى 38 و44 درجة مع الرطوبة.",
+        "bestSeason": "من نوفمبر إلى أبريل لتجارب الواجهة البحرية والمطاعم والمشي والأنشطة العائلية.",
+        "imageUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "كورنيش الخبر",
+            "body": "واجهة بحرية طويلة للمشي والإطلالات البحرية والمقاهي والمساحات العائلية."
+          },
+          {
+            "title": "أجدان ووك",
+            "body": "وجهة حديثة للمطاعم والمقاهي والزيارات المسائية."
+          },
+          {
+            "title": "الوصول إلى شاطئ نصف القمر",
+            "body": "تعد الخبر نقطة انطلاق عملية لرحلات الشواطئ والمنتجعات باتجاه نصف القمر."
+          }
+        ],
+        "tips": [
+          "احجز المطاعم مسبقاً في عطلات نهاية الأسبوع والمواسم.",
+          "المساء هو أفضل وقت للمشي على الكورنيش وزيارات المقاهي.",
+          "استخدم تطبيقات النقل عند التنقل بين الواجهة البحرية والمجمعات والمطاعم."
+        ]
+      },
+      "dhahran": {
+        "kicker": "مدينة الثقافة والمعرفة والطاقة",
+        "shortSummary": "مدينة راقية تشتهر بإثراء والتعليم وإرث الطاقة وقربها من وجهات التسوق المميزة.",
+        "description": "ترتبط الظهران ارتباطاً وثيقاً بقصة الطاقة في السعودية، وهي من أبرز المحطات الثقافية في الشرقية. تشتهر بإثراء والجامعات القريبة وسهولة الوصول إلى الخبر والدمام.",
+        "weather": "الظهران حارة في الصيف ومعتدلة في الشتاء. الزيارات الثقافية الداخلية مفيدة خلال الأشهر الأكثر حرارة.",
+        "temperature": "الشتاء يتراوح غالباً بين 14 و25 درجة مئوية. في الصيف قد تتجاوز الحرارة 42 درجة خاصة وقت الظهيرة.",
+        "bestSeason": "من أكتوبر إلى أبريل للتنقل الخارجي، مع توفر الوجهات الثقافية الداخلية طوال العام.",
+        "imageUrl": "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "إثراء",
+            "body": "أحد أبرز المعالم الثقافية في السعودية ويضم معارض ومسرحاً ومكتبة وسينما وبرامج عائلية."
+          },
+          {
+            "title": "معارض الظهران",
+            "body": "وجهة رئيسية للمعارض والفعاليات التجارية والثقافية والعامة."
+          },
+          {
+            "title": "منطقة مجمع الظهران",
+            "body": "منطقة تسوق ومطاعم مريحة وقريبة من مسارات الخبر والدمام."
+          }
+        ],
+        "tips": [
+          "تحقق من جدول إثراء قبل الزيارة لأن المعارض والعروض تتغير باستمرار.",
+          "تعمل الظهران جيداً كمحطة ثقافية نصف يوم ضمن مسار أوسع في الخبر أو الدمام.",
+          "اختر الوجهات الداخلية خلال فترات الظهيرة في الصيف."
+        ]
+      },
+      "ahsa": {
+        "kicker": "وجهة الواحات والتراث",
+        "shortSummary": "منطقة واحات مدرجة في اليونسكو وتشتهر بالكهوف ومزارع النخيل والأسواق والهوية الثقافية.",
+        "description": "الأحساء من أقوى وجهات التراث في الشرقية. تشتهر بواحاتها ومزارع النخيل والأسواق التقليدية والأحياء التاريخية والمعالم الطبيعية التي تجعلها مختلفة عن المدن الساحلية.",
+        "weather": "الأحساء أكثر جفافاً من الساحل وقد تكون شديدة الحرارة في الصيف. الشتاء أكثر ملاءمة للمشي في المواقع التراثية وزيارات المزارع.",
+        "temperature": "الشتاء غالباً بين 12 و25 درجة مئوية. الصيف قد يصل إلى 43 و46 درجة في المناطق المكشوفة.",
+        "bestSeason": "من نوفمبر إلى مارس للمسارات التراثية والأسواق والكهوف وتجارب الواحة.",
+        "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "جبل القارة",
+            "body": "معلم طبيعي بارز يضم كهوفاً وإطلالات ويرتبط بقوة بالهوية المحلية."
+          },
+          {
+            "title": "سوق القيصرية",
+            "body": "سوق تاريخي للمنتجات المحلية والتسوق التقليدي والأجواء الثقافية."
+          },
+          {
+            "title": "واحة الأحساء",
+            "body": "منظر طبيعي مليء بالنخيل ووجهة تراث عالمي تضم مزارع ومسارات تراثية."
+          }
+        ],
+        "tips": [
+          "ارتد أحذية مريحة لمسارات السوق والمواقع التراثية.",
+          "تجنب الزيارات الخارجية وقت الظهيرة، خاصة من مايو إلى سبتمبر.",
+          "اجمع بين جبل القارة والواحة وسوق القيصرية في مسار يوم كامل."
+        ]
+      },
+      "jubail": {
+        "kicker": "الساحل الصناعي والشواطئ النظيفة",
+        "shortSummary": "مدينة ساحلية تضم الشواطئ والحدائق والتخطيط الحديث والواجهات العائلية.",
+        "description": "تشتهر الجبيل بأهميتها الصناعية، لكنها تضم أيضاً مناطق ساحلية نظيفة وأحياء مخططة وحدائق شاطئية ووجهات عائلية هادئة. تناسب الزوار الذين يبحثون عن إطلالات بحرية أهدأ شمال الدمام.",
+        "weather": "طقس الجبيل ساحلي خليجي مع رطوبة في الصيف وأمسيات شتوية معتدلة.",
+        "temperature": "الشتاء عادة بين 14 و25 درجة مئوية. الصيف قد يتجاوز 40 درجة مع رطوبة.",
+        "bestSeason": "من نوفمبر إلى أبريل للشواطئ والحدائق والنزهات البحرية.",
+        "imageUrl": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "شاطئ النخيل",
+            "body": "منطقة شاطئية نظيفة ومناسبة للعائلات والمشي والإطلالات البحرية الهادئة."
+          },
+          {
+            "title": "كورنيش الفناتير",
+            "body": "واجهة بحرية هادئة تضم حدائق ومناطق مشي ومطاعم قريبة."
+          },
+          {
+            "title": "المناطق الساحلية والمانجروف",
+            "body": "مواقع طبيعية ساحلية تعرض جانباً مختلفاً من الجبيل بعيداً عن الصناعة."
+          }
+        ],
+        "tips": [
+          "أفضل أوقات الشاطئ تكون صباحاً أو قبل غروب الشمس.",
+          "احمل واقي الشمس والماء عند التخطيط لتوقفات خارجية طويلة.",
+          "استكشاف الجبيل بالسيارة أفضل لأن المعالم متباعدة."
+        ]
+      },
+      "qatif": {
+        "kicker": "الجزر ومزارع النخيل والتراث",
+        "shortSummary": "منطقة ساحلية تاريخية تشتهر بجزيرة تاروت والأسواق التقليدية والثقافة المحلية.",
+        "description": "تملك القطيف هوية محلية قوية تشكلت من الحياة الساحلية ومزارع النخيل والقرى القديمة وتراث الجزر. تعد من أفضل مناطق الشرقية للمهتمين بالتاريخ والحياة المجتمعية التقليدية.",
+        "weather": "القطيف ساحلية ورطبة، مع شتاء معتدل وصيف شديد الحرارة.",
+        "temperature": "الشتاء غالباً بين 15 و25 درجة مئوية. الصيف يصل كثيراً إلى 38 و43 درجة مع الرطوبة.",
+        "bestSeason": "من نوفمبر إلى مارس للمشي في المواقع التراثية وزيارات الجزر والأسواق.",
+        "imageUrl": "https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "قلعة تاروت",
+            "body": "معلم تراثي رئيسي في جزيرة تاروت ومن أبرز المواقع التاريخية في المنطقة."
+          },
+          {
+            "title": "جزيرة تاروت",
+            "body": "منطقة جزيرية تضم أحياء قديمة وإطلالات ساحلية وتاريخاً متراكماً."
+          },
+          {
+            "title": "أسواق القطيف",
+            "body": "مناطق سوق محلية معروفة بالمنتجات التقليدية والتمور والخضار والأجواء المجتمعية."
+          }
+        ],
+        "tips": [
+          "احترم الأحياء التراثية السكنية والمساحات المجتمعية المحلية.",
+          "اجمع قلعة تاروت مع جولة قصيرة في الجزيرة لزيارة مركزة.",
+          "زر الأسواق في وقت مبكر من اليوم لتجربة محلية أكثر نشاطاً."
+        ]
+      },
+      "hafar": {
+        "kicker": "بوابة الشرقية الشمالية",
+        "shortSummary": "مدينة صحراوية ترتبط برحلات الطريق والمخيمات الشتوية والمسارات الشمالية.",
+        "description": "تقع حفر الباطن في شمال المنطقة الشرقية وتملك طابعاً مختلفاً عن الساحل. ترتبط بمسارات الصحراء وثقافة المخيمات الشتوية والتنقل الإقليمي بين السعودية والكويت والمناطق الوسطى.",
+        "weather": "حفر الباطن داخلية وأكثر جفافاً، مع صيف حار وليال شتوية أبرد.",
+        "temperature": "الشتاء قد يكون بارداً بين 8 و22 درجة مئوية. الصيف يتجاوز غالباً 42 درجة.",
+        "bestSeason": "من نوفمبر إلى فبراير للرحلات الصحراوية والأمسيات الباردة.",
+        "imageUrl": "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "المسارات الصحراوية",
+            "body": "تشتهر المناطق الصحراوية حول المدينة بالرحلات والجلسات في الأشهر الباردة."
+          },
+          {
+            "title": "الأسواق المحلية",
+            "body": "توفر أسواق المدينة تسوقاً عملياً وأجواء محلية شمالية في الشرقية."
+          },
+          {
+            "title": "مسارات منطقة مدينة الملك خالد العسكرية",
+            "body": "منطقة مؤثرة في الحركة والهوية المحيطة بحفر الباطن."
+          }
+        ],
+        "tips": [
+          "تحقق من الطقس قبل الرحلات الصحراوية لأن الحرارة تختلف كثيراً بين النهار والليل.",
+          "احمل الماء ووسائل الملاحة عند القيادة خارج المدينة.",
+          "قد تكون أمسيات الشتاء باردة، لذلك أحضر جاكيتاً خفيفاً."
+        ]
+      },
+      "rasTanura": {
+        "kicker": "ساحل خليجي هادئ",
+        "shortSummary": "مدينة ساحلية صغيرة تشتهر بإطلالات البحر والشواطئ والوتيرة الهادئة.",
+        "description": "رأس تنورة مدينة ساحلية أصغر ذات أجواء خليجية هادئة. تشتهر بعلاقتها بالبحر والشواطئ وقربها من صناعة الطاقة، ما يجعلها بديلاً هادئاً عن المدن الساحلية الأكبر.",
+        "weather": "رأس تنورة رطبة وساحلية. الأمسيات تكون ألطف من فترات الظهيرة خلال الأشهر الدافئة.",
+        "temperature": "الشتاء عادة بين 15 و25 درجة مئوية. الصيف قد يصل إلى 38 و43 درجة مع رطوبة عالية.",
+        "bestSeason": "من نوفمبر إلى أبريل للمشي على الشاطئ والزيارات الساحلية الهادئة.",
+        "imageUrl": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "شاطئ رأس تنورة",
+            "body": "منطقة شاطئية هادئة لإطلالات البحر والمشي والوقت العائلي."
+          },
+          {
+            "title": "نقاط الإطلالة الساحلية",
+            "body": "توجد توقفات ساحلية صغيرة حول المدينة تمنح إطلالات هادئة على الخليج."
+          },
+          {
+            "title": "مسارات صفوى والقطيف القريبة",
+            "body": "مسارات قصيرة جيدة تربط رأس تنورة بمناطق تراثية وأسواق قريبة."
+          }
+        ],
+        "tips": [
+          "استخدم رأس تنورة لزيارة شاطئية أبطأ وأكثر هدوءاً.",
+          "تجنب خطط الشاطئ وقت الظهيرة في الصيف.",
+          "تحقق من تعليمات الدخول المحلية للشواطئ قبل التخطيط لتوقف طويل."
+        ]
+      },
+      "khafji": {
+        "kicker": "مدينة الخليج الشمالية الحدودية",
+        "shortSummary": "مدينة ساحلية قرب الكويت تضم شواطئ ومسارات هادئة وإطلالات خليجية.",
+        "description": "الخفجي مدينة ساحلية شمالية قريبة من الحدود الكويتية. هي أهدأ من مدن الشرقية المركزية، وتناسب الزوار الباحثين عن إطلالات خليجية هادئة وتوقفات رحلات الطريق ووقت بسيط على الشاطئ.",
+        "weather": "الخفجي ذات طقس ساحلي مع صيف رطب وشتاء لطيف.",
+        "temperature": "الشتاء غالباً بين 13 و24 درجة مئوية. الصيف قد يتجاوز 40 درجة مع الرطوبة.",
+        "bestSeason": "من نوفمبر إلى مارس لزيارات الشاطئ ورحلات الطريق.",
+        "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80",
+        "places": [
+          {
+            "title": "كورنيش الخفجي",
+            "body": "منطقة ساحلية للمشي ومشاهدة البحر وتناسب الزيارات المسائية الهادئة."
+          },
+          {
+            "title": "مناطق الشاطئ",
+            "body": "مواقع شاطئية بسيطة على الخليج للرحلات الهادئة والتوقفات العائلية."
+          },
+          {
+            "title": "المسار الساحلي الشمالي",
+            "body": "مسار رحلات طريق بإطلالات ووصول إلى وجهات قريبة من منطقة الحدود."
+          }
+        ],
+        "tips": [
+          "خطط للخفجي كتوقف هادئ لرحلة طريق أو زيارة شاطئية.",
+          "احمل المستلزمات الأساسية عند القيادة لمسافات ساحلية طويلة.",
+          "الشتاء هو الوقت الأكثر راحة للزيارات الخارجية الطويلة."
+        ]
+      }
+    }
+  },
   "common": {
     "cancel": "إلغاء",
     "close": "إغلاق",
@@ -144,7 +408,28 @@
     "signInToBook": "سجّل الدخول للحجز",
     "signInToBookBody": "أنشئ حساباً أو سجّل الدخول لإكمال الدفع واستلام تذكرتك برمز QR.",
     "signInToBookTickets": "سجّل الدخول لحجز التذاكر.",
-    "ticketDescription": "تذكرة Visit Sharqia - {destination}"
+    "ticketDescription": "تذكرة Visit Sharqia - {destination}",
+    "info": {
+      "price": "السعر",
+      "schedule": "الجدول",
+      "booking": "الحجز",
+      "experienceType": "نوع التجربة",
+      "duration": "المدة",
+      "arrivalTime": "وقت الوصول",
+      "ageRestrictions": "قيود العمر",
+      "parking": "مواقف السيارات",
+      "scheduleAvailable": "متاحة من {date}",
+      "bookingRequired": "الحجز المسبق مطلوب",
+      "guidedBilingual": "جولة إرشادية (العربية - الإنجليزية)",
+      "durationDefault": "ساعة و30 دقيقة",
+      "arrivalDefault": "قبل موعد الحجز بـ 15 دقيقة على الأقل",
+      "ageDefault": "5 سنوات فأكثر",
+      "parkingDefault": "مواقف البلدة القديمة الجنوبية",
+      "parkingQuery": "مواقف البلدة القديمة الجنوبية، الشرقية، السعودية",
+      "getDirections": "الحصول على الاتجاهات",
+      "perPerson": "للشخص",
+      "pricePerPerson": "من {price} للشخص"
+    }
   },
   "ticket": {
     "walletTitle": "التذاكر",
@@ -279,24 +564,27 @@
   },
   "home": {
     "eventSchedule": "عرض جدول الفعالية",
-    "helloGuest": "مرحباً أيها الضيف",
-    "helloName": "مرحباً {name}",
-    "hello": "مرحباً",
-    "preparedActionMessage": "تم تجهيز هذه الصفحة للتنقل المستقبلي.",
+    "helloGuest": "حياك ويانا",
+    "helloName": "حياك {name}",
+    "hello": "حياك",
+    "preparedActionMessage": "هذه الصفحة جاهزة للتنقل لاحقاً.",
     "startingFrom": "يبدأ من",
     "dateTo": "إلى"
   },
   "homeContent": {
-    "title": "Visit Sharqia",
-    "summary": "اكتشف الفعاليات والمعالم والعروض والتجارب والخدمات في المنطقة الشرقية.",
+    "title": "روح الشرقية",
+    "summary": "اكتشف فعاليات ومعالم وعروض وتجارب وخدمات المنطقة الشرقية.",
     "featured": [
       {
         "id": "saudi-film-festival-12",
         "title": "مهرجان أفلام السعودية 12",
-        "subtitle": "نحو مستقبل السينما السعودية",
+        "subtitle": "عيشوا تجربة سينمائية مليئة بالإبداع!",
         "description": "تجمع سينمائي بارز في الشرقية يضم عروضاً وجلسات حوارية وورش عمل ولقاءات صناعية تحتفي بالمواهب السينمائية السعودية.",
         "dateLabel": "28 مايو إلى 31 مايو",
-        "tags": ["سينما", "مهرجان"],
+        "tags": [
+          "سينما",
+          "مهرجان"
+        ],
         "priceLabel": "من 120 ريال",
         "priceFrom": 120,
         "currencyCode": "SAR",
@@ -305,11 +593,14 @@
       },
       {
         "id": "ithra-short-play-contest",
-        "title": "مسابقة المسرحيات القصيرة في إثراء",
-        "subtitle": "حيث تلتقي الموهبة بالأضواء",
+        "title": "مسابقة إثراء للمسرحيات القصيرة",
+        "subtitle": "مواهب مسرحية صاعدة على خشبة إثراء",
         "description": "شاهد مواهب مسرحية صاعدة تتنافس على المسرح بعروض قصيرة وحيوية يستضيفها إثراء.",
         "dateLabel": "29 مايو إلى 29 مايو",
-        "tags": ["مسرح", "مهرجان"],
+        "tags": [
+          "مسرح",
+          "مهرجان"
+        ],
         "priceLabel": "من 95 ريال",
         "priceFrom": 95,
         "currencyCode": "SAR",
@@ -323,13 +614,16 @@
         "label": "موسم الخبر",
         "imageUrl": "visit:image-23.jpeg",
         "relatedTitle": "مختارات موسم الخبر",
-        "relatedSummary": "عروض على الواجهة البحرية وليالي سينمائية وخيارات عائلية.",
+        "relatedSummary": "عروض الواجهة البحرية وليالي السينما والأنشطة العائلية.",
         "relatedEvents": [
           {
             "id": "khobar-season-waterfront",
             "title": "ليالي واجهة الخبر البحرية",
             "dateLabel": "28 مايو إلى 31 مايو",
-            "tags": ["موسم", "ترفيه"],
+            "tags": [
+              "موسم",
+              "ترفيه"
+            ],
             "subtitle": "ليالٍ حية على الكورنيش",
             "description": "عروض خارجية ومطاعم مؤقتة وأنشطة عائلية على واجهة الخبر البحرية.",
             "priceLabel": "دخول مجاني",
@@ -342,7 +636,10 @@
             "id": "khobar-season-film",
             "title": "مهرجان أفلام السعودية 12",
             "dateLabel": "28 مايو إلى 31 مايو",
-            "tags": ["سينما", "مهرجان"],
+            "tags": [
+              "سينما",
+              "مهرجان"
+            ],
             "subtitle": "نحو مستقبل السينما السعودية",
             "description": "عروض وجلسات وورش عمل ولقاءات صناعية تحتفي بالمواهب السينمائية السعودية.",
             "priceLabel": "من 120 ريال",
@@ -364,7 +661,10 @@
             "id": "qatif-heritage-nights",
             "title": "ليالي القطيف التراثية",
             "dateLabel": "30 مايو إلى 2 يونيو",
-            "tags": ["تراث", "عائلي"],
+            "tags": [
+              "تراث",
+              "عائلي"
+            ],
             "subtitle": "حكايات البلدة القديمة وحرف محلية",
             "description": "برنامج تراثي موسمي يضم حرفاً تقليدية وأكشاك طعام وحكايات شعبية مباشرة.",
             "priceLabel": "دخول مجاني",
@@ -377,7 +677,10 @@
             "id": "tarout-castle-tour",
             "title": "جولة مسائية في قلعة تاروت",
             "dateLabel": "31 مايو إلى 31 مايو",
-            "tags": ["تاريخ", "جولة"],
+            "tags": [
+              "تاريخ",
+              "جولة"
+            ],
             "subtitle": "مسار تراثي بإرشاد محلي",
             "description": "استكشف أحد أقدم معالم الشرقية في جولة مسائية مع قصص محلية.",
             "priceLabel": "من 45 ريال",
@@ -393,13 +696,16 @@
         "label": "مهرجان إثراء",
         "imageUrl": "visit:image-05.jpeg",
         "relatedTitle": "مختارات مهرجان إثراء",
-        "relatedSummary": "ثقافة ومسرح ولحظات عائلية إبداعية.",
+        "relatedSummary": "ثقافة ومسرح وتجارب عائلية إبداعية.",
         "relatedEvents": [
           {
             "id": "ithra-eid-celebration",
             "title": "عيد الأضحى 2026 في إثراء",
             "dateLabel": "28 مايو إلى 31 مايو",
-            "tags": ["مجاني", "مهرجان"],
+            "tags": [
+              "مجاني",
+              "مهرجان"
+            ],
             "subtitle": "احتفال عائلي بالعيد في إثراء",
             "description": "احتفل بالعيد في أجواء نابضة وأنشطة عائلية وتجارب ثقافية في إثراء.",
             "priceLabel": "دخول مجاني",
@@ -412,7 +718,10 @@
             "id": "ithra-short-play-related",
             "title": "مسابقة المسرحيات القصيرة في إثراء",
             "dateLabel": "29 مايو إلى 29 مايو",
-            "tags": ["مسرح", "مهرجان"],
+            "tags": [
+              "مسرح",
+              "مهرجان"
+            ],
             "subtitle": "حيث تلتقي الموهبة بالأضواء",
             "description": "شاهد مواهب مسرحية صاعدة تتنافس بعروض قصيرة وحيوية.",
             "priceLabel": "من 95 ريال",
@@ -425,16 +734,19 @@
       },
       {
         "id": "salt-al-bahar",
-        "label": "Salt Al Bahar",
+        "label": "سولت البحر",
         "imageUrl": "visit:image-22.jpeg",
-        "relatedTitle": "مختارات Salt Al Bahar",
-        "relatedSummary": "أيام شاطئية وتجارب طعام وخطط بحرية هادئة.",
+        "relatedTitle": "مختارات سولت البحر",
+        "relatedSummary": "فعاليات ثقافية وتجارب عائلية ملهمة.",
         "relatedEvents": [
           {
             "id": "salt-al-bahar-weekend",
             "title": "عطلة Salt Al Bahar",
             "dateLabel": "30 مايو إلى 1 يونيو",
-            "tags": ["شاطئ", "مطاعم"],
+            "tags": [
+              "شاطئ",
+              "مطاعم"
+            ],
             "subtitle": "طعام بجانب البحر وإطلالات الغروب",
             "description": "عطلة بحرية هادئة مع جلسات شاطئية ومفاهيم طعام وأجواء مسائية.",
             "priceLabel": "من 60 ريال",
@@ -447,7 +759,10 @@
             "id": "half-moon-water-activities",
             "title": "أنشطة مائية في نصف القمر",
             "dateLabel": "31 مايو إلى 31 مايو",
-            "tags": ["خارجي", "عائلي"],
+            "tags": [
+              "خارجي",
+              "عائلي"
+            ],
             "subtitle": "يوم ساحلي ممتع",
             "description": "احجز خطة خارجية خفيفة قرب الماء مع أنشطة مناسبة للعائلة وإطلالات جميلة.",
             "priceLabel": "من 85 ريال",
@@ -460,112 +775,373 @@
       }
     ],
     "signInCta": {
-      "greeting": "مرحباً وليد!",
-      "title": "شرقيتك",
-      "summary": "استكشف الشرقية وفق أسلوب سفرك وتفضيلاتك.",
-      "buttonLabel": "سجّل أو ادخل إلى حسابك"
+      "greeting": "حياك ويانا",
+      "title": "نورت الشرقية",
+      "summary": "استكشف الشرقية بأسلوبك وخصص تجربتك للتنزه حسب اختياراتك.",
+      "buttonLabel": "قم بتسجيل الدخول أو إنشاء حساب جديد"
     },
     "promoBanner": {
-      "eyebrow": "بطاقة Visit",
+      "eyebrow": "بطاقة زوّار",
       "title": "استمتع بخصم يصل إلى 45%",
-      "summary": "أفضل العروض لوجهات رائعة",
+      "summary": "عروض حصرية وتجارب لا تُنسى لزوار الوجهات",
       "buttonLabel": "احصل عليها الآن",
       "imageUrl": "visit:image-11.jpeg"
     },
     "discoverCards": [
-      {"id": "events", "title": "الفعاليات", "icon": "ticket", "imageUrl": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=500&q=80"},
-      {"id": "see-do", "title": "شاهد وافعل", "icon": "explore", "imageUrl": "visit:image-05.jpeg"},
-      {"id": "deals-offers", "title": "العروض والخصومات", "icon": "offer", "imageUrl": "visit:image-04.jpeg"},
-      {"id": "itineraries", "title": "مسارات الرحلات", "icon": "route", "imageUrl": "visit:image-03.jpeg"}
+      {
+        "id": "events",
+        "title": "الفعاليات",
+        "icon": "ticket",
+        "imageUrl": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "see-do",
+        "title": "المعالم والأنشطة",
+        "icon": "explore",
+        "imageUrl": "visit:image-05.jpeg"
+      },
+      {
+        "id": "deals-offers",
+        "title": "العروض والباقات",
+        "icon": "offer",
+        "imageUrl": "visit:image-04.jpeg"
+      },
+      {
+        "id": "itineraries",
+        "title": "مسارات الرحلات",
+        "icon": "route",
+        "imageUrl": "visit:image-03.jpeg"
+      }
     ],
     "categoryItems": [
-      {"id": "today", "label": "اليوم", "icon": "today", "color": "blue"},
-      {"id": "this-week", "label": "هذا الأسبوع", "icon": "date", "color": "pink"},
-      {"id": "seasons", "label": "المواسم", "icon": "sun", "color": "green"},
-      {"id": "entertainment", "label": "ترفيه", "icon": "theater", "color": "orange"},
-      {"id": "experiences", "label": "تجارب", "icon": "sparkle", "color": "purple"},
-      {"id": "mice", "label": "اجتماعات ومعارض", "icon": "business", "color": "cyan"},
-      {"id": "concerts", "label": "حفلات", "icon": "music", "color": "gold"},
-      {"id": "nature-outdoor", "label": "طبيعة وخارجية", "icon": "terrain", "color": "coral"},
-      {"id": "sports", "label": "رياضة", "icon": "sports", "color": "blue"},
-      {"id": "wellness", "label": "العافية", "icon": "spa", "color": "green"},
-      {"id": "stay", "label": "الإقامة", "icon": "hotel", "color": "yellow"},
-      {"id": "food", "label": "مطاعم", "icon": "food", "color": "fuchsia"},
-      {"id": "history-heritage", "label": "تاريخ وتراث", "icon": "heritage", "color": "orange"},
-      {"id": "shopping", "label": "تسوق", "icon": "shopping", "color": "pink"},
-      {"id": "art-culture", "label": "فن وثقافة", "icon": "art", "color": "purple"}
+      {
+        "id": "today",
+        "label": "اليوم",
+        "icon": "today",
+        "color": "blue"
+      },
+      {
+        "id": "this-week",
+        "label": "هذا الأسبوع",
+        "icon": "date",
+        "color": "pink"
+      },
+      {
+        "id": "seasons",
+        "label": "المواسم",
+        "icon": "sun",
+        "color": "green"
+      },
+      {
+        "id": "entertainment",
+        "label": "الترفيه",
+        "icon": "theater",
+        "color": "orange"
+      },
+      {
+        "id": "experiences",
+        "label": "التجارب",
+        "icon": "sparkle",
+        "color": "purple"
+      },
+      {
+        "id": "mice",
+        "label": "فعاليات الأعمال",
+        "icon": "business",
+        "color": "cyan"
+      },
+      {
+        "id": "concerts",
+        "label": "الحفلات الموسيقية",
+        "icon": "music",
+        "color": "gold"
+      },
+      {
+        "id": "nature-outdoor",
+        "label": "الطبيعة والأنشطة الخارجية",
+        "icon": "terrain",
+        "color": "coral"
+      },
+      {
+        "id": "sports",
+        "label": "الرياضة",
+        "icon": "sports",
+        "color": "blue"
+      },
+      {
+        "id": "wellness",
+        "label": "الاستجمام والعافية",
+        "icon": "spa",
+        "color": "green"
+      },
+      {
+        "id": "stay",
+        "label": "أماكن الإقامة",
+        "icon": "hotel",
+        "color": "yellow"
+      },
+      {
+        "id": "food",
+        "label": "تجارب الطعام",
+        "icon": "food",
+        "color": "fuchsia"
+      },
+      {
+        "id": "history-heritage",
+        "label": "التاريخ والتراث",
+        "icon": "heritage",
+        "color": "orange"
+      },
+      {
+        "id": "shopping",
+        "label": "التسوق",
+        "icon": "shopping",
+        "color": "pink"
+      },
+      {
+        "id": "art-culture",
+        "label": "الفنون والثقافة",
+        "icon": "art",
+        "color": "purple"
+      }
     ],
     "whatsNew": [
-      {"id": "eid-ithra-2026", "title": "عيد الأضحى 2026 في إثراء", "dateLabel": "28 مايو إلى 31 مايو", "tags": ["مجاني", "مهرجان"], "subtitle": "احتفال عائلي بالعيد في إثراء", "description": "استمتع بالأجواء النابضة في إثراء للاحتفال بعيد الأضحى، حيث تجتمع العائلات لصناعة ذكريات جميلة.", "priceLabel": "دخول مجاني", "priceFrom": 0, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"},
-      {"id": "eid-ajdan-2026", "title": "عيد الأضحى 2026 في أجدان", "dateLabel": "28 مايو إلى 29 مايو", "tags": ["مهرجان"], "subtitle": "لحظات عيد احتفالية في أجدان ووك", "description": "احتفل بعيد الأضحى في أجدان ووك واستمتع بأجواء احتفالية وتجارب لا تنسى.", "priceLabel": "من 75 ريال", "priceFrom": 75, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "eid-ithra-2026",
+        "title": "من قتل ماضي مظلوم",
+        "dateLabel": "28 مايو إلى 31 مايو",
+        "tags": [
+          "مجاني",
+          "مهرجان"
+        ],
+        "subtitle": "عرض مسرحي جديد",
+        "description": "عرض مشوق ضمن فعاليات المنطقة الشرقية بتجربة فنية مختلفة.",
+        "priceLabel": "دخول مجاني",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "khobar-corniche",
+        "imageUrl": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": "eid-ajdan-2026",
+        "title": "مينانا بالقطيف",
+        "dateLabel": "28 مايو إلى 29 مايو",
+        "tags": [
+          "مهرجان"
+        ],
+        "subtitle": "فعالية عائلية في القطيف",
+        "description": "يعيش الزوار أجواء الميناء في القطيف مع العروض والأنشطة المناسبة للعائلة.",
+        "priceLabel": "من 75 ريال",
+        "priceFrom": 75,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "khobar-corniche",
+        "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80"
+      }
     ],
     "eventsForYou": [
-      {"id": "candlelight-concerts", "title": "حفلات Candlelight", "dateLabel": "29 مايو إلى 29 مايو", "tags": ["مهرجان"], "subtitle": "ليلة موسيقية حميمة على ضوء الشموع", "description": "عرض موسيقي حي تضيئه آلاف الشموع ليصنع أجواء حميمة وغامرة.", "priceLabel": "من 180 ريال", "priceFrom": 180, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"},
-      {"id": "off-road-car-gathering", "title": "تجمع سيارات الطرق الوعرة", "dateLabel": "8 مايو إلى 9 مايو", "tags": ["مجاني", "معارض"], "subtitle": "مركبات المغامرة وثقافة الصحراء", "description": "تجمع مشوق لعشاق الطرق الوعرة يضم مركبات مغامرة وثقافة صحراوية وتجارب خارجية.", "priceLabel": "دخول مجاني", "priceFrom": 0, "currencyCode": "SAR", "bookingDestinationSlug": "half-moon-bay", "imageUrl": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "candlelight-concerts",
+        "title": "حفل عبدالمجيد عبدالله",
+        "dateLabel": "29 مايو إلى 29 مايو",
+        "tags": [
+          "مهرجان"
+        ],
+        "subtitle": "ليلة طربية في الشرقية",
+        "description": "عرض موسيقي حي تضيئه آلاف الشموع ليصنع أجواء حميمة وغامرة.",
+        "priceLabel": "من 180 ريال",
+        "priceFrom": 180,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "khobar-corniche",
+        "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": "off-road-car-gathering",
+        "title": "حفل عبادي الجوهر",
+        "dateLabel": "8 مايو إلى 9 مايو",
+        "tags": [
+          "مجاني",
+          "معارض"
+        ],
+        "subtitle": "أمسية موسيقية مميزة",
+        "description": "تجمع مشوق لعشاق الطرق الوعرة يضم مركبات مغامرة وثقافة صحراوية وتجارب خارجية.",
+        "priceLabel": "دخول مجاني",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "half-moon-bay",
+        "imageUrl": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80"
+      }
     ],
     "offers": [
-      {"id": "grand-hyatt", "title": "Grand Hyatt", "category": "إقامة", "priceLabel": "يبدأ من 783 ريال", "oldPriceLabel": "930 ريال", "description": "استمتع بالفخامة العالمية في Grand Hyatt مع إقامة أنيقة وتجارب طعام راقية وضيافة استثنائية في قلب الخبر.", "imageUrl": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"},
-      {"id": "jareed-restaurant", "title": "مطعم جريد", "category": "مطاعم", "priceLabel": "يبدأ من 160 ريال للشخص", "oldPriceLabel": "", "description": "حيث تلتقي النكهات الاستثنائية بالأجواء الهادئة لتجربة طعام غنية مستوحاة من الذائقة المحلية.", "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "grand-hyatt",
+        "title": "فندق جراند حياة",
+        "category": "الفنادق والمنتجعات",
+        "priceLabel": "SAR 783",
+        "oldPriceLabel": "",
+        "description": "استمتع بالفخامة العالمية في Grand Hyatt مع إقامة أنيقة وتجارب طعام راقية وضيافة استثنائية في قلب الخبر.",
+        "imageUrl": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": "jareed-restaurant",
+        "title": "مطعم جريد",
+        "category": "أفضل المطاعم",
+        "priceLabel": "SAR 160",
+        "oldPriceLabel": "",
+        "description": "حيث تلتقي النكهات الاستثنائية بالأجواء الهادئة لتجربة طعام غنية مستوحاة من الذائقة المحلية.",
+        "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"
+      }
     ],
     "attractions": [
-      {"id": "tarout-castle", "title": "قلعة تاروت", "category": "أماكن للزيارة", "badge": "رائج", "description": "أحد أقدم المعالم التاريخية في الشرقية، يقع في جزيرة تاروت ويحمل قيمة تراثية وثقافية كبيرة.", "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80"},
-      {"id": "ithra", "title": "إثراء", "category": "أماكن للزيارة", "badge": "رائج", "description": "استمتع بتجربة عائلية فريدة مليئة بالاكتشافات والمغامرات التي تلهم الإبداع والخيال وشغف التعلم.", "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "tarout-castle",
+        "title": "قلعة تاروت",
+        "category": "الوجهة المفضلة",
+        "badge": "رائج",
+        "description": "أحد أقدم المعالم التاريخية في الشرقية، يقع في جزيرة تاروت ويحمل قيمة تراثية وثقافية كبيرة.",
+        "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": "ithra",
+        "title": "إثراء",
+        "category": "إحدى أبرز الوجهات",
+        "badge": "رائج",
+        "description": "استمتع بتجربة عائلية فريدة مليئة بالاكتشافات والمغامرات التي تلهم الإبداع والخيال وشغف التعلم.",
+        "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80"
+      }
     ],
     "experiences": [
-      {"id": "couples", "title": "الأزواج", "imageUrl": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"},
-      {"id": "families", "title": "العائلات", "imageUrl": "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=500&q=80"},
-      {"id": "kids", "title": "الأطفال", "imageUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=500&q=80"},
-      {"id": "ladies", "title": "السيدات", "imageUrl": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"}
+      {
+        "id": "couples",
+        "title": "الأزواج",
+        "imageUrl": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "families",
+        "title": "العائلات",
+        "imageUrl": "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "kids",
+        "title": "الأطفال",
+        "imageUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "ladies",
+        "title": "السيدات",
+        "imageUrl": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"
+      }
     ],
-    "storeSubtitle": "منتجات مختارة لك",
+    "storeSubtitle": "منتجات مميزة مختارة من أجلك",
     "products": [
-      {"id": "t-shirt-dammam-female", "title": "تيشيرت الدمام للسيدات", "priceLabel": "90 ريال", "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"},
-      {"id": "t-shirt-visit-khobar", "title": "تيشيرت Visit الخبر", "priceLabel": "60 ريال", "imageUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=600&q=80"}
+      {
+        "id": "t-shirt-dammam-female",
+        "title": "تيشيرت نسائي ملون حسب أبرز معالم الشرقية",
+        "priceLabel": "90 SAR",
+        "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        "id": "t-shirt-visit-khobar",
+        "title": "قميص قطني رجالي بطبعة توثق جمال الخبر",
+        "priceLabel": "60 SAR",
+        "imageUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=600&q=80"
+      }
     ],
-    "storePaymentLink": "تسوق معنا باستخدام Tabby وTamara!",
+    "storePaymentLink": "تسوق بمرونة وقسّط مشترياتك مع تابي وتمارا",
     "utilityLinks": [
-      {"id": "feedback-destination", "title": "ملاحظات حول الوجهة", "icon": "feedback"},
-      {"id": "travel-guides", "title": "أدلة السفر", "icon": "book"},
-      {"id": "tourism-call-center", "title": "مركز الاتصال السياحي", "icon": "support"}
+      {
+        "id": "feedback-destination",
+        "title": "قيّم تجربتك في المنطقة الشرقية",
+        "icon": "feedback"
+      },
+      {
+        "id": "travel-guides",
+        "title": "دليل الإرشاد السياحي",
+        "icon": "book"
+      },
+      {
+        "id": "tourism-call-center",
+        "title": "مركز العناية بالزوار",
+        "icon": "support"
+      }
     ],
     "whatsOn": [
-      {"id": "khobar-season-2026", "title": "عِش موسم الخبر 2026", "description": "احتفال على مستوى المدينة يجمع الترفيه والثقافة ونمط الحياة في الخبر.", "linkLabel": "اعرف المزيد"},
-      {"id": "launching-bayfront", "title": "إطلاق BayFront", "description": "وجهة بحرية مثالية تجمع الإطلالات الرائعة والطعام واللحظات العائلية.", "linkLabel": "اعرف المزيد"}
+      {
+        "id": "khobar-season-2026",
+        "title": "عيشوا أجواء موسم الخبر 2026",
+        "description": "احتفال متكامل يجمع بين الترفيه والثقافة والتجارب العائلية على واجهة الخبر.",
+        "linkLabel": "اعرف أكثر"
+      },
+      {
+        "id": "launching-bayfront",
+        "title": "تدشين واجهة باي فرونت",
+        "description": "وجهة بحرية مثالية تلتقي فيها الإطلالات الجميلة مع تجارب طعام وأنشطة متنوعة.",
+        "linkLabel": "اعرف أكثر"
+      }
     ],
     "social": [
-      {"id": "instagram", "platform": "Instagram", "handle": "visitsharqia", "followers": "90.3 ألف متابع", "icon": "camera"},
-      {"id": "x", "platform": "X", "handle": "visitsharqia", "followers": "72.1 ألف متابع", "icon": "email"},
-      {"id": "tiktok", "platform": "TikTok", "handle": "visitsharqia", "followers": "180.8 ألف متابع", "icon": "video"},
-      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "followers": "23.4 ألف متابع", "icon": "chat"}
+      {
+        "id": "instagram",
+        "platform": "Instagram",
+        "handle": "visitsharqia",
+        "followers": "90.3 ألف متابع",
+        "icon": "camera"
+      },
+      {
+        "id": "x",
+        "platform": "X",
+        "handle": "visitsharqia",
+        "followers": "72.1 ألف متابع",
+        "icon": "email"
+      },
+      {
+        "id": "tiktok",
+        "platform": "TikTok",
+        "handle": "visitsharqia",
+        "followers": "180.8 ألف متابع",
+        "icon": "video"
+      },
+      {
+        "id": "snapchat",
+        "platform": "Snapchat",
+        "handle": "visitsharqia",
+        "followers": "23.4 ألف متابع",
+        "icon": "chat"
+      }
     ],
     "footer": {
-      "poweredBy": "مدعوم من visitapp.sa",
+      "poweredBy": "visitapp.sa © 2026",
       "addBusinessTitle": "أضف نشاطك التجاري",
-      "addBusinessSubtitle": "سجّل أو رشّح نشاطاً تجارياً",
-      "ratingTitle": "قيّم تجربتك مع تطبيق Visit",
-      "ratingSubtitle": "ساعدنا في تحسين تجربتك مع Visit!",
-      "ratingOptions": ["رائع!", "أعجبني", "لا بأس", "لم يعجبني", "ضعيف"],
+      "addBusinessSubtitle": "سجّل وأضف نشاطك التجاري لدينا",
+      "ratingTitle": "قيّم تجربتك مع تطبيق “Visit”",
+      "ratingSubtitle": "ساعدنا على تحسين تجربتك.",
+      "ratingOptions": [
+        "استثنائي",
+        "جيد جداً",
+        "لا بأس",
+        "دون المستوى",
+        "ضعيف"
+      ],
       "partnerLogosLabel": "شعارات الشركاء",
-      "copyright": "حقوق النشر @2026 visitapp.sa. جميع الحقوق محفوظة.",
+      "copyright": "جميع الحقوق محفوظة لـ visitapp.sa © 2026",
       "appVersion": "إصدار التطبيق 1.1.1",
       "privacyPolicy": "سياسة الخصوصية"
     },
     "labels": {
       "discoverMoreTitle": "اكتشف المزيد...",
       "categoriesTitle": "التصنيفات",
-      "whatsNewTitle": "الجديد",
-      "eventsForYouTitle": "فعاليات لك",
-      "exploreOffersTitle": "استكشف العروض",
-      "exploreAttractionsTitle": "استكشف المعالم",
-      "findExperienceTitle": "ابحث عن تجربتك",
-      "visitStoreTitle": "متجر Visit",
-      "whatsOnTitle": "ماذا يحدث",
+      "whatsNewTitle": "ما الجديد",
+      "eventsForYouTitle": "فعاليات مختارة",
+      "exploreOffersTitle": "اكتشف العروض",
+      "exploreAttractionsTitle": "اكتشف أبرز المعالم",
+      "findExperienceTitle": "اختر تجربتك",
+      "visitStoreTitle": "متجر زوّار",
+      "whatsOnTitle": "آخر الأخبار",
       "viewAllLabel": "عرض الكل",
       "followLabel": "متابعة",
-      "socialTitle": "ترقبوا!",
-      "socialHeadline": "أشياء مشوقة قادمة!",
-      "socialSubtitle": "تابعونا للمزيد...",
-      "preparedActionMessage": "تم تجهيز هذه الصفحة للتنقل المستقبلي."
+      "socialTitle": "آخر الأخبار",
+      "socialHeadline": "كونوا بالقرب..\nتجارب استثنائية بانتظاركم!",
+      "socialSubtitle": "تابعونا لاكتشاف المزيد...",
+      "preparedActionMessage": "هذه الصفحة جاهزة للتنقل لاحقاً."
     }
   }
 }

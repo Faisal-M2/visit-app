@@ -346,7 +346,6 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
       'detail.mapsQuery',
       namedArgs: {'destination': destinationName},
     );
-    final encoded = Uri.encodeComponent(query);
     Uri uri;
     switch (app) {
       case 'uber':
@@ -356,10 +355,22 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
       case 'careem':
         uri = Uri.parse('https://www.careem.com');
       default:
-        uri = Uri.parse(
-          'https://www.google.com/maps/search/?api=1&query=$encoded',
-        );
+        return _launchGoogleMapsQuery(query);
     }
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.t('errors.openApp'))));
+      }
+    }
+  }
+
+  Future<void> _launchGoogleMapsQuery(String query) async {
+    final encoded = Uri.encodeComponent(query);
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$encoded',
+    );
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -398,6 +409,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
 
   Future<void> _loadInfoItems(String locale) async {
     _loadedInfoLocale = locale;
+    final eventInfoItems = widget.destination.infoItems;
+    if (eventInfoItems.isNotEmpty) {
+      setState(() => _infoItems = eventInfoItems);
+      return;
+    }
     try {
       final items = await VisitContentService.instance.getDestinationInfoItems(
         destinationSlug: widget.destination.slug,
@@ -414,7 +430,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
   void _openInfoAction(DestinationInfoItem item) {
     final query = item.actionQuery?.trim();
     if (query == null || query.isEmpty) return;
-    _launchMaps('googlemaps', query);
+    _launchGoogleMapsQuery(query);
   }
 
   void _openAiConcierge(BuildContext context) {

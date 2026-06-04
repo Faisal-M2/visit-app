@@ -184,7 +184,132 @@ class HomeViewModel extends BaseViewModel {
       openingHours: [
         OpeningHours(day: event.dateLabel, time: text('home.eventSchedule')),
       ],
+      infoItems: _eventInfoItems(event),
     );
+  }
+
+  List<DestinationInfoItem> _eventInfoItems(HomeEventDetail event) {
+    return [
+      DestinationInfoItem(
+        key: 'price',
+        label: _copyText('detail.info.price', 'Price'),
+        value: _eventPriceValue(event),
+        iconKey: 'payments',
+        sortOrder: 10,
+      ),
+      DestinationInfoItem(
+        key: 'schedule',
+        label: _copyText('detail.info.schedule', 'Schedule'),
+        value: _template(
+          'detail.info.scheduleAvailable',
+          'Available from {date}',
+          {'date': event.dateLabel},
+        ),
+        iconKey: 'calendar',
+        sortOrder: 20,
+      ),
+      DestinationInfoItem(
+        key: 'booking',
+        label: _copyText('detail.info.booking', 'Booking'),
+        value: _copyText(
+          'detail.info.bookingRequired',
+          'Advanced booking required',
+        ),
+        iconKey: 'ticket',
+        sortOrder: 30,
+      ),
+      DestinationInfoItem(
+        key: 'experience_type',
+        label: _copyText('detail.info.experienceType', 'Experience type'),
+        value: _copyText(
+          'detail.info.guidedBilingual',
+          'Guided (English - Arabic)',
+        ),
+        iconKey: 'guide',
+        sortOrder: 40,
+      ),
+      DestinationInfoItem(
+        key: 'duration',
+        label: _copyText('detail.info.duration', 'Duration'),
+        value: _copyText(
+          'detail.info.durationDefault',
+          '1 hour and 30 minutes',
+        ),
+        iconKey: 'duration',
+        sortOrder: 50,
+      ),
+      DestinationInfoItem(
+        key: 'arrival_time',
+        label: _copyText('detail.info.arrivalTime', 'Arrival time'),
+        value: _copyText(
+          'detail.info.arrivalDefault',
+          'At least 15 minutes before booking time',
+        ),
+        iconKey: 'arrival',
+        sortOrder: 60,
+      ),
+      DestinationInfoItem(
+        key: 'age_restrictions',
+        label: _copyText('detail.info.ageRestrictions', 'Age restrictions'),
+        value: _copyText('detail.info.ageDefault', '5 years and above'),
+        iconKey: 'age',
+        sortOrder: 70,
+      ),
+      DestinationInfoItem(
+        key: 'parking',
+        label: _copyText('detail.info.parking', 'Parking'),
+        value: _copyText(
+          'detail.info.parkingDefault',
+          'Old Town South Parking',
+        ),
+        iconKey: 'parking',
+        actionLabel: _copyText('detail.info.getDirections', 'Get directions'),
+        actionQuery: _copyText(
+          'detail.info.parkingQuery',
+          'Old Town South Parking, Sharqia, Saudi Arabia',
+        ),
+        sortOrder: 80,
+      ),
+    ];
+  }
+
+  String _eventPriceValue(HomeEventDetail event) {
+    final priceLabel = event.priceLabel.trim();
+    if (event.priceFrom <= 0) {
+      return priceLabel.isNotEmpty
+          ? priceLabel
+          : _copyText('common.free', 'Free');
+    }
+    if (priceLabel.isEmpty) {
+      return _template(
+        'detail.info.pricePerPerson',
+        'From {price} per person',
+        {'price': '${event.currencyCode} ${_formatAmount(event.priceFrom)}'},
+      );
+    }
+    final perPerson = _copyText('detail.info.perPerson', 'per person');
+    if (priceLabel.toLowerCase().contains(perPerson.toLowerCase())) {
+      return priceLabel;
+    }
+    return '$priceLabel $perPerson';
+  }
+
+  String _formatAmount(double amount) {
+    if (amount == amount.roundToDouble()) return amount.toStringAsFixed(0);
+    return amount.toStringAsFixed(2);
+  }
+
+  String _copyText(String key, String fallback) {
+    final value = text(key).trim();
+    return value.isNotEmpty ? value : fallback;
+  }
+
+  String _template(String key, String fallback, Map<String, String> namedArgs) {
+    var value = _copyText(key, fallback);
+    for (final entry in namedArgs.entries) {
+      value = value.replaceAll('{${entry.key}}', entry.value);
+    }
+    return value;
   }
 
   void _loadFromCache() {

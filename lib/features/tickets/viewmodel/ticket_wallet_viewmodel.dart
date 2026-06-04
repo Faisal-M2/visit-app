@@ -1,21 +1,29 @@
+import 'dart:async';
+
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/ticket.dart';
+import 'package:visit_app/data/services/auth_service.dart';
 import 'package:visit_app/data/services/ticket_service.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 class TicketWalletViewModel extends BaseViewModel {
   TicketWalletViewModel({
+    AuthService? authService,
     TicketService? ticketService,
     VisitContentService? contentService,
     String initialLocale = 'en',
-  }) : _ticketService = ticketService ?? TicketService.instance,
+  }) : _authService = authService ?? AuthService.instance,
+       _ticketService = ticketService ?? TicketService.instance,
        _contentService = contentService ?? VisitContentService.instance,
        _locale = initialLocale {
+    _subscribeToAuthChanges();
     loadContent();
   }
 
+  final AuthService _authService;
   final TicketService _ticketService;
   final VisitContentService _contentService;
+  StreamSubscription<dynamic>? _authSub;
 
   static const Duration refreshDebounce = Duration(seconds: 2);
 
@@ -34,6 +42,23 @@ class TicketWalletViewModel extends BaseViewModel {
   String get locale => _locale;
 
   String text(String key) => _copy[key] ?? '';
+
+  void _subscribeToAuthChanges() {
+    try {
+      _authSub = _authService.authStateChanges.listen((_) {
+        _lastRefreshRequest = null;
+        if (_ticketService.isAuthenticated) {
+          unawaited(refreshData(bypassDebounce: true));
+          return;
+        }
+
+        _tickets = [];
+        notifyListeners();
+      });
+    } catch (_) {
+      // Supabase is not always initialised in tests.
+    }
+  }
 
   Future<void> loadContent({
     bool force = false,
@@ -200,5 +225,11 @@ class TicketWalletViewModel extends BaseViewModel {
   String _message(String key) {
     final value = text(key);
     return value.isNotEmpty ? value : key;
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 }

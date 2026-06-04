@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/main_tabs/view/main_tabs_view.dart';
 
 class SplashView extends StatefulWidget {
@@ -22,12 +23,16 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final splashAsset = context.localeCode == 'ar'
+        ? 'assets/logos/text-logo-ar.png'
+        : 'assets/logos/text-logo-en.png';
+
+    return Scaffold(
       backgroundColor: Colors.black,
       body: Center(
         child: Image(
-          image: AssetImage('assets/logos/visit-sharqia-wordmark.png'),
-          width: 280,
+          image: AssetImage(splashAsset),
+          width: 260,
           fit: BoxFit.contain,
         ),
       ),

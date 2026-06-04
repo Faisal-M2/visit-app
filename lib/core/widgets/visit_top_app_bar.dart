@@ -5,6 +5,7 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/constants/sharqia_region.dart';
 import 'package:visit_app/core/localization/app_locale.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/brand_mark.dart';
 import 'package:visit_app/features/account/view/account_view.dart';
@@ -12,6 +13,7 @@ import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
 import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/city_about/view/city_about_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
@@ -101,6 +103,14 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   void _showLanguagePicker(BuildContext context) {
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
+    final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
+      color: AppColors.primaryText,
+      fontFamily: fontFamily,
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+    );
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -124,14 +134,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-            Text(
-              context.t('language.title'),
-              style: TextStyle(
-                color: AppColors.primaryText,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            Text(context.t('language.title'), style: titleStyle),
             const SizedBox(height: 20),
             _LanguageOption(
               label: context.t('language.english'),
@@ -176,6 +179,14 @@ class _LocationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
+    final labelStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
+      color: AppColors.primaryText,
+      fontFamily: fontFamily,
+      fontSize: 13,
+      fontWeight: FontWeight.w700,
+    );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < 78;
@@ -226,10 +237,7 @@ class _LocationButton extends StatelessWidget {
                                 label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: labelStyle,
                               ),
                             ),
                             const SizedBox(width: 3),
@@ -321,6 +329,14 @@ class _RegionPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MainTabsViewModel>();
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
+    final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
+      color: AppColors.primaryText,
+      fontFamily: fontFamily,
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+    );
+
     return SafeArea(
       child: DraggableScrollableSheet(
         expand: false,
@@ -343,14 +359,7 @@ class _RegionPickerSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                context.t('regions.selectTitle'),
-                style: TextStyle(
-                  color: AppColors.primaryText,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text(context.t('regions.selectTitle'), style: titleStyle),
               const SizedBox(height: 16),
               ...SharqiaRegion.values.map(
                 (region) => _RegionOption(
@@ -359,6 +368,15 @@ class _RegionPickerSheet extends StatelessWidget {
                   onSelect: () {
                     context.read<MainTabsViewModel>().setRegion(region);
                     Navigator.of(context).pop();
+                  },
+                  onAbout: () {
+                    final navigator = Navigator.of(context);
+                    navigator.pop();
+                    navigator.push(
+                      MaterialPageRoute(
+                        builder: (_) => CityAboutView(region: region),
+                      ),
+                    );
                   },
                 ),
               ),
@@ -375,62 +393,95 @@ class _RegionOption extends StatelessWidget {
     required this.region,
     required this.isSelected,
     required this.onSelect,
+    required this.onAbout,
   });
 
   final SharqiaRegion region;
   final bool isSelected;
   final VoidCallback onSelect;
+  final VoidCallback onAbout;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onSelect,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.fuchsia.withValues(alpha: 0.12)
-              : AppColors.background,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppColors.fuchsia : AppColors.border,
-          ),
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
+    final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
+      color: AppColors.primaryText,
+      fontFamily: fontFamily,
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+    );
+    final subtitleStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
+      color: AppColors.secondaryText,
+      fontFamily: fontFamily,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+    );
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? AppColors.fuchsia.withValues(alpha: 0.12)
+            : AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isSelected ? AppColors.fuchsia : AppColors.border,
         ),
-        child: Row(
-          children: [
-            const Icon(Icons.place_outlined, size: 18, color: AppColors.gold),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t(region.translationKey),
-                    style: TextStyle(
-                      color: AppColors.primaryText,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onSelect,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 14),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 18,
+                      color: AppColors.gold,
                     ),
-                  ),
-                  Text(
-                    context.t(region.altTranslationKey),
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
-                      fontSize: 12,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.t(region.translationKey),
+                            style: titleStyle,
+                          ),
+                          Text(
+                            context.t(region.altTranslationKey),
+                            style: subtitleStyle,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    if (isSelected)
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.fuchsia,
+                        size: 20,
+                      ),
+                  ],
+                ),
               ),
             ),
-            if (isSelected)
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.fuchsia,
-                size: 20,
-              ),
-          ],
-        ),
+          ),
+          Tooltip(
+            message: context.t('cityAbout.openAction'),
+            child: IconButton(
+              onPressed: onAbout,
+              icon: const Icon(Icons.info_outline_rounded),
+              color: AppColors.gold,
+              iconSize: 21,
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -449,6 +500,14 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
+    final labelStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
+      color: AppColors.primaryText,
+      fontFamily: fontFamily,
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+    );
+
     return GestureDetector(
       onTap: () => onSelect(locale),
       child: Container(
@@ -468,14 +527,7 @@ class _LanguageOption extends StatelessWidget {
               size: 22,
             ),
             const SizedBox(width: 14),
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.primaryText,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-              ),
-            ),
+            Text(label, style: labelStyle),
           ],
         ),
       ),

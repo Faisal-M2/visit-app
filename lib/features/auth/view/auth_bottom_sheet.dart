@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 
 /// Shows a modal bottom sheet with sign-in / sign-up tabs.
@@ -61,6 +62,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
   Widget build(BuildContext context) {
     final viewModel = context.watch<AuthViewModel>();
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
+    final fontFamily = AppTypography.fontFamilyFor(context.localeCode);
 
     return Container(
       decoration: const BoxDecoration(
@@ -92,7 +94,8 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
               unselectedLabelColor: AppColors.secondaryText,
               indicatorColor: AppColors.fuchsia,
               indicatorSize: TabBarIndicatorSize.label,
-              labelStyle: const TextStyle(
+              labelStyle: TextStyle(
+                fontFamily: fontFamily,
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
               ),
@@ -210,7 +213,8 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
                       viewModel.mode == AuthMode.signIn
                           ? context.t('common.signIn')
                           : context.t('common.createAccount'),
-                      style: const TextStyle(
+                      style: TextStyle(
+                        fontFamily: fontFamily,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),

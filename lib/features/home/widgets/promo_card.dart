@@ -13,11 +13,12 @@ class PromoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accentColor = ColorParser.fromHex(promotion.accentColor);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
-        height: 164,
+        height: 190,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: const Color(0xFF063B72),
@@ -27,17 +28,20 @@ class PromoCard extends StatelessWidget {
           children: [
             Positioned(
               top: -60,
-              right: -30,
+              left: isRtl ? -30 : null,
+              right: isRtl ? null : -30,
               child: _GlowCircle(size: 164, color: accentColor),
             ),
-            const Positioned(
+            Positioned(
               bottom: -42,
-              right: 80,
-              child: _GlowCircle(size: 118, color: AppColors.fuchsia),
+              left: isRtl ? 80 : null,
+              right: isRtl ? null : 80,
+              child: const _GlowCircle(size: 118, color: AppColors.fuchsia),
             ),
             Positioned(
               top: 18,
-              right: 28,
+              left: isRtl ? 28 : null,
+              right: isRtl ? null : 28,
               child: Transform.rotate(
                 angle: 0.45,
                 child: ClipPath(
@@ -68,6 +72,8 @@ class PromoCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       promotion.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 26,
@@ -75,24 +81,42 @@ class PromoCard extends StatelessWidget {
                         height: 1.05,
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      promotion.summary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
                   ],
                 ),
-                FilledButton(
-                  onPressed: onCta,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.fuchsia,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 156),
+                  child: FilledButton(
+                    onPressed: onCta,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.fuchsia,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                    child: Text(
+                      promotion.ctaLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.visible,
+                      softWrap: false,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
-                  ),
-                  child: Text(
-                    promotion.ctaLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ],

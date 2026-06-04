@@ -41,7 +41,7 @@ class VisitAlUlaApp extends StatelessWidget {
       child: MaterialApp(
         onGenerateTitle: (context) => context.tr('app.name'),
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.darkTheme(localeCode: locale),
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,

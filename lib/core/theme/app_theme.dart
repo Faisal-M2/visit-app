@@ -6,11 +6,11 @@ import 'package:visit_app/core/theme/app_typography.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get darkTheme {
+  static ThemeData darkTheme({String localeCode = 'en'}) {
     return ThemeData(
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: AppTypography.fontFamily,
+      fontFamily: AppTypography.fontFamilyFor(localeCode),
       colorScheme: ColorScheme.fromSeed(
         brightness: Brightness.dark,
         seedColor: AppColors.fuchsia,
@@ -24,7 +24,7 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
       ),
-      textTheme: AppTypography.textTheme,
+      textTheme: AppTypography.textTheme(localeCode: localeCode),
       useMaterial3: true,
     );
   }

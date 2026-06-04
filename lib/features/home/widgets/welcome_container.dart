@@ -28,7 +28,9 @@ class WelcomeContainer extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final stackVertically = constraints.maxWidth < 320;
+            final stackVertically =
+                constraints.maxWidth < 320 ||
+                Directionality.of(context) == TextDirection.rtl;
             final textBlock = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -71,8 +73,9 @@ class WelcomeContainer extends StatelessWidget {
               ),
               child: Text(
                 ctaLabel,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -93,7 +96,7 @@ class WelcomeContainer extends StatelessWidget {
                 Expanded(child: textBlock),
                 const SizedBox(width: 12),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 132),
+                  constraints: const BoxConstraints(maxWidth: 170),
                   child: button,
                 ),
               ],

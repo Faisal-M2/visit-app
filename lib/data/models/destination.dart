@@ -14,6 +14,7 @@ class Destination {
     required this.bookingUrl,
     required this.websiteUrl,
     this.openingHours = const [],
+    this.infoItems = const [],
   });
 
   final String id;
@@ -30,6 +31,7 @@ class Destination {
   final String? bookingUrl;
   final String? websiteUrl;
   final List<OpeningHours> openingHours;
+  final List<DestinationInfoItem> infoItems;
 
   factory Destination.fromJson(Map<String, dynamic> json) {
     final rawHours = json['opening_hours'];
@@ -42,6 +44,17 @@ class Destination {
               )
               .toList()
         : <OpeningHours>[];
+    final rawInfoItems = json['info_items'];
+    final infoItems = rawInfoItems is List
+        ? rawInfoItems
+              .whereType<Map>()
+              .map(
+                (item) => DestinationInfoItem.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList()
+        : <DestinationInfoItem>[];
 
     return Destination(
       id: json['id'] as String,
@@ -58,6 +71,7 @@ class Destination {
       bookingUrl: json['booking_url'] as String?,
       websiteUrl: json['website_url'] as String?,
       openingHours: hours,
+      infoItems: infoItems,
     );
   }
 }
