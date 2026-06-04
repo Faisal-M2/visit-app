@@ -22,12 +22,12 @@ class DiscoverMoreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 0, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 28, 0, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsetsDirectional.only(end: 20),
             child: SectionTitle(
               title: title,
               action: actionLabel,

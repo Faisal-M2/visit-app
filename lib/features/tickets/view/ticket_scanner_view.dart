@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/ticket_scan_result.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 
@@ -21,7 +22,12 @@ class _TicketScannerViewState extends State<TicketScannerView> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(context.read<TicketScannerViewModel>().loadCopy);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<TicketScannerViewModel>().loadCopy(
+        locale: context.localeCode,
+      );
+    });
   }
 
   @override
@@ -84,7 +90,7 @@ class _TicketScannerViewState extends State<TicketScannerView> {
         title: Text(
           viewModel.text('ticket.scanTitle').isNotEmpty
               ? viewModel.text('ticket.scanTitle')
-              : 'Scan ticket QR',
+              : context.t('ticket.scanTitle'),
           style: const TextStyle(
             color: AppColors.primaryText,
             fontWeight: FontWeight.w800,
@@ -221,7 +227,7 @@ class _CameraPreview extends StatelessWidget {
             label: Text(
               viewModel.text('ticket.cancel').isNotEmpty
                   ? viewModel.text('ticket.cancel')
-                  : 'ticket.cancel',
+                  : context.t('ticket.cancel'),
             ),
           ),
         ),
@@ -269,7 +275,7 @@ class _IdleState extends StatelessWidget {
             Text(
               viewModel.text('ticket.scanTitle').isNotEmpty
                   ? viewModel.text('ticket.scanTitle')
-                  : 'Scan ticket QR',
+                  : context.t('ticket.scanTitle'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: AppColors.primaryText,
@@ -280,7 +286,7 @@ class _IdleState extends StatelessWidget {
             Text(
               viewModel.text('ticket.scanSummary').isNotEmpty
                   ? viewModel.text('ticket.scanSummary')
-                  : 'Point your camera at a Visit ticket QR code.',
+                  : context.t('ticket.scanSummary'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.secondaryText,
@@ -307,7 +313,7 @@ class _IdleState extends StatelessWidget {
               label: Text(
                 viewModel.text('ticket.startScanning').isNotEmpty
                     ? viewModel.text('ticket.startScanning')
-                    : 'Start scanning',
+                    : context.t('ticket.startScanning'),
               ),
             ),
           ],
@@ -333,7 +339,7 @@ class _ProcessingState extends StatelessWidget {
           Text(
             viewModel.text('ticket.verifying').isNotEmpty
                 ? viewModel.text('ticket.verifying')
-                : 'Verifying ticket',
+                : context.t('ticket.verifying'),
             style: const TextStyle(
               color: AppColors.primaryText,
               fontWeight: FontWeight.w700,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
@@ -30,7 +31,9 @@ class HomeView extends StatelessWidget {
 
     if (viewModel.hasError && content == null) {
       return CustomErrorWidget(
-        message: viewModel.errorMessage ?? 'Something went wrong.',
+        message: viewModel.errorMessage?.isNotEmpty == true
+            ? viewModel.errorMessage!
+            : context.t('errors.generic'),
         onRetry: viewModel.loadContent,
       );
     }
@@ -381,10 +384,12 @@ class HomeView extends StatelessWidget {
 
   String _homeGreeting(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
-    if (!auth.isAuthenticated) return 'Hello Guest';
+    if (!auth.isAuthenticated) return context.t('home.helloGuest');
 
     final name = auth.currentUserDisplayName.trim();
-    return name.isEmpty ? 'Hello' : 'Hello $name';
+    return name.isEmpty
+        ? context.t('home.hello')
+        : context.t('home.helloName', namedArgs: {'name': name});
   }
 }
 
@@ -428,7 +433,7 @@ class _DesktopHeroSection extends StatelessWidget {
     final firstFeatured =
         content.featured.isNotEmpty ? content.featured.first : null;
     final selectedCity =
-        context.watch<MainTabsViewModel>().selectedRegion.displayName;
+        context.t(context.watch<MainTabsViewModel>().selectedRegion.translationKey);
     final screenHeight = MediaQuery.sizeOf(context).height;
 
     return Column(
@@ -789,13 +794,10 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedCity = context
-        .watch<MainTabsViewModel>()
-        .selectedRegion
-        .displayName;
+    final selectedCity = context.watch<MainTabsViewModel>().selectedRegion;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -807,7 +809,7 @@ class _HomeHeader extends StatelessWidget {
               child: Image.asset(
                 _wordmarkAsset,
                 fit: BoxFit.contain,
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 errorBuilder: (_, _, _) => Text(
                   content.title,
                   maxLines: 1,
@@ -821,7 +823,7 @@ class _HomeHeader extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            selectedCity,
+            context.t(selectedCity.translationKey),
             style: const TextStyle(
               color: AppColors.fuchsia,
               fontSize: 15,

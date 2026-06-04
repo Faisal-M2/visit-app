@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/section_title.dart';
 import 'package:visit_app/data/models/home_content.dart';
@@ -252,12 +253,12 @@ class _RelatedContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 0, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 0, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsetsDirectional.only(end: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -462,7 +463,7 @@ class SharqiaPromoBanner extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(12, 16, 118, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 118, 16),
                 color: const Color(0xFF3C79D0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -922,7 +923,7 @@ class VisitStoreSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               paymentLink,
               style: const TextStyle(
@@ -1287,7 +1288,7 @@ class HomeFooterSection extends StatelessWidget {
                     return GestureDetector(
                       onTap: () => onRatingSelected(starValue),
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsetsDirectional.only(end: 6),
                         child: Icon(
                           filled
                               ? Icons.star_rounded
@@ -1344,11 +1345,11 @@ class _HorizontalSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (itemCount == 0) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 0, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 0, 0),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsetsDirectional.only(end: 20),
             child: SectionTitle(
               title: title,
               action: actionLabel,
@@ -1654,8 +1655,12 @@ class _PriceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final startingFrom = context.t('home.startingFrom');
     final price = priceLabel.replaceFirst(
-      RegExp(r'^Starting from\s+', caseSensitive: false),
+      RegExp(
+        r'^\s*(Starting from|' + RegExp.escape(startingFrom) + r')\s+',
+        caseSensitive: false,
+      ),
       '',
     );
 
@@ -1665,16 +1670,16 @@ class _PriceBadge extends StatelessWidget {
         width: 96,
         height: 46,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
-              'Starting from',
+            Text(
+              startingFrom,
               textAlign: TextAlign.center,
               maxLines: 1,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 7,
                 fontWeight: FontWeight.w600,
@@ -1904,7 +1909,8 @@ class _DateRangeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dates = _parseDateRange(label);
+    final dateTo = context.t('home.dateTo');
+    final dates = _parseDateRange(label, dateTo);
     if (dates == null) return _Badge(label: label);
 
     return ClipPath(
@@ -1913,18 +1919,18 @@ class _DateRangeBadge extends StatelessWidget {
         width: 112,
         height: 44,
         color: AppColors.fuchsia,
-        padding: const EdgeInsets.only(right: 22),
+        padding: const EdgeInsetsDirectional.only(end: 22),
         child: Row(
           children: [
             Expanded(
               child: _DateTile(day: dates.startDay, month: dates.startMonth),
             ),
-            const SizedBox(
+            SizedBox(
               width: 12,
               child: Text(
-                'to',
+                dateTo,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 9,
                   fontWeight: FontWeight.w500,
@@ -1941,9 +1947,11 @@ class _DateRangeBadge extends StatelessWidget {
     );
   }
 
-  _DateRange? _parseDateRange(String value) {
+  _DateRange? _parseDateRange(String value, String localizedSeparator) {
     final match = RegExp(
-      r'^\s*(\d{1,2})\s+([A-Za-z]+)\s+to\s+(\d{1,2})\s+([A-Za-z]+)\s*$',
+      r'^\s*(\d{1,2})\s+(.+?)\s+(?:to|' +
+          RegExp.escape(localizedSeparator) +
+          r')\s+(\d{1,2})\s+(.+?)\s*$',
       caseSensitive: false,
     ).firstMatch(value);
     if (match == null) return null;

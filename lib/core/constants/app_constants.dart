@@ -1,6 +1,6 @@
-/// Static app-wide strings and values.
+/// Static app-wide values.
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'Visit Sharqia';
+  static const String appNameKey = 'app.name';
 }

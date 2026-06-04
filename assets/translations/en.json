@@ -1,0 +1,571 @@
+{
+  "app": {
+    "name": "Visit Sharqia"
+  },
+  "brand": {
+    "word": "Visit"
+  },
+  "location": {
+    "default": "Sharqia"
+  },
+  "language": {
+    "title": "Language",
+    "english": "English",
+    "arabic": "Arabic"
+  },
+  "regions": {
+    "selectTitle": "Select Region",
+    "dammam": "Dammam",
+    "dammamAlt": "Dammam",
+    "khobar": "Khobar",
+    "khobarAlt": "Khobar",
+    "dhahran": "Dhahran",
+    "dhahranAlt": "Dhahran",
+    "ahsa": "Al-Ahsa",
+    "ahsaAlt": "Al-Ahsa",
+    "jubail": "Jubail",
+    "jubailAlt": "Jubail",
+    "qatif": "Qatif",
+    "qatifAlt": "Qatif",
+    "hafar": "Hafar Al-Batin",
+    "hafarAlt": "Hafar Al-Batin",
+    "rasTanura": "Ras Tanura",
+    "rasTanuraAlt": "Ras Tanura",
+    "khafji": "Al-Khafji",
+    "khafjiAlt": "Al-Khafji"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "done": "Done",
+    "retry": "Retry",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "createAccount": "Create Account",
+    "signOut": "Sign out",
+    "free": "Free",
+    "or": "or",
+    "viewAll": "View all",
+    "follow": "Follow",
+    "privacyPolicy": "Privacy Policy",
+    "learnMore": "Learn more",
+    "link": "link"
+  },
+  "nav": {
+    "home": "Home",
+    "tickets": "My Tickets",
+    "ticketsTitle": "Tickets",
+    "scanner": "Scanner",
+    "profile": "Profile",
+    "favorites": "Favorites",
+    "essentials": "Essentials"
+  },
+  "errors": {
+    "generic": "Something went wrong.",
+    "genericTryAgain": "Something went wrong. Please try again later.",
+    "network": "Network error. Please check your connection.",
+    "openApp": "Could not open the app.",
+    "openWebsite": "Could not open website.",
+    "noWebsite": "No website available for this destination.",
+    "openLink": "Could not open {target}.",
+    "missingSupabase": "Missing Supabase configuration in .env"
+  },
+  "auth": {
+    "welcomeBack": "Welcome Back",
+    "defaultSubheadline": "Sign in to save favourites, book tickets and chat with your AI concierge.",
+    "fullName": "Full name",
+    "email": "Email address",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "continueAsGuest": "Continue as Guest",
+    "legal": "By continuing, you agree to our Terms of Service and Privacy Policy.",
+    "signInCreate": "Sign In / Create Account",
+    "guestTitle": "Sign in to continue",
+    "guestBody": "Create a free account or sign in to unlock this feature.",
+    "guestInline": "Sign in to access this feature",
+    "freeMinute": "It's free and takes less than a minute.",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Enter a valid email",
+    "passwordRequired": "Password is required",
+    "passwordMinShort": "At least 6 characters",
+    "passwordMin": "Password must be at least 6 characters.",
+    "emailFirst": "Enter your email address above first.",
+    "emailFirstSheet": "Enter your email address first.",
+    "accountCreated": "Account created! Please check your email to verify your account.",
+    "passwordResetSent": "Password reset email sent. Please check your inbox.",
+    "invalidCredentials": "Invalid email or password. Please try again.",
+    "emailExists": "An account with this email already exists.",
+    "fallbackName": "Traveller"
+  },
+  "account": {
+    "title": "Account",
+    "guestHeadline": "You're browsing as a guest",
+    "guestBody": "Sign in or create a free account to save favourites, book tickets, and chat with your personal AI concierge.",
+    "myTickets": "My Tickets",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "language": "Language",
+    "help": "Help & Support",
+    "signOutTitle": "Sign Out",
+    "signOutBody": "Are you sure you want to sign out?",
+    "deleteTitle": "Delete Account",
+    "deleteBody": "This will permanently delete your account and all associated data. This cannot be undone.",
+    "deleteConfirm": "Delete My Account",
+    "deleteSuccess": "Your account has been deleted."
+  },
+  "search": {
+    "hint": "Search destinations...",
+    "title": "Search destinations",
+    "subtitle": "Find places, experiences and attractions",
+    "noResults": "No results found",
+    "tryDifferent": "Try different keywords"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "signInSync": "Sign in to sync your favourites across all your devices.",
+    "emptyTitle": "No favorites yet",
+    "emptyBody": "Tap the heart icon on any destination to save it here."
+  },
+  "action": {
+    "gettingThere": "Getting There",
+    "visitWebsite": "Website"
+  },
+  "detail": {
+    "premiumRated": "{rating} premium rated",
+    "aiHint": "Ask our AI Concierge anything about this destination - transport, tips, best times to visit and more.",
+    "from": "Start from",
+    "bookNow": "Book now!",
+    "gettingTo": "Getting to {destination}",
+    "gettingThereBody": "Located in Sharqia, Saudi Arabia. The easiest way to get there is by booking a ride via Uber or Careem, or joining a guided tour.",
+    "uber": "Uber",
+    "careem": "Careem",
+    "openGoogleMaps": "Open in Google Maps",
+    "mapsQuery": "{destination}, Sharqia, Saudi Arabia",
+    "signInToBook": "Sign in to book",
+    "signInToBookBody": "Create or access your account to complete payment and receive your QR ticket.",
+    "signInToBookTickets": "Sign in to book tickets.",
+    "ticketDescription": "Visit Sharqia ticket - {destination}"
+  },
+  "ticket": {
+    "walletTitle": "Tickets",
+    "walletSummary": "Your booked tickets and QR passes are saved here.",
+    "unavailable": "Tickets are unavailable right now.",
+    "empty": "No tickets are available.",
+    "guestTitle": "Your tickets live here",
+    "guestBody": "Sign in to view your booked tickets, access QR codes, and manage your visits.",
+    "refreshQr": "Refresh QR",
+    "validUntil": "Valid until",
+    "ready": "Ready to use",
+    "showQr": "Show QR",
+    "creationFailed": "Ticket could not be created. Please try again.",
+    "qrRefreshFailed": "QR refresh failed. Please try again.",
+    "scanTitle": "Scan ticket QR",
+    "scanSummary": "Point your camera at a Visit ticket QR code.",
+    "startScanning": "Start scanning",
+    "verifying": "Verifying ticket",
+    "accepted": "Ticket accepted",
+    "notAccepted": "Ticket not accepted",
+    "scanAgain": "Scan again",
+    "done": "Done",
+    "cancel": "Cancel",
+    "cameraPermissionDenied": "Camera permission is required to scan tickets.",
+    "scannerUnsupported": "Ticket scanning is not supported on this device.",
+    "cameraStartFailed": "Could not start the camera.",
+    "verificationFailed": "Ticket verification failed. Please try again.",
+    "roleTitle": "Ticket Scanner",
+    "roleSummary": "Scan visitor QR passes and validate entry at the venue.",
+    "roleButton": "Scan ticket",
+    "status": {
+      "active": "Active",
+      "redeemed": "Redeemed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    }
+  },
+  "payment": {
+    "checkoutTitle": "Checkout",
+    "secureTitle": "Pay securely with Moyasar",
+    "amount": "Amount",
+    "cardDetails": "Card details",
+    "nameOnCard": "Name on card",
+    "cardNumber": "Card number",
+    "expiry": "MM/YY",
+    "cvc": "CVC",
+    "pay": "Pay",
+    "keyMissing": "Moyasar publishable key is not configured.",
+    "keyHelp": "Set --dart-define=MOYASAR_PUBLISHABLE_KEY=pk_live_xxx",
+    "success": "Payment completed successfully.",
+    "failed": "Payment failed. Please try again.",
+    "status": "Payment status",
+    "reference": "Ref: {reference}",
+    "paymentId": "Payment ID: {id}",
+    "threeDsMissing": "3DS transaction URL is missing.",
+    "applePay": "Apple Pay",
+    "applePayUnavailable": "Apple Pay is available on web after configuring MOYASAR_APPLE_PAY_MERCHANT_ID for your domain.",
+    "nameRequired": "Name on card is required.",
+    "nameInvalid": "Enter a valid name.",
+    "cardRequired": "Card number is required.",
+    "cardInvalid": "Enter a valid card number.",
+    "expiryInvalid": "Use MM/YY format.",
+    "expiryDateInvalid": "Enter a valid expiry date.",
+    "cardExpired": "Card is expired.",
+    "cvcRequired": "CVC is required.",
+    "cvcInvalid": "Enter a valid CVC."
+  },
+  "essentials": {
+    "title": "Essentials",
+    "subtitle": "Find essential travel information about your visit to Sharqia.",
+    "importantContacts": "Important contacts",
+    "emergency": "Emergency contact",
+    "tourismCallCenter": "Tourism call center",
+    "usefulTools": "Useful tools",
+    "ticketsBooking": "Tickets and Booking",
+    "usefulApps": "Useful apps",
+    "usefulAppsIntro": "Quick access to official and practical apps for travel in Saudi Arabia.",
+    "information": "Information",
+    "travelGuides": "Travel guides",
+    "travelGuidesIntro": "Official guides and planning resources for Sharqia and Saudi trips.",
+    "phoneSharqia": "Using your phone in Sharqia",
+    "phoneSharqiaIntro": "Mobile data is widely available. Use official carrier pages for current prepaid and eSIM options.",
+    "weatherSharqia": "Weather in Sharqia",
+    "weatherSharqiaIntro": "Check official weather forecasts and alerts before outdoor plans.",
+    "emergencyBody": "For urgent police, ambulance, or civil defense help in the Eastern Province, call the unified emergency number.",
+    "call911": "Call 911",
+    "ambulance997": "Ambulance 997",
+    "civilDefense998": "Civil Defense 998",
+    "tourismBody": "For tourism support inside Saudi Arabia, call the Ministry of Tourism contact center.",
+    "call930": "Call 930",
+    "openMinistry": "Open Ministry of Tourism",
+    "visitSaudi": "Visit Saudi",
+    "visitSaudiSubtitle": "Official tourism guides and trip ideas",
+    "nusuk": "Nusuk",
+    "nusukSubtitle": "Umrah planning, permits, and services",
+    "tawakkalna": "Tawakkalna",
+    "tawakkalnaSubtitle": "Official digital services in Saudi Arabia",
+    "anwaa": "Anwaa weather",
+    "anwaaSubtitle": "Weather information from the NCM",
+    "easternGuide": "Eastern Province guide",
+    "easternGuideSubtitle": "Explore destinations around Sharqia",
+    "roadTrips": "Saudi road trips",
+    "roadTripsSubtitle": "Road-trip guide from Visit Saudi",
+    "tourismPortal": "Saudi tourism portal",
+    "tourismPortalSubtitle": "Plan places, events, and experiences",
+    "stc": "stc",
+    "stcSubtitle": "Mobile and eSIM services",
+    "mobily": "Mobily",
+    "mobilySubtitle": "Prepaid, tourist, and data packages",
+    "zain": "Zain",
+    "zainSubtitle": "Mobile plans and visitor options",
+    "ncm": "National Center for Meteorology",
+    "ncmSubtitle": "Official Saudi weather services",
+    "meteo": "Meteo portal",
+    "meteoSubtitle": "Forecast maps and weather products"
+  },
+  "ai": {
+    "title": "AI Concierge",
+    "poweredBy": "Powered by Visit Sharqia",
+    "hint": "Ask me anything about Sharqia...",
+    "welcomeMessage": "Hello! I'm your Visit Sharqia AI Concierge. Ask me anything about destinations, activities, dining, transportation, or planning your perfect trip to Sharqia.",
+    "suggestionAttractions": "What are the top attractions?",
+    "suggestionTickets": "How do I book tickets?",
+    "suggestionHours": "What are the opening hours?",
+    "suggestionTransport": "How do I get around Sharqia?",
+    "fallbackDestinations": "Some top destinations in Sharqia include: {names}. Tap any destination card on the Home tab to explore details and book tickets.",
+    "fallbackTickets": "You can book tickets directly from any destination page. Tap \"Book now\" on the destination detail screen and complete secure payment via Moyasar.",
+    "fallbackHours": "Opening hours vary by destination. Visit any destination detail page to see the exact schedule, including last entry times.",
+    "fallbackPrices": "Ticket prices start from SAR 185 per person at most major destinations. Exact prices are shown on each destination detail page before booking.",
+    "fallbackTransport": "You can use Uber or Careem for transportation around Sharqia. Tap \"Getting There\" on any destination detail page for directions.",
+    "fallbackGeneral": "I'm here to help you explore Sharqia! You can ask me about destinations, ticket booking, opening hours, prices, transportation, or activities. What would you like to know?"
+  },
+  "home": {
+    "eventSchedule": "See event schedule",
+    "helloGuest": "Hello Guest",
+    "helloName": "Hello {name}",
+    "hello": "Hello",
+    "preparedActionMessage": "This listing page is prepared for future navigation.",
+    "startingFrom": "Starting from",
+    "dateTo": "to"
+  },
+  "homeContent": {
+    "title": "Visit Sharqia",
+    "summary": "Discover events, attractions, offers, experiences, and services across the Eastern Province.",
+    "featured": [
+      {
+        "id": "saudi-film-festival-12",
+        "title": "Saudi Film Festival 12",
+        "subtitle": "Framing the Future of Saudi Cinema",
+        "description": "A flagship cinema gathering in Sharqia with screenings, talks, workshops, and industry sessions celebrating Saudi film talent.",
+        "dateLabel": "28 May to 31 May",
+        "tags": ["Cinema", "Festival"],
+        "priceLabel": "From SAR 120",
+        "priceFrom": 120,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "khobar-corniche",
+        "imageUrl": "visit:image-01.jpeg"
+      },
+      {
+        "id": "ithra-short-play-contest",
+        "title": "Ithra Short Play Contest",
+        "subtitle": "Where talent meets the spotlight.",
+        "description": "Watch emerging theatre performers compete on stage through short, energetic productions hosted at Ithra.",
+        "dateLabel": "29 May to 29 May",
+        "tags": ["Theatre", "Festival"],
+        "priceLabel": "From SAR 95",
+        "priceFrom": 95,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "khobar-corniche",
+        "imageUrl": "visit:image-07.jpeg"
+      }
+    ],
+    "quickAccessItems": [
+      {
+        "id": "khobar-season",
+        "label": "Khobar Season",
+        "imageUrl": "visit:image-23.jpeg",
+        "relatedTitle": "Khobar Season picks",
+        "relatedSummary": "Waterfront shows, film nights, and family outings.",
+        "relatedEvents": [
+          {
+            "id": "khobar-season-waterfront",
+            "title": "Khobar Waterfront Nights",
+            "dateLabel": "28 May to 31 May",
+            "tags": ["Season", "Entertainment"],
+            "subtitle": "Live nights by the corniche",
+            "description": "Outdoor performances, food pop-ups, and family activities across Khobar waterfront.",
+            "priceLabel": "Free entry",
+            "priceFrom": 0,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "khobar-corniche",
+            "imageUrl": "visit:image-23.jpeg"
+          },
+          {
+            "id": "khobar-season-film",
+            "title": "Saudi Film Festival 12",
+            "dateLabel": "28 May to 31 May",
+            "tags": ["Cinema", "Festival"],
+            "subtitle": "Framing the Future of Saudi Cinema",
+            "description": "Screenings, talks, workshops, and industry sessions celebrating Saudi film talent.",
+            "priceLabel": "From SAR 120",
+            "priceFrom": 120,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "khobar-corniche",
+            "imageUrl": "visit:image-01.jpeg"
+          }
+        ]
+      },
+      {
+        "id": "qatif-season",
+        "label": "Qatif Season",
+        "imageUrl": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?auto=format&fit=crop&w=400&q=80",
+        "relatedTitle": "Qatif Season picks",
+        "relatedSummary": "Heritage, markets, and coastal family events.",
+        "relatedEvents": [
+          {
+            "id": "qatif-heritage-nights",
+            "title": "Qatif Heritage Nights",
+            "dateLabel": "30 May to 2 Jun",
+            "tags": ["Heritage", "Family"],
+            "subtitle": "Old town stories and local crafts",
+            "description": "A seasonal heritage program with traditional crafts, food stalls, and live storytelling.",
+            "priceLabel": "Free entry",
+            "priceFrom": 0,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "khobar-corniche",
+            "imageUrl": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?auto=format&fit=crop&w=900&q=80"
+          },
+          {
+            "id": "tarout-castle-tour",
+            "title": "Tarout Castle Evening Tour",
+            "dateLabel": "31 May to 31 May",
+            "tags": ["History", "Tour"],
+            "subtitle": "A guided heritage walk",
+            "description": "Explore one of Sharqia's oldest landmarks with a guided evening tour and local stories.",
+            "priceLabel": "From SAR 45",
+            "priceFrom": 45,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "khobar-corniche",
+            "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80"
+          }
+        ]
+      },
+      {
+        "id": "ithra-festival",
+        "label": "Ithra Festival",
+        "imageUrl": "visit:image-05.jpeg",
+        "relatedTitle": "Ithra Festival picks",
+        "relatedSummary": "Culture, theatre, and creative family moments.",
+        "relatedEvents": [
+          {
+            "id": "ithra-eid-celebration",
+            "title": "Eid AlAdha 2026 @Ithra",
+            "dateLabel": "28 May to 31 May",
+            "tags": ["Free", "Festival"],
+            "subtitle": "Family Eid celebration at Ithra",
+            "description": "Celebrate Eid with vibrant spaces, family activities, and cultural experiences at Ithra.",
+            "priceLabel": "Free entry",
+            "priceFrom": 0,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "khobar-corniche",
+            "imageUrl": "visit:image-05.jpeg"
+          },
+          {
+            "id": "ithra-short-play-related",
+            "title": "Ithra Short Play Contest",
+            "dateLabel": "29 May to 29 May",
+            "tags": ["Theatre", "Festival"],
+            "subtitle": "Where talent meets the spotlight.",
+            "description": "Watch emerging theatre performers compete through short, energetic productions.",
+            "priceLabel": "From SAR 95",
+            "priceFrom": 95,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "khobar-corniche",
+            "imageUrl": "visit:image-07.jpeg"
+          }
+        ]
+      },
+      {
+        "id": "salt-al-bahar",
+        "label": "Salt Al Bahar",
+        "imageUrl": "visit:image-22.jpeg",
+        "relatedTitle": "Salt Al Bahar picks",
+        "relatedSummary": "Beach days, dining, and relaxed seaside plans.",
+        "relatedEvents": [
+          {
+            "id": "salt-al-bahar-weekend",
+            "title": "Salt Al Bahar Weekend",
+            "dateLabel": "30 May to 1 Jun",
+            "tags": ["Beach", "Dining"],
+            "subtitle": "Seaside food and sunset views",
+            "description": "A relaxed waterfront weekend with beach seating, food concepts, and evening ambience.",
+            "priceLabel": "From SAR 60",
+            "priceFrom": 60,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "half-moon-bay",
+            "imageUrl": "visit:image-22.jpeg"
+          },
+          {
+            "id": "half-moon-water-activities",
+            "title": "Half Moon Water Activities",
+            "dateLabel": "31 May to 31 May",
+            "tags": ["Outdoor", "Family"],
+            "subtitle": "A coastal day out",
+            "description": "Book a light outdoor plan near the water with family-friendly activities and views.",
+            "priceLabel": "From SAR 85",
+            "priceFrom": 85,
+            "currencyCode": "SAR",
+            "bookingDestinationSlug": "half-moon-bay",
+            "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80"
+          }
+        ]
+      }
+    ],
+    "signInCta": {
+      "greeting": "Hello Waleed!",
+      "title": "Your Sharqia",
+      "summary": "Explore Sharqia based on your travel style and preferences.",
+      "buttonLabel": "Sign up or Sign in to your Account"
+    },
+    "promoBanner": {
+      "eyebrow": "Visit Card",
+      "title": "Enjoy up to 45% off",
+      "summary": "Best deals and offerings to amazing destinations",
+      "buttonLabel": "Get it now",
+      "imageUrl": "visit:image-11.jpeg"
+    },
+    "discoverCards": [
+      {"id": "events", "title": "Events", "icon": "ticket", "imageUrl": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=500&q=80"},
+      {"id": "see-do", "title": "See & Do", "icon": "explore", "imageUrl": "visit:image-05.jpeg"},
+      {"id": "deals-offers", "title": "Deals & Offers", "icon": "offer", "imageUrl": "visit:image-04.jpeg"},
+      {"id": "itineraries", "title": "Itineraries", "icon": "route", "imageUrl": "visit:image-03.jpeg"}
+    ],
+    "categoryItems": [
+      {"id": "today", "label": "Today", "icon": "today", "color": "blue"},
+      {"id": "this-week", "label": "This Week", "icon": "date", "color": "pink"},
+      {"id": "seasons", "label": "Seasons", "icon": "sun", "color": "green"},
+      {"id": "entertainment", "label": "Entertainment", "icon": "theater", "color": "orange"},
+      {"id": "experiences", "label": "Experiences", "icon": "sparkle", "color": "purple"},
+      {"id": "mice", "label": "MICE", "icon": "business", "color": "cyan"},
+      {"id": "concerts", "label": "Concerts", "icon": "music", "color": "gold"},
+      {"id": "nature-outdoor", "label": "Nature & Outdoor", "icon": "terrain", "color": "coral"},
+      {"id": "sports", "label": "Sports", "icon": "sports", "color": "blue"},
+      {"id": "wellness", "label": "Wellness", "icon": "spa", "color": "green"},
+      {"id": "stay", "label": "Stay", "icon": "hotel", "color": "yellow"},
+      {"id": "food", "label": "Food", "icon": "food", "color": "fuchsia"},
+      {"id": "history-heritage", "label": "History & Heritage", "icon": "heritage", "color": "orange"},
+      {"id": "shopping", "label": "Shopping", "icon": "shopping", "color": "pink"},
+      {"id": "art-culture", "label": "Art & Culture", "icon": "art", "color": "purple"}
+    ],
+    "whatsNew": [
+      {"id": "eid-ithra-2026", "title": "Eid AlAdha 2026 @Ithra", "dateLabel": "28 May to 31 May", "tags": ["Free", "Festival"], "subtitle": "Family Eid celebration at Ithra", "description": "Enjoy the vibrant space at Ithra to celebrate Eid Al-Adha. Where brings families together and create wonderful memories.", "priceLabel": "Free entry", "priceFrom": 0, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"},
+      {"id": "eid-ajdan-2026", "title": "Eid AlAdha 2026 @Ajdan", "dateLabel": "28 May to 29 May", "tags": ["Festival"], "subtitle": "Festive Eid moments at Ajdan Walk", "description": "Celebrate Eid Al-Adha at Ajdan Walk. Enjoy festive vibes and live unforgettable experiences.", "priceLabel": "From SAR 75", "priceFrom": 75, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80"}
+    ],
+    "eventsForYou": [
+      {"id": "candlelight-concerts", "title": "Candlelight Concerts", "dateLabel": "29 May to 29 May", "tags": ["Festival"], "subtitle": "An intimate candlelit music night", "description": "A live musical performance illuminated by thousands of candles, creating an intimate and immersive atmosphere.", "priceLabel": "From SAR 180", "priceFrom": 180, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"},
+      {"id": "off-road-car-gathering", "title": "Off Road Car Gathering", "dateLabel": "8 May to 9 May", "tags": ["Free", "Exhibitions"], "subtitle": "Adventure vehicles and desert culture", "description": "An exciting gathering for off-road enthusiasts featuring adventure vehicles, desert culture, and thrilling outdoor experiences.", "priceLabel": "Free entry", "priceFrom": 0, "currencyCode": "SAR", "bookingDestinationSlug": "half-moon-bay", "imageUrl": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80"}
+    ],
+    "offers": [
+      {"id": "grand-hyatt", "title": "Grand Hyatt", "category": "Accommodation", "priceLabel": "Starting from SAR 783", "oldPriceLabel": "SAR 930", "description": "Experience world-class luxury at Grand Hyatt, offering elegant accommodations, fine dining, and exceptional hospitality in the heart of Al Khobar.", "imageUrl": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"},
+      {"id": "jareed-restaurant", "title": "Jareed Restaurant", "category": "Food", "priceLabel": "Starting from SAR 160 per person", "oldPriceLabel": "", "description": "Where exceptional flavors meet a calm atmosphere, offering a rich dining experience inspired by local tastes in a warm and welcoming setting.", "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"}
+    ],
+    "attractions": [
+      {"id": "tarout-castle", "title": "Tarout Castle", "category": "Places to go", "badge": "Popular", "description": "One of the oldest historical landmarks in Sharqia, located on Tarout Island and rich in heritage and cultural significance.", "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80"},
+      {"id": "ithra", "title": "Ithra", "category": "Places to go", "badge": "Popular", "description": "Enjoy a unique family experience filled with adventures and new discoveries designed to spark creativity, inspire imagination, and nurture a passion for learning.", "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80"}
+    ],
+    "experiences": [
+      {"id": "couples", "title": "Couples", "imageUrl": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"},
+      {"id": "families", "title": "Families", "imageUrl": "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=500&q=80"},
+      {"id": "kids", "title": "Kids", "imageUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=500&q=80"},
+      {"id": "ladies", "title": "Ladies", "imageUrl": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"}
+    ],
+    "storeSubtitle": "Featured products selected for you",
+    "products": [
+      {"id": "t-shirt-dammam-female", "title": "T-Shirt Dammam for Female", "priceLabel": "90 SAR", "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"},
+      {"id": "t-shirt-visit-khobar", "title": "T-Shirt Visit Al-Khobar", "priceLabel": "60 SAR", "imageUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=600&q=80"}
+    ],
+    "storePaymentLink": "Shop with us using Tabby and Tamara!",
+    "utilityLinks": [
+      {"id": "feedback-destination", "title": "Feedback about Destination", "icon": "feedback"},
+      {"id": "travel-guides", "title": "Travel Guides", "icon": "book"},
+      {"id": "tourism-call-center", "title": "Tourism Call Center", "icon": "support"}
+    ],
+    "whatsOn": [
+      {"id": "khobar-season-2026", "title": "Experience Khobar Season 2026", "description": "A citywide celebration bringing together entertainment, culture, and lifestyle across Khobar.", "linkLabel": "Learn more"},
+      {"id": "launching-bayfront", "title": "Launching BayFront", "description": "A perfect waterfront destination where stunning sea views meet excitement, dining, and family moments.", "linkLabel": "Learn more"}
+    ],
+    "social": [
+      {"id": "instagram", "platform": "Instagram", "handle": "visitsharqia", "followers": "90.3K followers", "icon": "camera"},
+      {"id": "x", "platform": "X", "handle": "visitsharqia", "followers": "72.1K followers", "icon": "email"},
+      {"id": "tiktok", "platform": "TikTok", "handle": "visitsharqia", "followers": "180.8K followers", "icon": "video"},
+      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "followers": "23.4K followers", "icon": "chat"}
+    ],
+    "footer": {
+      "poweredBy": "Powered by visitapp.sa",
+      "addBusinessTitle": "Add your business",
+      "addBusinessSubtitle": "Sign up or refer a business",
+      "ratingTitle": "Rate your 'Visit' app experience",
+      "ratingSubtitle": "Help us to improve your Visit experience!",
+      "ratingOptions": ["Love it!", "Like it", "Not Mind", "Don't Like", "Poor"],
+      "partnerLogosLabel": "Partner logos",
+      "copyright": "Copyright @2026 visitapp.sa. All rights reserved.",
+      "appVersion": "App version 1.1.1",
+      "privacyPolicy": "Privacy Policy"
+    },
+    "labels": {
+      "discoverMoreTitle": "Discover More...",
+      "categoriesTitle": "Categories",
+      "whatsNewTitle": "What's New",
+      "eventsForYouTitle": "Events for you",
+      "exploreOffersTitle": "Explore Offers",
+      "exploreAttractionsTitle": "Explore Attractions",
+      "findExperienceTitle": "Find your experience",
+      "visitStoreTitle": "Visit Store",
+      "whatsOnTitle": "What's on",
+      "viewAllLabel": "View all",
+      "followLabel": "Follow",
+      "socialTitle": "Stay tuned!",
+      "socialHeadline": "Exciting things Ahead!",
+      "socialSubtitle": "Follow us for more...",
+      "preparedActionMessage": "This listing page is prepared for future navigation."
+    }
+  }
+}

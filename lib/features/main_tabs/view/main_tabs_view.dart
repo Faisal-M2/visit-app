@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/constants/sharqia_region.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/app_bottom_navigation_bar.dart';
 import 'package:visit_app/core/widgets/brand_mark.dart';
@@ -39,8 +40,7 @@ class _MainTabsViewState extends State<MainTabsView>
   DateTime? _backgroundedAt;
 
   /// On web, always use desktop layout regardless of window size.
-  bool get _isWeb =>
-      identical(0, 0.0); // Dart web identity trick
+  bool get _isWeb => identical(0, 0.0); // Dart web identity trick
 
   @override
   void initState() {
@@ -86,7 +86,9 @@ class _MainTabsViewState extends State<MainTabsView>
     if (viewModel.hasError && viewModel.navigationItems.isEmpty) {
       return Scaffold(
         body: CustomErrorWidget(
-          message: viewModel.errorMessage ?? 'Something went wrong.',
+          message: viewModel.errorMessage?.isNotEmpty == true
+              ? viewModel.errorMessage!
+              : context.t('errors.generic'),
           onRetry: viewModel.loadContent,
         ),
       );
@@ -111,7 +113,7 @@ class _MainTabsViewState extends State<MainTabsView>
       );
     }
 
-    final navItems = _buildNavItems(viewModel, authViewModel);
+    final navItems = _buildNavItems(context, viewModel, authViewModel);
     final isDesktop = _isDesktop(context);
 
     if (isDesktop) {
@@ -166,37 +168,38 @@ class _MainTabsViewState extends State<MainTabsView>
     'concierge',
   };
 
-  static final _profileItem = NavigationItem(
+  NavigationItem _profileItem(BuildContext context) => NavigationItem(
     icon: Icons.person_outline_rounded,
     routeKey: 'profile',
-    label: 'Profile',
-    title: 'Profile',
+    label: context.t('nav.profile'),
+    title: context.t('nav.profile'),
     subtitle: '',
   );
 
-  static final _ticketsItem = NavigationItem(
+  NavigationItem _ticketsItem(BuildContext context) => NavigationItem(
     icon: Icons.confirmation_number_outlined,
     routeKey: 'tickets',
-    label: 'My Tickets',
-    title: 'Tickets',
+    label: context.t('nav.tickets'),
+    title: context.t('nav.ticketsTitle'),
     subtitle: '',
   );
 
-  static final _scannerItem = NavigationItem(
+  NavigationItem _scannerItem(BuildContext context) => NavigationItem(
     icon: Icons.qr_code_scanner_rounded,
     routeKey: 'scanner',
-    label: 'Scanner',
-    title: 'Scanner',
+    label: context.t('nav.scanner'),
+    title: context.t('nav.scanner'),
     subtitle: '',
   );
 
   /// Build nav items in display order. The list is reversed so Home appears on the left.
   List<NavigationItem> _buildNavItems(
+    BuildContext context,
     MainTabsViewModel viewModel,
     AuthViewModel authViewModel,
   ) {
     if (authViewModel.isTicketScanner) {
-      return [_scannerItem];
+      return [_scannerItem(context)];
     }
 
     final filtered = viewModel.navigationItems
@@ -213,7 +216,7 @@ class _MainTabsViewState extends State<MainTabsView>
           key == 'my_tickets' ||
           key == 'my-tickets';
     });
-    if (!alreadyHasTickets) reversed.add(_ticketsItem);
+    if (!alreadyHasTickets) reversed.add(_ticketsItem(context));
 
     final alreadyHasProfile = reversed.any(
       (item) =>
@@ -221,7 +224,7 @@ class _MainTabsViewState extends State<MainTabsView>
           item.routeKey.toLowerCase() == 'essentials' ||
           item.routeKey.toLowerCase() == 'account',
     );
-    if (!alreadyHasProfile) reversed.add(_profileItem);
+    if (!alreadyHasProfile) reversed.add(_profileItem(context));
     return reversed;
   }
 
@@ -367,13 +370,19 @@ class _DesktopNavBar extends StatelessWidget {
               color: AppColors.gold.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              selectedRegion?.displayName ?? locationName,
-              style: const TextStyle(
-                color: AppColors.gold,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
+            child: Builder(builder: (ctx) {
+              final label = selectedRegion != null
+                  ? ctx.t(selectedRegion!.translationKey)
+                  : locationName;
+              return Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              );
+            }),
             ),
           ),
           const SizedBox(width: 48),
@@ -423,9 +432,9 @@ class _DesktopNavBar extends StatelessWidget {
           _NavActionButton(
             icon: Icons.search_rounded,
             tooltip: 'Search',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SearchView()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SearchView())),
           ),
           _NavActionButton(
             icon: Icons.language_rounded,
@@ -528,14 +537,16 @@ class _DesktopNavItemState extends State<_DesktopNavItem> {
             color: widget.isActive
                 ? AppColors.fuchsia.withValues(alpha: 0.14)
                 : _hovered
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.transparent,
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Text(
             widget.label,
             style: TextStyle(
-              color: isHighlighted ? AppColors.fuchsia : AppColors.secondaryText,
+              color: isHighlighted
+                  ? AppColors.fuchsia
+                  : AppColors.secondaryText,
               fontSize: 14,
               fontWeight: widget.isActive ? FontWeight.w800 : FontWeight.w600,
             ),

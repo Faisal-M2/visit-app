@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
@@ -39,7 +40,7 @@ class _GuestAccountView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           sliver: SliverToBoxAdapter(
             child: Text(
-              'Account',
+              context.t('account.title'),
               style: Theme.of(
                 context,
               ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -72,16 +73,15 @@ class _GuestAccountView extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  'You\'re browsing as a guest',
+                  context.t('account.guestHeadline'),
                   textAlign: TextAlign.center,
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Sign in or create a free account to save favourites, book tickets, '
-                  'and chat with your personal AI concierge.',
+                Text(
+                  context.t('account.guestBody'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.secondaryText, height: 1.5),
                 ),
@@ -98,8 +98,8 @@ class _GuestAccountView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(28),
                       ),
                     ),
-                    child: const Text(
-                      'Sign In / Create Account',
+                    child: Text(
+                      context.t('auth.signInCreate'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -108,8 +108,8 @@ class _GuestAccountView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'It\'s free and takes less than a minute.',
+                Text(
+                  context.t('auth.freeMinute'),
                   style: TextStyle(color: AppColors.mutedText, fontSize: 12),
                 ),
                 const SizedBox(height: 80),
@@ -142,7 +142,7 @@ class _AuthenticatedAccountView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Account',
+                  context.t('account.title'),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -210,43 +210,43 @@ class _AuthenticatedAccountView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                const _SectionLabel(text: 'My Tickets'),
+                _SectionLabel(text: context.t('account.myTickets')),
                 const SizedBox(height: 16),
                 const TicketWalletBody(),
                 const SizedBox(height: 24),
-                const _SectionLabel(text: 'Settings'),
+                _SectionLabel(text: context.t('account.settings')),
                 const SizedBox(height: 12),
                 _AccountTile(
                   icon: Icons.notifications_outlined,
-                  label: 'Notifications',
+                  label: context.t('account.notifications'),
                   onTap: () {},
                 ),
                 _AccountTile(
                   icon: Icons.language_rounded,
-                  label: 'Language',
+                  label: context.t('account.language'),
                   onTap: () {},
                 ),
                 _AccountTile(
                   icon: Icons.help_outline_rounded,
-                  label: 'Help & Support',
+                  label: context.t('account.help'),
                   onTap: () {},
                 ),
                 _AccountTile(
                   icon: Icons.privacy_tip_outlined,
-                  label: 'Privacy Policy',
+                  label: context.t('common.privacyPolicy'),
                   onTap: () {},
                 ),
                 const SizedBox(height: 24),
-                const _SectionLabel(text: 'Account'),
+                _SectionLabel(text: context.t('account.title')),
                 const SizedBox(height: 12),
                 _AccountTile(
                   icon: Icons.logout_rounded,
-                  label: 'Sign Out',
+                  label: context.t('common.signOut'),
                   onTap: () => _confirmSignOut(context),
                 ),
                 _AccountTile(
                   icon: Icons.delete_forever_outlined,
-                  label: 'Delete Account',
+                  label: context.t('account.deleteTitle'),
                   labelColor: AppColors.fuchsia,
                   iconColor: AppColors.fuchsia,
                   onTap: () => _confirmDeleteAccount(context),
@@ -264,9 +264,9 @@ class _AuthenticatedAccountView extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => _ConfirmDialog(
-        title: 'Sign Out',
-        body: 'Are you sure you want to sign out?',
-        confirmLabel: 'Sign Out',
+        title: context.t('account.signOutTitle'),
+        body: context.t('account.signOutBody'),
+        confirmLabel: context.t('common.signOut'),
         isDestructive: false,
       ),
     );
@@ -279,11 +279,9 @@ class _AuthenticatedAccountView extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => _ConfirmDialog(
-        title: 'Delete Account',
-        body:
-            'This will permanently delete your account and all associated data. '
-            'This cannot be undone.',
-        confirmLabel: 'Delete My Account',
+        title: context.t('account.deleteTitle'),
+        body: context.t('account.deleteBody'),
+        confirmLabel: context.t('account.deleteConfirm'),
         isDestructive: true,
       ),
     );
@@ -291,7 +289,7 @@ class _AuthenticatedAccountView extends StatelessWidget {
       final success = await context.read<AuthViewModel>().deleteAccount();
       if (success && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Your account has been deleted.')),
+          SnackBar(content: Text(context.t('account.deleteSuccess'))),
         );
       }
     }
@@ -359,7 +357,9 @@ class _AccountTile extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.arrow_back_ios_new_rounded
+                  : Icons.arrow_forward_ios_rounded,
               color: iconColor ?? AppColors.mutedText,
               size: 15,
             ),
@@ -402,9 +402,9 @@ class _ConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text(
-            'Cancel',
-            style: TextStyle(color: AppColors.secondaryText),
+          child: Text(
+            context.t('common.cancel'),
+            style: const TextStyle(color: AppColors.secondaryText),
           ),
         ),
         FilledButton(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/theme/app_typography.dart';
 
 /// App theme configuration.
 class AppTheme {
@@ -9,7 +10,7 @@ class AppTheme {
     return ThemeData(
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: 'Arial',
+      fontFamily: AppTypography.fontFamily,
       colorScheme: ColorScheme.fromSeed(
         brightness: Brightness.dark,
         seedColor: AppColors.fuchsia,
@@ -23,44 +24,7 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
       ),
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-          height: 1.02,
-          letterSpacing: 0,
-        ),
-        headlineMedium: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0,
-        ),
-        titleLarge: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0,
-        ),
-        titleMedium: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0,
-        ),
-        bodyLarge: TextStyle(
-          color: AppColors.primaryText,
-          height: 1.45,
-          letterSpacing: 0,
-        ),
-        bodyMedium: TextStyle(
-          color: AppColors.secondaryText,
-          height: 1.45,
-          letterSpacing: 0,
-        ),
-        labelMedium: TextStyle(
-          color: AppColors.secondaryText,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0,
-        ),
-      ),
+      textTheme: AppTypography.textTheme,
       useMaterial3: true,
     );
   }

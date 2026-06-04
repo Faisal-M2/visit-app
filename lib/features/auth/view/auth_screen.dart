@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 
 /// Full-screen authentication page.
@@ -112,9 +113,9 @@ class _AuthScreenState extends State<AuthScreen>
               children: [
                 // Close / back button
                 Padding(
-                  padding: const EdgeInsets.only(left: 8, top: 4),
+                  padding: const EdgeInsetsDirectional.only(start: 8, top: 4),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: IconButton(
                       icon: const Icon(Icons.close_rounded),
                       onPressed: _close,
@@ -123,7 +124,12 @@ class _AuthScreenState extends State<AuthScreen>
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + bottom),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      24,
+                      0,
+                      24,
+                      24 + bottom,
+                    ),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -150,7 +156,7 @@ class _AuthScreenState extends State<AuthScreen>
                           ),
                           const SizedBox(height: 20),
                           Text(
-                            widget.headline ?? 'Welcome Back',
+                            widget.headline ?? context.t('auth.welcomeBack'),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(fontWeight: FontWeight.w900),
@@ -158,7 +164,7 @@ class _AuthScreenState extends State<AuthScreen>
                           const SizedBox(height: 8),
                           Text(
                             widget.subheadline ??
-                                'Sign in to save favourites, book tickets and chat with your AI concierge.',
+                                context.t('auth.defaultSubheadline'),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: AppColors.secondaryText,
@@ -192,9 +198,9 @@ class _AuthScreenState extends State<AuthScreen>
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14,
                               ),
-                              tabs: const [
-                                Tab(text: 'Sign In'),
-                                Tab(text: 'Create Account'),
+                              tabs: [
+                                Tab(text: context.t('common.signIn')),
+                                Tab(text: context.t('common.createAccount')),
                               ],
                             ),
                           ),
@@ -202,22 +208,22 @@ class _AuthScreenState extends State<AuthScreen>
                           if (viewModel.mode == AuthMode.signUp) ...[
                             _AuthField(
                               controller: _nameCtrl,
-                              label: 'Full name',
+                              label: context.t('auth.fullName'),
                               icon: Icons.person_outline,
                             ),
                             const SizedBox(height: 14),
                           ],
                           _AuthField(
                             controller: _emailCtrl,
-                            label: 'Email address',
+                            label: context.t('auth.email'),
                             icon: Icons.email_outlined,
                             keyboardType: TextInputType.emailAddress,
                             validator: (v) {
                               if (v == null || v.trim().isEmpty) {
-                                return 'Email is required';
+                                return context.t('auth.emailRequired');
                               }
                               if (!v.contains('@')) {
-                                return 'Enter a valid email';
+                                return context.t('auth.emailInvalid');
                               }
                               return null;
                             },
@@ -225,7 +231,7 @@ class _AuthScreenState extends State<AuthScreen>
                           const SizedBox(height: 14),
                           _AuthField(
                             controller: _passwordCtrl,
-                            label: 'Password',
+                            label: context.t('auth.password'),
                             icon: Icons.lock_outline,
                             obscureText: viewModel.obscurePassword,
                             suffixIcon: IconButton(
@@ -240,23 +246,23 @@ class _AuthScreenState extends State<AuthScreen>
                             ),
                             validator: (v) {
                               if (v == null || v.isEmpty) {
-                                return 'Password is required';
+                                return context.t('auth.passwordRequired');
                               }
                               if (viewModel.mode == AuthMode.signUp &&
                                   v.length < 6) {
-                                return 'At least 6 characters';
+                                return context.t('auth.passwordMinShort');
                               }
                               return null;
                             },
                           ),
                           if (viewModel.mode == AuthMode.signIn) ...[
                             Align(
-                              alignment: Alignment.centerRight,
+                              alignment: AlignmentDirectional.centerEnd,
                               child: TextButton(
                                 onPressed: () =>
                                     _handleForgotPassword(context, viewModel),
-                                child: const Text(
-                                  'Forgot password?',
+                                child: Text(
+                                  context.t('auth.forgotPassword'),
                                   style: TextStyle(
                                     color: AppColors.secondaryText,
                                     fontSize: 13,
@@ -303,8 +309,8 @@ class _AuthScreenState extends State<AuthScreen>
                                   )
                                 : Text(
                                     viewModel.mode == AuthMode.signIn
-                                        ? 'Sign In'
-                                        : 'Create Account',
+                                        ? context.t('common.signIn')
+                                        : context.t('common.createAccount'),
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
@@ -314,22 +320,24 @@ class _AuthScreenState extends State<AuthScreen>
                           // Guest mode
                           if (!widget.isRequired) ...[
                             const SizedBox(height: 16),
-                            const Row(
+                            Row(
                               children: [
-                                Expanded(
+                                const Expanded(
                                   child: Divider(color: AppColors.border),
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
                                   child: Text(
-                                    'or',
-                                    style: TextStyle(
+                                    context.t('common.or'),
+                                    style: const TextStyle(
                                       color: AppColors.mutedText,
                                       fontSize: 13,
                                     ),
                                   ),
                                 ),
-                                Expanded(
+                                const Expanded(
                                   child: Divider(color: AppColors.border),
                                 ),
                               ],
@@ -353,8 +361,8 @@ class _AuthScreenState extends State<AuthScreen>
                                   borderRadius: BorderRadius.circular(28),
                                 ),
                               ),
-                              child: const Text(
-                                'Continue as Guest',
+                              child: Text(
+                                context.t('auth.continueAsGuest'),
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -364,8 +372,8 @@ class _AuthScreenState extends State<AuthScreen>
                           ],
                           const SizedBox(height: 24),
                           // Legal
-                          const Text(
-                            'By continuing, you agree to our Terms of Service and Privacy Policy.',
+                          Text(
+                            context.t('auth.legal'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: AppColors.mutedText,
@@ -426,9 +434,9 @@ class _AuthScreenState extends State<AuthScreen>
   ) async {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your email address above first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.t('auth.emailFirst'))));
       return;
     }
     await viewModel.resetPassword(email);

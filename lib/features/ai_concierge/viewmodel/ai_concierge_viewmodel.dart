@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
+import 'package:visit_app/core/localization/translation_assets.dart';
 import 'package:visit_app/data/services/supabase_service.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
@@ -16,8 +17,10 @@ class AiConciergeViewModel extends BaseViewModel {
   AiConciergeViewModel({
     SupabaseService? supabaseService,
     VisitContentService? contentService,
+    String initialLocale = 'en',
   }) : _supabaseService = supabaseService ?? SupabaseService.instance,
-       _contentService = contentService ?? VisitContentService.instance {
+       _contentService = contentService ?? VisitContentService.instance,
+       _locale = initialLocale {
     _init();
   }
 
@@ -26,22 +29,22 @@ class AiConciergeViewModel extends BaseViewModel {
 
   final List<ChatMessage> _messages = [];
   bool _isSending = false;
-  String _locale = 'en';
+  String _locale;
+  Map<String, String> _copy = {};
 
   List<ChatMessage> get messages => List.unmodifiable(_messages);
   bool get isSending => _isSending;
   bool get hasMessages => _messages.isNotEmpty;
 
-  void _init() {
+  Future<void> _init() async {
+    _copy = await TranslationAssets.loadFlatCopy(_locale);
     _messages.add(
-      const ChatMessage(
+      ChatMessage(
         role: MessageRole.assistant,
-        text:
-            'Hello! I\'m your Visit Sharqia AI Concierge. Ask me anything about '
-            'destinations, activities, dining, transportation, or planning your '
-            'perfect trip to Sharqia.',
+        text: _message('ai.welcomeMessage'),
       ),
     );
+    notifyListeners();
   }
 
   Future<void> sendMessage(String userText) async {
@@ -73,35 +76,53 @@ class AiConciergeViewModel extends BaseViewModel {
   /// Provides useful static answers while the backend RPC is not yet live.
   String _localFallback(String question) {
     final q = question.toLowerCase();
-    final destinations = _contentService.getCachedDestinations();
+    final destinations = _contentService.getCachedDestinations(locale: _locale);
 
     if (q.contains('destination') ||
         q.contains('place') ||
         q.contains('visit')) {
       if (destinations.isNotEmpty) {
         final names = destinations.take(3).map((d) => d.title).join(', ');
-        return 'Some top destinations in Sharqia include: $names. Tap any destination card on the Home tab to explore details and book tickets.';
+        return _message('ai.fallbackDestinations', {'names': names});
       }
     }
     if (q.contains('ticket') || q.contains('book') || q.contains('entry')) {
-      return 'You can book tickets directly from any destination page. Tap "Book now" on the destination detail screen and complete secure payment via Moyasar.';
+      return _message('ai.fallbackTickets');
     }
     if (q.contains('hour') || q.contains('open') || q.contains('time')) {
-      return 'Opening hours vary by destination. Visit any destination detail page to see the exact schedule, including last entry times.';
+      return _message('ai.fallbackHours');
     }
     if (q.contains('price') || q.contains('cost') || q.contains('fee')) {
-      return 'Ticket prices start from SAR 185 per person at most major destinations. Exact prices are shown on each destination detail page before booking.';
+      return _message('ai.fallbackPrices');
     }
     if (q.contains('transport') ||
         q.contains('uber') ||
         q.contains('careem') ||
         q.contains('how to get')) {
-      return 'You can use Uber or Careem for transportation around Sharqia. Tap "Getting There" on any destination detail page for directions.';
+      return _message('ai.fallbackTransport');
     }
-    return 'I\'m here to help you explore Sharqia! You can ask me about destinations, ticket booking, opening hours, prices, transportation, or activities. What would you like to know?';
+    return _message('ai.fallbackGeneral');
   }
 
-  void setLocale(String locale) {
+  Future<void> setLocale(String locale) async {
+    if (_locale == locale) return;
     _locale = locale;
+    _copy = await TranslationAssets.loadFlatCopy(_locale);
+    if (_messages.length == 1 &&
+        _messages.first.role == MessageRole.assistant) {
+      _messages[0] = ChatMessage(
+        role: MessageRole.assistant,
+        text: _message('ai.welcomeMessage'),
+      );
+    }
+    notifyListeners();
+  }
+
+  String _message(String key, [Map<String, String> namedArgs = const {}]) {
+    var value = _copy[key] ?? key;
+    for (final entry in namedArgs.entries) {
+      value = value.replaceAll('{${entry.key}}', entry.value);
+    }
+    return value;
   }
 }

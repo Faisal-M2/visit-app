@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 
 /// Drop-in widget that shows a friendly auth prompt when the user is a guest.
@@ -21,15 +22,15 @@ class AuthGateWidget extends StatelessWidget {
     required this.isAuthenticated,
     required this.child,
     this.icon = Icons.lock_outline_rounded,
-    this.title = 'Sign in to continue',
-    this.body = 'Create a free account or sign in to unlock this feature.',
+    this.title,
+    this.body,
   });
 
   final bool isAuthenticated;
   final Widget child;
   final IconData icon;
-  final String title;
-  final String body;
+  final String? title;
+  final String? body;
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +47,8 @@ class _GuestPrompt extends StatelessWidget {
   });
 
   final IconData icon;
-  final String title;
-  final String body;
+  final String? title;
+  final String? body;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +73,7 @@ class _GuestPrompt extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              title,
+              title ?? context.t('auth.guestTitle'),
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -80,7 +81,7 @@ class _GuestPrompt extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              body,
+              body ?? context.t('auth.guestBody'),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.secondaryText,
@@ -100,15 +101,15 @@ class _GuestPrompt extends StatelessWidget {
                     borderRadius: BorderRadius.circular(28),
                   ),
                 ),
-                child: const Text(
-                  'Sign In / Create Account',
+                child: Text(
+                  context.t('auth.signInCreate'),
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             Text(
-              'It\'s free and takes less than a minute.',
+              context.t('auth.freeMinute'),
               style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
             ),
           ],
@@ -121,12 +122,9 @@ class _GuestPrompt extends StatelessWidget {
 /// Lightweight inline banner (used inside list headers or card footers).
 /// Shows a smaller "Sign in" prompt that blends with surrounding content.
 class AuthInlineBanner extends StatelessWidget {
-  const AuthInlineBanner({
-    super.key,
-    this.message = 'Sign in to access this feature',
-  });
+  const AuthInlineBanner({super.key, this.message});
 
-  final String message;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +147,7 @@ class AuthInlineBanner extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                message,
+                message ?? context.t('auth.guestInline'),
                 style: const TextStyle(
                   color: AppColors.primaryText,
                   fontWeight: FontWeight.w700,
@@ -157,8 +155,10 @@ class AuthInlineBanner extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.arrow_back_ios_new_rounded
+                  : Icons.arrow_forward_ios_rounded,
               color: AppColors.fuchsia,
               size: 14,
             ),

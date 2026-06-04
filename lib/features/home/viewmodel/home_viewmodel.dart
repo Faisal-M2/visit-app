@@ -11,8 +11,10 @@ class HomeViewModel extends BaseViewModel {
   HomeViewModel({
     VisitContentService? contentService,
     HomeContentRepository? homeRepository,
+    String initialLocale = 'en',
   }) : _contentService = contentService ?? VisitContentService.instance,
-       _homeRepository = homeRepository ?? const MockHomeContentRepository() {
+       _homeRepository = homeRepository ?? const MockHomeContentRepository(),
+       _locale = initialLocale {
     loadContent();
   }
 
@@ -27,7 +29,7 @@ class HomeViewModel extends BaseViewModel {
   HomeContent? _homeContent;
   Map<String, String> _copy = {};
   DateTime? _lastRefreshRequest;
-  String _locale = 'en';
+  String _locale;
   final Set<String> _favoriteHomeCardIds = {};
   String? _selectedRating;
   String? _selectedQuickAccessId;
@@ -104,7 +106,7 @@ class HomeViewModel extends BaseViewModel {
       }
 
       if (_destinations.isEmpty && _homeContent == null) {
-        setError('Something went wrong. Please try again later.');
+        setError(text('errors.genericTryAgain'));
       } else {
         setSuccess();
       }
@@ -180,7 +182,7 @@ class HomeViewModel extends BaseViewModel {
       bookingUrl: bookingDestination.bookingUrl,
       websiteUrl: bookingDestination.websiteUrl,
       openingHours: [
-        OpeningHours(day: event.dateLabel, time: 'See event schedule'),
+        OpeningHours(day: event.dateLabel, time: text('home.eventSchedule')),
       ],
     );
   }

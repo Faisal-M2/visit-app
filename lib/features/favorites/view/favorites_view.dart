@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/services/supabase_service.dart';
@@ -24,7 +25,7 @@ class FavoritesView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           sliver: SliverToBoxAdapter(
             child: Text(
-              'Favorites',
+              context.t('favorites.title'),
               style: Theme.of(
                 context,
               ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -36,8 +37,7 @@ class FavoritesView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             sliver: SliverToBoxAdapter(
               child: AuthInlineBanner(
-                message:
-                    'Sign in to sync your favourites across all your devices.',
+                message: context.t('favorites.signInSync'),
               ),
             ),
           ),
@@ -85,12 +85,12 @@ class _EmptyFavorites extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              'No favorites yet',
+              context.t('favorites.emptyTitle'),
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Tap the heart icon on any destination to save it here.',
+            Text(
+              context.t('favorites.emptyBody'),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.secondaryText),
             ),
@@ -131,8 +131,8 @@ class _FavoriteCard extends StatelessWidget {
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(20),
+              borderRadius: const BorderRadiusDirectional.horizontal(
+                start: Radius.circular(20),
               ),
               child: SizedBox(
                 width: 120,
@@ -183,7 +183,7 @@ class _FavoriteCard extends StatelessWidget {
                         Text(
                           destination.price.isNotEmpty
                               ? destination.price
-                              : 'Free',
+                              : context.t('common.free'),
                           style: const TextStyle(
                             color: AppColors.secondaryText,
                             fontSize: 12,

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:visit_app/app.dart';
+import 'package:visit_app/core/localization/app_locale.dart';
 import 'package:visit_app/data/services/cache_service.dart';
 import 'package:visit_app/data/services/favorites_service.dart';
 import 'package:visit_app/data/services/supabase_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
   await dotenv.load(fileName: '.env');
 
   final supabaseUrl = dotenv.env['SUPABASE_URL'];
@@ -30,5 +33,12 @@ void main() async {
   await CacheService.instance.init();
   await FavoritesService.instance.init();
 
-  runApp(const VisitAlUlaApp());
+  runApp(
+    EasyLocalization(
+      supportedLocales: AppLocale.supported,
+      path: AppLocale.translationsPath,
+      fallbackLocale: AppLocale.fallback,
+      child: VisitAlUlaApp(),
+    ),
+  );
 }
