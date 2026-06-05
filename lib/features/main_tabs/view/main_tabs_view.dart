@@ -139,7 +139,6 @@ class _MainTabsViewState extends State<MainTabsView>
     }
 
     return Scaffold(
-      extendBody: true,
       appBar: VisitTopAppBar(
         brandWord: viewModel.text('brand.word'),
         locationName: viewModel.text('location.default'),
@@ -147,6 +146,7 @@ class _MainTabsViewState extends State<MainTabsView>
       ),
       body: PageView(
         controller: viewModel.pageController,
+        physics: const NeverScrollableScrollPhysics(),
         onPageChanged: viewModel.onPageChanged,
         children: _buildPages(navItems),
       ),

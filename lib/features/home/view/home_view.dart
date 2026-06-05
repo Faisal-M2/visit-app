@@ -419,15 +419,9 @@ class _DesktopHeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _HomeHeader(content: content),
-          FeaturedCarouselSection(
-            items: content.featured,
-            onItemTap: onItemTap,
-          ),
-        ],
+      return FeaturedCarouselSection(
+        items: content.featured,
+        onItemTap: onItemTap,
       );
     }
 
@@ -786,66 +780,6 @@ class _DesktopFeaturedCardState extends State<_DesktopFeaturedCard> {
   }
 }
 
-class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.content});
-
-  final HomeContent content;
-  static const String _wordmarkArabicAsset = 'assets/logos/text-logo-ar.png';
-  static const String _wordmarkEnglishAsset = 'assets/logos/text-logo-en.png';
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedCity = context.watch<MainTabsViewModel>().selectedRegion;
-    final wordmarkAsset = context.localeCode == 'ar'
-        ? _wordmarkArabicAsset
-        : _wordmarkEnglishAsset;
-
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            label: content.title,
-            child: SizedBox(
-              width: 250,
-              height: 78,
-              child: Image.asset(
-                wordmarkAsset,
-                fit: BoxFit.contain,
-                alignment: AlignmentDirectional.centerStart,
-                errorBuilder: (_, _, _) => Text(
-                  content.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineLarge?.copyWith(fontSize: 34),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            context.t(selectedCity.translationKey),
-            style: const TextStyle(
-              color: AppColors.fuchsia,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            content.summary,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.secondaryText),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton();
@@ -855,21 +789,6 @@ class _HomeSkeleton extends StatelessWidget {
     return const ShimmerLoading(
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Skeleton(width: 220, height: 38, radius: 12),
-                  SizedBox(height: 10),
-                  Skeleton(width: double.infinity, height: 18, radius: 8),
-                  SizedBox(height: 6),
-                  Skeleton(width: 260, height: 18, radius: 8),
-                ],
-              ),
-            ),
-          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
