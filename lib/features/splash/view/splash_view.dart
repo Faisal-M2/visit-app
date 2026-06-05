@@ -12,6 +12,11 @@ class SplashView extends StatefulWidget {
 
 class _SplashViewState extends State<SplashView>
     with TickerProviderStateMixin {
+  // Enter — fade + scale in at the start
+  late final AnimationController _enterController;
+  late final Animation<double> _enterFade;
+  late final Animation<double> _enterScale;
+
   // Jellyfish float — gentle up/down bob + soft scale pulse
   late final AnimationController _jellyController;
 
@@ -24,6 +29,19 @@ class _SplashViewState extends State<SplashView>
   @override
   void initState() {
     super.initState();
+
+    // Enter — fade + gentle scale up
+    _enterController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _enterFade = CurvedAnimation(
+      parent: _enterController,
+      curve: Curves.easeOut,
+    );
+    _enterScale = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(parent: _enterController, curve: Curves.easeOutBack),
+    );
 
     // Jellyfish floating — loops continuously
     _jellyController = AnimationController(
@@ -52,7 +70,8 @@ class _SplashViewState extends State<SplashView>
   }
 
   Future<void> _startAnimation() async {
-    // Start jellyfish floating immediately
+    // Play the enter animation, then start jellyfish floating.
+    _enterController.forward();
     _jellyController.repeat(reverse: true);
 
     // Hold for a while
@@ -76,6 +95,7 @@ class _SplashViewState extends State<SplashView>
 
   @override
   void dispose() {
+    _enterController.dispose();
     _jellyController.dispose();
     _fadeOutController.dispose();
     super.dispose();
@@ -97,7 +117,7 @@ class _SplashViewState extends State<SplashView>
         ),
         child: Center(
           child: AnimatedBuilder(
-            animation: _jellyController,
+            animation: Listenable.merge([_jellyController, _enterController]),
             builder: (context, child) {
               // Jellyfish bob: gentle vertical float
               final bobY = math.sin(_jellyController.value * math.pi) * 8;
@@ -105,11 +125,14 @@ class _SplashViewState extends State<SplashView>
               final breathe =
                   1.0 + math.sin(_jellyController.value * math.pi) * 0.04;
 
-              return Transform.translate(
-                offset: Offset(0, -bobY),
-                child: Transform.scale(
-                  scale: breathe,
-                  child: child,
+              return Opacity(
+                opacity: _enterFade.value,
+                child: Transform.translate(
+                  offset: Offset(0, -bobY),
+                  child: Transform.scale(
+                    scale: breathe * _enterScale.value,
+                    child: child,
+                  ),
                 ),
               );
             },

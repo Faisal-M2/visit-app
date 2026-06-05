@@ -137,13 +137,15 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
             Text(context.t('language.title'), style: titleStyle),
             const SizedBox(height: 20),
             _LanguageOption(
-              label: context.t('language.english'),
+              // Always shown in its own language, regardless of current locale.
+              label: 'English',
               locale: 'en',
               onSelect: (locale) => _setLocale(context, locale),
             ),
             const SizedBox(height: 12),
             _LanguageOption(
-              label: context.t('language.arabic'),
+              // Always shown in its own language, regardless of current locale.
+              label: 'العربية',
               locale: 'ar',
               onSelect: (locale) => _setLocale(context, locale),
             ),
