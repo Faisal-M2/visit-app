@@ -19,6 +19,7 @@ import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visit_app/features/map/view/map_view.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/placeholder/view/placeholder_view.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
@@ -159,7 +160,6 @@ class _MainTabsViewState extends State<MainTabsView>
   }
 
   static const _hiddenRouteKeys = {
-    'map',
     'ai_concierge',
     'ai-concierge',
     'concierge',
@@ -231,6 +231,7 @@ class _MainTabsViewState extends State<MainTabsView>
       final key = item.routeKey.toLowerCase();
       return switch (key) {
         'home' => const HomeView(),
+        'map' => const MapView(),
         'favorites' || 'favourites' => const FavoritesView(),
         'scanner' => const TicketScannerRoleView(),
         'tickets' ||
