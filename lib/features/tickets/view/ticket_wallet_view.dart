@@ -481,7 +481,7 @@ void _showTicketQrSheet(
                   height: 236,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.fuchsia,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Stack(
@@ -489,10 +489,18 @@ void _showTicketQrSheet(
                     children: [
                       QrImageView(
                         data: ticket.qrToken,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.fuchsia,
                         padding: EdgeInsets.zero,
                         version: QrVersions.auto,
                         errorCorrectionLevel: QrErrorCorrectLevel.H,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: Colors.white,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: Colors.white,
+                        ),
                       ),
                       // Logo badge in the middle of the QR.
                       Container(

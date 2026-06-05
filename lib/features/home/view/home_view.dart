@@ -9,6 +9,7 @@ import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/content_list/view/content_list_view.dart';
+import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
@@ -90,10 +91,7 @@ class HomeView extends StatelessWidget {
             isDesktop,
             SharqiaPromoBanner(
               banner: content.promoBanner,
-              onPressed: () => _showPreparedAction(
-                context,
-                content.labels.preparedActionMessage,
-              ),
+              onPressed: () => _openDeals(context),
             ),
           ),
           _desktopConstrained(
@@ -301,6 +299,12 @@ class HomeView extends StatelessWidget {
           copy: viewModel.copy,
         ),
       ),
+    );
+  }
+
+  void _openDeals(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const DealsView()),
     );
   }
 
