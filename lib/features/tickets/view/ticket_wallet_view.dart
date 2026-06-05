@@ -484,11 +484,32 @@ void _showTicketQrSheet(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: QrImageView(
-                    data: ticket.qrToken,
-                    backgroundColor: Colors.white,
-                    padding: EdgeInsets.zero,
-                    version: QrVersions.auto,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      QrImageView(
+                        data: ticket.qrToken,
+                        backgroundColor: Colors.white,
+                        padding: EdgeInsets.zero,
+                        version: QrVersions.auto,
+                        errorCorrectionLevel: QrErrorCorrectLevel.H,
+                      ),
+                      // Logo badge in the middle of the QR.
+                      Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(11),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Image.asset(
+                          'assets/logos/512-visitlogo-transparent.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
