@@ -1,0 +1,54 @@
+Page / Area,What the user can do,Simple note
+Bottom navigation,"Move between Home, Favorites, Tickets, and Essentials.",Main app navigation.
+Top app bar,"Choose a Sharqia region such as Khobar, Dammam, Ahsa, Jubail, or Qatif.",Changes the selected area shown in the app.
+Top app bar,Switch between English and Arabic.,Language switcher is available from the app bar.
+Top app bar,Open search from anywhere in the main app.,Search icon opens the search page.
+Home page,Browse featured events and places.,Main discovery cards on Home.
+Home page,"Browse Home sections for events, offers, attractions, experiences, store items, and updates.",Content appears in multiple Home sections.
+Home page,Filter the Home feed by the selected Home category or season.,Horizontal circular filter row.
+Home page,Open a featured item or Home card to see more details.,Cards lead to destination or event details when available.
+Home page,Open the sign-in or create-account prompt from Home.,Shown to guests.
+Search page,"Search destinations by name, subtitle, or summary.",Search uses loaded destination data.
+Search page,Open a destination directly from search results.,Result rows open the detail page.
+Search page,Clear the current search text.,Clear button appears while typing.
+Destination detail page,"View destination photos, description, rating, price, and useful visit information.",Main detail experience.
+Destination detail page,Add or remove the destination from favorites.,Heart button in the detail header.
+Destination detail page,Get directions to a destination.,Getting-there action opens transport choices.
+Destination detail page,Open Google Maps for a destination.,Uses an external map link.
+Destination detail page,Open Uber or Careem options.,Transport shortcuts are shown in the getting-there sheet.
+Destination detail page,Open the destination website when available.,Shows feedback if there is no website.
+Destination detail page,Share a destination with another person.,Uses the device share sheet.
+Destination detail page,Book a free ticket after signing in.,Creates a ticket through the ticket service.
+Destination detail page,Start paid ticket checkout.,Paid destinations open the payment page.
+Authentication page,Create an account with email and password.,Uses Supabase sign-up.
+Authentication page,Sign in with email and password.,Uses Supabase sign-in.
+Authentication page,Reset a forgotten password.,Sends a password reset email.
+Authentication page,Continue as a guest when the flow allows it.,Guest option appears outside required sign-in flows.
+Account page,View profile name and email.,Shown after sign-in.
+Account page,Open My Tickets from the account page.,Shortcut to the ticket wallet.
+Account page,Sign out.,Includes confirmation.
+Account page,Request account deletion.,Shows confirmation and calls the account deletion flow.
+Favorites page,View saved favorite destinations.,Shows saved favorite cards.
+Favorites page,Open a saved favorite destination.,Favorite cards open the detail page.
+Favorites page,Remove a destination from favorites.,Heart button removes it.
+Payment page,Pay for a ticket by card.,Uses the Moyasar card checkout form.
+Payment page,Complete 3D Secure card verification.,Handles bank verification in a web view.
+Payment page,See payment success or failure messages.,Shows clear checkout feedback.
+Payment page,Use Apple Pay when it is configured and supported.,Available only on supported surfaces with merchant setup.
+Tickets page,View booked tickets.,Ticket wallet lists the user tickets.
+Tickets page,Open a ticket QR code.,QR sheet opens from a ticket card.
+Tickets page,Refresh a ticket QR code.,Calls the QR refresh flow.
+Tickets page,"See ticket title, image, status, and valid-until information.",Ticket cards include display details.
+Staff scanner page,Scan visitor ticket QR codes.,Staff scanner uses the device camera.
+Staff scanner page,See whether a scanned ticket is accepted or not accepted.,Scan result dialog shows the outcome.
+Staff scanner page,Avoid accidental duplicate scans.,Repeated scans are blocked for a short time.
+Staff scanner page,See camera or scanner error messages.,Camera error state is handled.
+Essentials page,Open My Tickets from Essentials.,My Booking opens the ticket wallet.
+Essentials page,Call emergency number 911.,Phone call link.
+Essentials page,Call ambulance number 997.,Phone call link.
+Essentials page,Call civil defense number 998.,Phone call link.
+Essentials page,Call tourism support number 930.,Phone call link.
+Essentials page,Open useful travel apps and websites.,External links open outside the app.
+Essentials page,Open travel guide links.,External guide links.
+Essentials page,Open mobile network provider links.,"STC, Mobily, and Zain links."
+Essentials page,Open weather links.,Weather resources open outside the app.

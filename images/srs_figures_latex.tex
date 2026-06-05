@@ -1,0 +1,736 @@
+% Visit Sharqia SRS Figures
+% Standalone LaTeX/TikZ source for the SRS figure placeholders.
+%
+% Compile:
+%   pdflatex srs_figures_latex.tex
+%
+% Optional PNG export with Poppler, from the images directory:
+%   pdftoppm -png -r 180 -f 1 -l 1 -singlefile srs_figures_latex.pdf flow-app-startup
+% Repeat with the page number and output name listed in the comments before each figure.
+
+\documentclass[landscape]{article}
+\usepackage[paperwidth=16in,paperheight=9in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\pagestyle{empty}
+
+\definecolor{bg}{HTML}{111113}
+\definecolor{surface}{HTML}{1B1B1F}
+\definecolor{elevated}{HTML}{25252B}
+\definecolor{border}{HTML}{3A3A42}
+\definecolor{text}{HTML}{FFFFFF}
+\definecolor{muted}{HTML}{B9B9C3}
+\definecolor{soft}{HTML}{777786}
+\definecolor{accent}{HTML}{9A158F}
+\definecolor{accentSoft}{HTML}{31122E}
+\definecolor{gold}{HTML}{D8A94E}
+\definecolor{blue}{HTML}{19A7FF}
+\definecolor{green}{HTML}{19A974}
+\definecolor{danger}{HTML}{FF5F6D}
+\definecolor{chip}{HTML}{323238}
+
+\tikzset{
+  flowstep/.style={
+    rounded corners=6pt,
+    draw=border,
+    line width=0.55pt,
+    fill=surface,
+    text=text,
+    align=center,
+    font=\sffamily\bfseries\small,
+    minimum width=4.15cm,
+    minimum height=1.38cm,
+    text width=3.78cm
+  },
+  flowdata/.style={
+    rounded corners=6pt,
+    draw=accent,
+    line width=0.7pt,
+    fill=accentSoft,
+    text=text,
+    align=center,
+    font=\sffamily\bfseries\small,
+    minimum width=4.15cm,
+    minimum height=1.38cm,
+    text width=3.78cm
+  },
+  flowresult/.style={
+    rounded corners=6pt,
+    draw=gold,
+    line width=0.7pt,
+    fill=elevated,
+    text=text,
+    align=center,
+    font=\sffamily\bfseries\small,
+    minimum width=4.15cm,
+    minimum height=1.38cm,
+    text width=3.78cm
+  },
+  flowarrow/.style={-Latex, draw=blue, line width=0.95pt},
+  mutedline/.style={draw=border, line width=0.45pt},
+  phoneframe/.style={rounded corners=18pt, draw=border, line width=1.1pt, fill=black},
+  phonescreen/.style={rounded corners=12pt, draw=border, line width=0.35pt, fill=surface},
+  card/.style={rounded corners=5pt, draw=border, line width=0.45pt, fill=elevated},
+  mini/.style={rounded corners=3pt, draw=border, line width=0.35pt, fill=chip},
+  button/.style={rounded corners=5pt, draw=accent, line width=0.45pt, fill=accent, text=text},
+  outlinebutton/.style={rounded corners=5pt, draw=border, line width=0.45pt, fill=surface, text=text}
+}
+
+\newcommand{\BeginFigurePage}[2]{%
+  \clearpage
+  \begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[bg] (0,0) rectangle (40.64,22.86);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\fontsize{22}{26}\selectfont] at (1.2,21.55) {#1};
+  \node[anchor=west,text=muted,font=\sffamily\small] at (1.24,20.8) {#2};
+  \draw[mutedline] (1.2,20.35) -- (39.45,20.35);
+}
+
+\newcommand{\EndFigurePage}{%
+  \node[anchor=east,text=muted,font=\sffamily\scriptsize] at (39.4,0.65) {Generated as a LaTeX/TikZ schematic for the Visit Sharqia SRS.};
+  \end{tikzpicture}
+}
+
+\newcommand{\PhoneFrame}[1]{%
+  \draw[phoneframe] (3.05,2.0) rectangle (13.55,20.1);
+  \draw[phonescreen] (3.42,2.43) rectangle (13.18,19.7);
+  \fill[elevated,rounded corners=11pt] (3.42,18.32) rectangle (13.18,19.7);
+  \node[text=text,font=\sffamily\bfseries\small] at (8.3,19.02) {#1};
+  \draw[draw=soft,line width=1.25pt,rounded corners=2pt] (7.2,2.9) -- (9.4,2.9);
+}
+
+\newcommand{\KeyPanel}[4]{%
+  \node[anchor=north west,text=text,font=\sffamily\bfseries\large] at (16.25,18.55) {Key elements};
+  \draw[card] (16.0,10.2) rectangle (38.6,17.9);
+  \node[anchor=north west,text=muted,align=left,text width=20.8cm,font=\sffamily\small] at (16.65,17.35) {%
+    \textcolor{text}{1.} #1\\[0.42cm]
+    \textcolor{text}{2.} #2\\[0.42cm]
+    \textcolor{text}{3.} #3\\[0.42cm]
+    \textcolor{text}{4.} #4};
+}
+
+\newcommand{\BottomNav}{%
+  \fill[elevated] (3.42,2.43) rectangle (13.18,3.85);
+  \foreach \x/\label in {4.55/Home,6.95/Search,9.35/Tickets,11.75/Account} {
+    \draw[mini] (\x-0.24,3.23) rectangle (\x+0.24,3.55);
+    \node[text=muted,font=\sffamily\tiny] at (\x,2.78) {\label};
+  }
+}
+
+\newcommand{\ListRow}[4]{%
+  \draw[card] (4.0,#1) rectangle (12.6,#2);
+  \draw[mini,fill=#4] (4.35,#1+0.22) rectangle (5.35,#2-0.22);
+  \node[anchor=west,text=text,font=\sffamily\scriptsize] at (5.75,#2-0.35) {#3};
+  \draw[draw=soft,line width=0.45pt] (5.75,#1+0.45) -- (12.0,#1+0.45);
+}
+
+% ---------------------------------------------------------------------------
+% Figure 1 -> images/flow-app-startup.png
+\BeginFigurePage{Figure 1 - App startup}{Runtime initialization and default navigation path.}
+  \node[flowstep] (a) at (4.0,14.7) {Launch\\application};
+  \node[flowstep] (b) at (10.4,14.7) {Load env\\configuration};
+  \node[flowdata] (c) at (16.8,14.7) {Initialize\\Supabase};
+  \node[flowstep] (d) at (23.2,14.7) {Open Hive\\cache boxes};
+  \node[flowstep] (e) at (29.6,14.7) {Create app\\services};
+  \node[flowresult] (f) at (36.0,14.7) {Show main\\tab shell};
+  \node[flowstep] (g) at (16.8,9.4) {Load cached\\content};
+  \node[flowresult] (h) at (23.2,9.4) {Render Home, Search,\\Tickets, Account};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (d.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+  \node[anchor=west,text=muted,font=\sffamily\small] at (4.0,6.6) {Failure handling: initialization errors must fail visibly and avoid corrupting local cache state.};
+\EndFigurePage
+
+% Figure 2 -> images/flow-language-selection.png
+\BeginFigurePage{Figure 2 - Language selection}{User language preference, persistence, and UI rebuild.}
+  \node[flowstep] (a) at (4.0,14.7) {Open Account\\or settings};
+  \node[flowstep] (b) at (10.4,14.7) {Tap language\\control};
+  \node[flowstep] (c) at (16.8,14.7) {Select English\\or Arabic};
+  \node[flowdata] (d) at (23.2,14.7) {Persist locale\\preference};
+  \node[flowstep] (e) at (29.6,14.7) {Rebuild localized\\UI strings};
+  \node[flowresult] (f) at (36.0,14.7) {Return with\\selected locale};
+  \node[flowstep] (g) at (16.8,9.4) {Apply RTL\\for Arabic};
+  \node[flowstep] (h) at (23.2,9.4) {Keep navigation\\state stable};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (d.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 3 -> images/flow-region-selection.png
+\BeginFigurePage{Figure 3 - Region selection}{City and region context used to tailor tourism content.}
+  \node[flowstep] (a) at (4.0,14.7) {Open city\\selector};
+  \node[flowdata] (b) at (10.4,14.7) {Load available\\cities};
+  \node[flowstep] (c) at (16.8,14.7) {Select target\\city};
+  \node[flowdata] (d) at (23.2,14.7) {Update active\\region state};
+  \node[flowstep] (e) at (29.6,14.7) {Filter home\\sections};
+  \node[flowresult] (f) at (36.0,14.7) {Show city\\content};
+  \node[flowstep] (g) at (16.8,9.4) {Open city\\about page};
+  \node[flowstep] (h) at (23.2,9.4) {Refresh nearby\\destinations};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (d.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 4 -> images/flow-search-destination.png
+\BeginFigurePage{Figure 4 - Destination search}{Destination discovery through text, category, and region filters.}
+  \node[flowstep] (a) at (4.0,14.7) {Open Search\\tab};
+  \node[flowstep] (b) at (10.4,14.7) {Enter keyword\\or browse};
+  \node[flowdata] (c) at (16.8,14.7) {Query cached\\destinations};
+  \node[flowstep] (d) at (23.2,14.7) {Apply region\\and category filters};
+  \node[flowresult] (e) at (29.6,14.7) {Show matching\\results};
+  \node[flowstep] (f) at (36.0,14.7) {Open destination\\details};
+  \node[flowstep] (g) at (16.8,9.4) {No matches:\\empty state};
+  \node[flowstep] (h) at (23.2,9.4) {Retry with\\new filter};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (d.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 5 -> images/flow-destination-detail.png
+\BeginFigurePage{Figure 5 - Destination details}{Destination profile, actions, and booking entry points.}
+  \node[flowstep] (a) at (4.0,14.7) {Select destination\\card};
+  \node[flowdata] (b) at (10.4,14.7) {Load detail\\record};
+  \node[flowresult] (c) at (16.8,14.7) {Render hero,\\facts, summary};
+  \node[flowstep] (d) at (23.2,14.7) {Choose action:\\favorite, share, AI};
+  \node[flowstep] (e) at (29.6,14.7) {Open getting\\there sheet};
+  \node[flowstep] (f) at (36.0,14.7) {Start booking\\or external link};
+  \node[flowstep] (g) at (16.8,9.4) {Offline cache\\fallback};
+  \node[flowstep] (h) at (23.2,9.4) {Show unavailable\\state if needed};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (b.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 6 -> images/flow-favorites.png
+\BeginFigurePage{Figure 6 - Favorites}{Favorite toggle, persistence, and saved destination browsing.}
+  \node[flowstep] (a) at (4.0,14.7) {Tap favorite\\icon};
+  \node[flowstep] (b) at (10.4,14.7) {Validate current\\destination};
+  \node[flowdata] (c) at (16.8,14.7) {Update favorites\\repository};
+  \node[flowdata] (d) at (23.2,14.7) {Persist local\\state};
+  \node[flowresult] (e) at (29.6,14.7) {Refresh favorite\\badge};
+  \node[flowstep] (f) at (36.0,14.7) {Open Favorites\\tab};
+  \node[flowstep] (g) at (16.8,9.4) {Remove favorite\\if already saved};
+  \node[flowresult] (h) at (23.2,9.4) {Saved list stays\\in sync};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (c.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 7 -> images/flow-auth.png
+\BeginFigurePage{Figure 7 - Authentication}{Email authentication, guest access, and authenticated profile state.}
+  \node[flowstep] (a) at (4.0,14.7) {Open protected\\feature};
+  \node[flowstep] (b) at (10.4,14.7) {Show auth\\screen};
+  \node[flowstep] (c) at (16.8,14.7) {Sign in, sign up,\\or reset password};
+  \node[flowdata] (d) at (23.2,14.7) {Supabase Auth\\request};
+  \node[flowdata] (e) at (29.6,14.7) {Store active\\session};
+  \node[flowresult] (f) at (36.0,14.7) {Enable account\\features};
+  \node[flowstep] (g) at (16.8,9.4) {Continue as\\guest when allowed};
+  \node[flowstep] (h) at (23.2,9.4) {Show validation\\or error message};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (b.south) |- (g.west);
+  \draw[flowarrow] (d.south) |- (h.west);
+\EndFigurePage
+
+% Figure 8 -> images/flow-free-ticket.png
+\BeginFigurePage{Figure 8 - Free ticket booking}{Free-admission ticket issuance and wallet storage.}
+  \node[flowstep] (a) at (4.0,14.7) {Open event\\or ticket offer};
+  \node[flowstep] (b) at (10.4,14.7) {Select free\\ticket};
+  \node[flowstep] (c) at (16.8,14.7) {Confirm visitor\\details};
+  \node[flowdata] (d) at (23.2,14.7) {Create booking\\record};
+  \node[flowdata] (e) at (29.6,14.7) {Issue QR\\ticket};
+  \node[flowresult] (f) at (36.0,14.7) {Add ticket\\to wallet};
+  \node[flowstep] (g) at (16.8,9.4) {Capacity full:\\show sold out};
+  \node[flowstep] (h) at (23.2,9.4) {User cancels:\\return safely};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (c.south) |- (g.west);
+  \draw[flowarrow] (b.south) |- (h.west);
+\EndFigurePage
+
+% Figure 9 -> images/flow-paid-ticket.png
+\BeginFigurePage{Figure 9 - Paid ticket purchase}{Payment authorization, confirmation, and ticket issuance.}
+  \node[flowstep] (a) at (4.0,14.7) {Choose paid\\ticket};
+  \node[flowstep] (b) at (10.4,14.7) {Enter visitor\\and payment details};
+  \node[flowdata] (c) at (16.8,14.7) {Create Moyasar\\payment};
+  \node[flowdata] (d) at (23.2,14.7) {Verify payment\\status};
+  \node[flowdata] (e) at (29.6,14.7) {Create confirmed\\booking};
+  \node[flowresult] (f) at (36.0,14.7) {Issue paid\\QR ticket};
+  \node[flowstep] (g) at (16.8,9.4) {Payment failed:\\show retry};
+  \node[flowstep] (h) at (23.2,9.4) {Pending payment:\\hold booking};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (c.south) |- (g.west);
+  \draw[flowarrow] (d.south) |- (h.west);
+\EndFigurePage
+
+% Figure 10 -> images/flow-ticket-qr.png
+\BeginFigurePage{Figure 10 - Ticket QR display}{Wallet access and QR token display lifecycle.}
+  \node[flowstep] (a) at (4.0,14.7) {Open Tickets\\tab};
+  \node[flowstep] (b) at (10.4,14.7) {Select active\\ticket};
+  \node[flowdata] (c) at (16.8,14.7) {Generate QR\\payload};
+  \node[flowresult] (d) at (23.2,14.7) {Show QR\\bottom sheet};
+  \node[flowstep] (e) at (29.6,14.7) {Refresh before\\expiry};
+  \node[flowstep] (f) at (36.0,14.7) {Present at\\venue gate};
+  \node[flowstep] (g) at (16.8,9.4) {Expired ticket:\\disable QR};
+  \node[flowstep] (h) at (23.2,9.4) {Used ticket:\\show status};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (b.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 11 -> images/flow-ticket-scan.png
+\BeginFigurePage{Figure 11 - Ticket scanning}{Staff scanner authorization and validation result handling.}
+  \node[flowstep] (a) at (4.0,14.7) {Staff opens\\scanner};
+  \node[flowdata] (b) at (10.4,14.7) {Check scanner\\role};
+  \node[flowstep] (c) at (16.8,14.7) {Scan visitor\\QR code};
+  \node[flowdata] (d) at (23.2,14.7) {Validate ticket\\payload};
+  \node[flowdata] (e) at (29.6,14.7) {Mark ticket\\redeemed};
+  \node[flowresult] (f) at (36.0,14.7) {Show valid\\or error result};
+  \node[flowstep] (g) at (16.8,9.4) {Unauthorized:\\block scanner};
+  \node[flowstep] (h) at (23.2,9.4) {Duplicate or expired:\\reject entry};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (b.south) |- (g.west);
+  \draw[flowarrow] (d.south) |- (h.west);
+\EndFigurePage
+
+% Figure 12 -> images/flow-ai-concierge.png
+\BeginFigurePage{Figure 12 - AI concierge}{Visitor question, contextual response, and fallback behavior.}
+  \node[flowstep] (a) at (4.0,14.7) {Open AI\\concierge};
+  \node[flowstep] (b) at (10.4,14.7) {Enter travel\\question};
+  \node[flowdata] (c) at (16.8,14.7) {Build destination\\context};
+  \node[flowdata] (d) at (23.2,14.7) {Call AI service\\or RPC};
+  \node[flowresult] (e) at (29.6,14.7) {Display answer\\and actions};
+  \node[flowstep] (f) at (36.0,14.7) {Open related\\destination};
+  \node[flowstep] (g) at (16.8,9.4) {Service unavailable:\\local fallback};
+  \node[flowstep] (h) at (23.2,9.4) {Unsafe request:\\decline safely};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (d.south) |- (g.west);
+  \draw[flowarrow] (b.south) |- (h.west);
+\EndFigurePage
+
+% Figure 13 -> images/flow-essentials.png
+\BeginFigurePage{Figure 13 - Travel essentials}{Emergency contacts, official links, and travel support information.}
+  \node[flowstep] (a) at (4.0,14.7) {Open Travel\\Essentials};
+  \node[flowstep] (b) at (10.4,14.7) {Choose category:\\emergency, visa, apps};
+  \node[flowdata] (c) at (16.8,14.7) {Load configured\\resources};
+  \node[flowresult] (d) at (23.2,14.7) {Show detail\\content};
+  \node[flowstep] (e) at (29.6,14.7) {Call number\\or open link};
+  \node[flowstep] (f) at (36.0,14.7) {Return to\\essentials list};
+  \node[flowstep] (g) at (16.8,9.4) {Offline:\\show cached info};
+  \node[flowstep] (h) at (23.2,9.4) {External app\\not available};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (c.south) |- (g.west);
+  \draw[flowarrow] (e.south) |- (h.west);
+\EndFigurePage
+
+% Figure 14 -> images/flow-content-approval.png
+\BeginFigurePage{Figure 14 - Content approval}{Back-office content lifecycle before visitor visibility.}
+  \node[flowstep] (a) at (4.0,14.7) {Create destination\\or event draft};
+  \node[flowdata] (b) at (10.4,14.7) {Store draft\\in Supabase};
+  \node[flowstep] (c) at (16.8,14.7) {Submit for\\review};
+  \node[flowstep] (d) at (23.2,14.7) {Reviewer approves\\or rejects};
+  \node[flowdata] (e) at (29.6,14.7) {Publish approved\\record};
+  \node[flowresult] (f) at (36.0,14.7) {App syncs\\published content};
+  \node[flowstep] (g) at (16.8,9.4) {Rejected:\\return with notes};
+  \node[flowstep] (h) at (23.2,9.4) {Archive or\\revise draft};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (d.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% Figure 15 -> images/flow-visit-card.png
+\BeginFigurePage{Figure 15 - Visit Card}{Visitor identity card display and shareable proof flow.}
+  \node[flowstep] (a) at (4.0,14.7) {Open Account\\or wallet};
+  \node[flowstep] (b) at (10.4,14.7) {Select Visit\\Card};
+  \node[flowdata] (c) at (16.8,14.7) {Load profile\\and membership data};
+  \node[flowdata] (d) at (23.2,14.7) {Encode card\\QR payload};
+  \node[flowresult] (e) at (29.6,14.7) {Display digital\\Visit Card};
+  \node[flowstep] (f) at (36.0,14.7) {Share or present\\card};
+  \node[flowstep] (g) at (16.8,9.4) {Guest visitor:\\prompt sign in};
+  \node[flowstep] (h) at (23.2,9.4) {Profile missing:\\request update};
+  \draw[flowarrow] (a) -- (b);
+  \draw[flowarrow] (b) -- (c);
+  \draw[flowarrow] (c) -- (d);
+  \draw[flowarrow] (d) -- (e);
+  \draw[flowarrow] (e) -- (f);
+  \draw[flowarrow] (c.south) |- (g.west);
+  \draw[flowarrow] (g) -- (h);
+\EndFigurePage
+
+% ---------------------------------------------------------------------------
+% Figure 16 -> images/screen-splash.png
+\BeginFigurePage{Figure 16 - Splash screen}{Wireframe of startup branding and initialization state.}
+  \PhoneFrame{Visit Sharqia}
+  \node[text=gold,font=\sffamily\bfseries\Large] at (8.3,14.6) {VISIT};
+  \node[text=text,font=\sffamily\bfseries\Large] at (8.3,13.8) {SHARQIA};
+  \draw[button] (5.2,9.6) rectangle (11.4,10.45);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,10.02) {Loading experience};
+  \draw[draw=soft,line width=0.6pt] (5.4,8.8) -- (11.2,8.8);
+  \draw[draw=blue,line width=1.0pt] (5.4,8.8) -- (8.9,8.8);
+  \KeyPanel{Brand identity is visible before navigation.}{Initialization communicates progress without exposing internals.}{The SRS notes that SplashView exists but is not currently wired as the default route.}{Failure states should lead to a recoverable startup screen.}
+\EndFigurePage
+
+% Figure 17 -> images/screen-main-shell.png
+\BeginFigurePage{Figure 17 - Main shell}{Wireframe of the bottom-tab application structure.}
+  \PhoneFrame{Main Shell}
+  \draw[card] (4.0,15.5) rectangle (12.6,17.7);
+  \node[text=text,font=\sffamily\bfseries\small] at (8.3,16.9) {Active tab content};
+  \node[text=muted,font=\sffamily\tiny] at (8.3,16.25) {Home, Search, Tickets, Account};
+  \draw[mini] (4.0,11.1) rectangle (6.3,14.4);
+  \draw[mini] (7.15,11.1) rectangle (9.45,14.4);
+  \draw[mini] (10.3,11.1) rectangle (12.6,14.4);
+  \BottomNav
+  \KeyPanel{MainTabsView owns the primary navigation frame.}{Each tab preserves a clear task area and bottom navigation affordance.}{Ticket and account workflows are reachable from persistent tabs.}{The shell is the operational first screen in the current implementation.}
+\EndFigurePage
+
+% Figure 18 -> images/screen-home.png
+\BeginFigurePage{Figure 18 - Home page}{Wireframe of personalized discovery and city-led content.}
+  \PhoneFrame{Home}
+  \draw[button] (4.0,17.1) rectangle (12.6,18.0);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,17.55) {Eastern Province selector};
+  \draw[card] (4.0,14.15) rectangle (12.6,16.65);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.4,16.1) {Featured destination};
+  \draw[mini,fill=accentSoft] (4.45,14.55) rectangle (7.05,15.7);
+  \draw[draw=soft,line width=0.45pt] (7.4,15.45) -- (12.0,15.45);
+  \draw[draw=soft,line width=0.45pt] (7.4,14.95) -- (11.1,14.95);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.05,13.35) {Explore};
+  \foreach \x/\label in {5.0/Events,7.4/Food,9.8/Beaches,12.0/Culture} {
+    \draw[mini] (\x-0.65,12.35) rectangle (\x+0.65,12.95);
+    \node[text=muted,font=\sffamily\tiny] at (\x,12.65) {\label};
+  }
+  \ListRow{9.95}{11.25}{Top pick}{accentSoft}
+  \ListRow{8.3}{9.6}{Nearby place}{chip}
+  \BottomNav
+  \KeyPanel{Home combines featured content, quick categories, and selected city context.}{The page is driven by cached destination and recommendation data.}{Region selection directly changes the destinations shown.}{Prepared actions should connect to actual data before production release.}
+\EndFigurePage
+
+% Figure 19 -> images/screen-region-picker.png
+\BeginFigurePage{Figure 19 - Region picker}{Wireframe of city selection and region context switching.}
+  \PhoneFrame{Choose Region}
+  \draw[card] (4.0,16.95) rectangle (12.6,17.85);
+  \node[anchor=west,text=muted,font=\sffamily\scriptsize] at (4.35,17.4) {Search city or province};
+  \foreach \y/\city/\fillc in {15.5/Dammam/accentSoft,14.0/Al Khobar/chip,12.5/Al Ahsa/chip,11.0/Jubail/chip,9.5/Qatif/chip} {
+    \draw[card,fill=\fillc] (4.0,\y) rectangle (12.6,\y+0.9);
+    \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.35,\y+0.46) {\city};
+    \node[text=gold,font=\sffamily\scriptsize] at (12.0,\y+0.46) {>};
+  }
+  \BottomNav
+  \KeyPanel{The picker lists supported Eastern Province cities.}{Selecting a city updates the active regional context.}{Search helps visitors find a city without browsing the full list.}{The selected city drives home sections and city-about navigation.}
+\EndFigurePage
+
+% Figure 20 -> images/screen-city-about.png
+\BeginFigurePage{Figure 20 - City information}{Wireframe of the city overview and contextual facts.}
+  \PhoneFrame{City About}
+  \draw[card] (4.0,15.7) rectangle (12.6,17.9);
+  \node[text=text,font=\sffamily\bfseries\small] at (8.3,17.1) {Dammam};
+  \node[text=muted,font=\sffamily\tiny] at (8.3,16.45) {Coast, museums, events};
+  \draw[mini] (4.0,13.9) rectangle (6.5,15.05);
+  \draw[mini] (7.05,13.9) rectangle (9.55,15.05);
+  \draw[mini] (10.1,13.9) rectangle (12.6,15.05);
+  \node[text=muted,font=\sffamily\tiny] at (5.25,14.48) {Facts};
+  \node[text=muted,font=\sffamily\tiny] at (8.3,14.48) {Weather};
+  \node[text=muted,font=\sffamily\tiny] at (11.35,14.48) {Links};
+  \draw[card] (4.0,10.25) rectangle (12.6,13.25);
+  \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.4,12.65) {About the city};
+  \draw[draw=soft,line width=0.45pt] (4.4,12.05) -- (12.0,12.05);
+  \draw[draw=soft,line width=0.45pt] (4.4,11.45) -- (11.5,11.45);
+  \draw[draw=soft,line width=0.45pt] (4.4,10.85) -- (10.7,10.85);
+  \BottomNav
+  \KeyPanel{City pages explain why a region matters to the visitor.}{Facts, weather, and official links support practical planning.}{The page should remain localized in English and Arabic.}{Content should come from approved city records, not hardcoded placeholders.}
+\EndFigurePage
+
+% Figure 21 -> images/screen-language-picker.png
+\BeginFigurePage{Figure 21 - Language picker}{Wireframe of bilingual selection and direction switching.}
+  \PhoneFrame{Language}
+  \draw[card,fill=accentSoft] (4.0,15.2) rectangle (12.6,16.55);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.45,15.88) {English};
+  \node[text=gold,font=\sffamily\scriptsize] at (12.0,15.88) {Selected};
+  \draw[card] (4.0,13.45) rectangle (12.6,14.8);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.45,14.13) {Arabic};
+  \draw[button] (4.0,9.7) rectangle (12.6,10.65);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,10.18) {Apply};
+  \BottomNav
+  \KeyPanel{Language options are explicit and visitor controlled.}{The selected language is persisted between app launches.}{Arabic requires RTL layout direction and Arabic strings.}{English is the requested language for the current SRS deliverable.}
+\EndFigurePage
+
+% Figure 22 -> images/screen-search.png
+\BeginFigurePage{Figure 22 - Search page}{Wireframe of destination search and filtered result browsing.}
+  \PhoneFrame{Search}
+  \draw[card] (4.0,16.95) rectangle (12.6,17.85);
+  \node[anchor=west,text=muted,font=\sffamily\scriptsize] at (4.35,17.4) {Search destinations};
+  \foreach \x/\label in {5.1/All,7.0/Nature,9.2/Culture,11.4/Events} {
+    \draw[mini] (\x-0.75,15.85) rectangle (\x+0.75,16.45);
+    \node[text=muted,font=\sffamily\tiny] at (\x,16.15) {\label};
+  }
+  \ListRow{13.8}{15.15}{Destination result}{accentSoft}
+  \ListRow{12.1}{13.45}{Museum or event}{chip}
+  \ListRow{10.4}{11.75}{Coastal activity}{chip}
+  \BottomNav
+  \KeyPanel{Search matches destination title, subtitle, and summary content.}{Filters refine results by region and category.}{Empty results should guide the visitor to adjust the query.}{Selecting a row opens the destination detail page.}
+\EndFigurePage
+
+% Figure 23 -> images/screen-destination-detail.png
+\BeginFigurePage{Figure 23 - Destination detail}{Wireframe of the rich destination profile and action surface.}
+  \PhoneFrame{Destination}
+  \draw[card,fill=accentSoft] (4.0,15.1) rectangle (12.6,17.9);
+  \node[text=text,font=\sffamily\bfseries\small] at (8.3,16.6) {Hero image};
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.1,14.25) {Destination name};
+  \node[anchor=west,text=gold,font=\sffamily\tiny] at (4.1,13.72) {Rating, category, region};
+  \foreach \x/\label in {5.0/Fav,7.2/Share,9.4/AI,11.6/Map} {
+    \draw[mini] (\x-0.65,12.45) rectangle (\x+0.65,13.05);
+    \node[text=muted,font=\sffamily\tiny] at (\x,12.75) {\label};
+  }
+  \draw[card] (4.0,9.25) rectangle (12.6,11.95);
+  \draw[draw=soft,line width=0.45pt] (4.35,11.35) -- (12.1,11.35);
+  \draw[draw=soft,line width=0.45pt] (4.35,10.75) -- (11.5,10.75);
+  \draw[button] (4.0,4.2) rectangle (12.6,5.1);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,4.65) {Book or get directions};
+  \BottomNav
+  \KeyPanel{Hero content and facts establish destination context quickly.}{Visitors can favorite, share, ask AI, map, or book.}{Getting-there actions bridge to Uber, Careem, and maps.}{Detail data should come from destination records and cached fallback data.}
+\EndFigurePage
+
+% Figure 24 -> images/screen-getting-there.png
+\BeginFigurePage{Figure 24 - Getting there}{Wireframe of the transport and navigation action sheet.}
+  \PhoneFrame{Destination}
+  \draw[card] (4.0,14.0) rectangle (12.6,17.8);
+  \node[text=muted,font=\sffamily\scriptsize] at (8.3,16.2) {Destination page dimmed};
+  \draw[card,fill=elevated] (3.7,3.9) rectangle (12.9,11.9);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.2,11.3) {Getting there};
+  \foreach \y/\label in {9.95/Google Maps,8.55/Uber,7.15/Careem,5.75/Copy address} {
+    \draw[outlinebutton] (4.25,\y) rectangle (12.35,\y+0.75);
+    \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.65,\y+0.38) {\label};
+  }
+  \KeyPanel{The sheet keeps transport choices close to the destination profile.}{External apps open with coordinates or address context.}{Visitors can copy details if no transport app is available.}{The sheet should fail gracefully when links cannot be opened.}
+\EndFigurePage
+
+% Figure 25 -> images/screen-auth.png
+\BeginFigurePage{Figure 25 - Authentication}{Wireframe of sign-in, sign-up, guest, and reset actions.}
+  \PhoneFrame{Sign in}
+  \draw[card] (4.0,15.8) rectangle (12.6,17.1);
+  \node[anchor=west,text=muted,font=\sffamily\scriptsize] at (4.35,16.45) {Email};
+  \draw[card] (4.0,14.1) rectangle (12.6,15.4);
+  \node[anchor=west,text=muted,font=\sffamily\scriptsize] at (4.35,14.75) {Password};
+  \draw[button] (4.0,12.35) rectangle (12.6,13.25);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,12.8) {Continue};
+  \draw[outlinebutton] (4.0,10.95) rectangle (12.6,11.85);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,11.4) {Create account};
+  \node[text=blue,font=\sffamily\scriptsize] at (8.3,10.25) {Reset password};
+  \node[text=muted,font=\sffamily\tiny] at (8.3,8.95) {Continue as guest};
+  \KeyPanel{Email and password are the primary authentication inputs.}{The page supports sign in, account creation, reset, and guest continuation.}{Supabase Auth owns credential verification and session state.}{Validation and error messages must be localized and actionable.}
+\EndFigurePage
+
+% Figure 26 -> images/screen-account.png
+\BeginFigurePage{Figure 26 - Account page}{Wireframe of profile state, settings, and user actions.}
+  \PhoneFrame{Account}
+  \draw[card] (4.0,15.4) rectangle (12.6,17.7);
+  \draw[mini,fill=accentSoft] (4.45,16.0) rectangle (5.65,17.2);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (6.0,16.9) {Visitor profile};
+  \node[anchor=west,text=muted,font=\sffamily\tiny] at (6.0,16.3) {Signed in or guest};
+  \foreach \y/\label in {13.9/Language,12.55/Favorites,11.2/Tickets,9.85/Visit Card,8.5/Delete account} {
+    \draw[card] (4.0,\y) rectangle (12.6,\y+0.9);
+    \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.35,\y+0.46) {\label};
+    \node[text=gold,font=\sffamily\scriptsize] at (12.0,\y+0.46) {>};
+  }
+  \BottomNav
+  \KeyPanel{Account shows whether the visitor is signed in or browsing as guest.}{Profile actions include language, favorites, tickets, and Visit Card access.}{Sensitive actions such as deletion require confirmation and backend completion.}{The page is also the main entry for settings-like behavior.}
+\EndFigurePage
+
+% Figure 27 -> images/screen-favorites.png
+\BeginFigurePage{Figure 27 - Favorites}{Wireframe of saved destination browsing and removal.}
+  \PhoneFrame{Favorites}
+  \ListRow{15.6}{17.0}{Saved destination}{accentSoft}
+  \ListRow{13.9}{15.25}{Saved attraction}{chip}
+  \ListRow{12.2}{13.55}{Saved event}{chip}
+  \draw[outlinebutton] (4.0,10.8) rectangle (12.6,11.65);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,11.23) {Explore more};
+  \BottomNav
+  \KeyPanel{Favorites collect visitor-saved destinations.}{Rows open the same destination detail page used by search and home.}{Removing a favorite updates local state immediately.}{Empty state should offer a path back to discovery.}
+\EndFigurePage
+
+% Figure 28 -> images/screen-payment.png
+\BeginFigurePage{Figure 28 - Payment page}{Wireframe of paid ticket checkout and payment confirmation.}
+  \PhoneFrame{Payment}
+  \draw[card] (4.0,16.1) rectangle (12.6,17.65);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.35,17.1) {Order summary};
+  \node[anchor=west,text=gold,font=\sffamily\tiny] at (4.35,16.55) {Ticket, date, quantity, total};
+  \draw[card] (4.0,14.15) rectangle (12.6,15.45);
+  \node[anchor=west,text=muted,font=\sffamily\scriptsize] at (4.35,14.8) {Card number};
+  \draw[card] (4.0,12.55) rectangle (8.05,13.55);
+  \node[text=muted,font=\sffamily\tiny] at (6.0,13.05) {Expiry};
+  \draw[card] (8.55,12.55) rectangle (12.6,13.55);
+  \node[text=muted,font=\sffamily\tiny] at (10.58,13.05) {CVC};
+  \draw[button] (4.0,10.6) rectangle (12.6,11.55);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,11.08) {Pay now};
+  \KeyPanel{The page summarizes order details before payment submission.}{Moyasar payment fields collect card data securely.}{Successful payment must be verified before issuing a ticket.}{Failed or pending payment states should not create confirmed tickets.}
+\EndFigurePage
+
+% Figure 29 -> images/screen-ticket-wallet.png
+\BeginFigurePage{Figure 29 - Tickets page}{Wireframe of the visitor ticket wallet.}
+  \PhoneFrame{Tickets}
+  \draw[card,fill=accentSoft] (4.0,15.15) rectangle (12.6,17.45);
+  \node[anchor=west,text=text,font=\sffamily\bfseries\scriptsize] at (4.4,16.85) {Active ticket};
+  \node[anchor=west,text=muted,font=\sffamily\tiny] at (4.4,16.25) {Event, date, visitor};
+  \draw[button] (9.45,15.55) rectangle (12.15,16.25);
+  \node[text=text,font=\sffamily\tiny] at (10.8,15.9) {Show QR};
+  \ListRow{12.95}{14.3}{Upcoming ticket}{chip}
+  \ListRow{11.25}{12.6}{Used ticket}{chip}
+  \BottomNav
+  \KeyPanel{The wallet lists active, upcoming, and used tickets.}{The primary action displays the QR ticket sheet.}{Ticket status prevents invalid use of expired or redeemed tickets.}{Ticket records should sync with backend bookings and local cache.}
+\EndFigurePage
+
+% Figure 30 -> images/screen-ticket-qr.png
+\BeginFigurePage{Figure 30 - Ticket QR}{Wireframe of the QR presentation sheet for venue entry.}
+  \PhoneFrame{Ticket QR}
+  \draw[card] (4.0,15.7) rectangle (12.6,17.4);
+  \node[text=text,font=\sffamily\bfseries\scriptsize] at (8.3,16.85) {Ticket details};
+  \draw[card,fill=text] (5.1,8.8) rectangle (11.5,15.2);
+  \foreach \x in {5.55,6.35,7.55,8.35,9.55,10.35} {
+    \foreach \y in {9.25,10.05,11.25,12.05,13.25,14.05} {
+      \fill[black] (\x,\y) rectangle ++(0.38,0.38);
+    }
+  }
+  \node[text=muted,font=\sffamily\tiny] at (8.3,7.95) {Refreshes before expiry};
+  \draw[outlinebutton] (4.0,6.65) rectangle (12.6,7.45);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,7.05) {Close};
+  \KeyPanel{The QR is shown with enough size and contrast for scanning.}{Ticket details remain visible above the QR.}{Token refresh prevents stale QR presentation.}{Used or expired tickets should display a disabled state instead.}
+\EndFigurePage
+
+% Figure 31 -> images/screen-scanner-role.png
+\BeginFigurePage{Figure 31 - Scanner staff interface}{Wireframe of scanner-gated staff access.}
+  \PhoneFrame{Staff}
+  \draw[card] (4.0,15.7) rectangle (12.6,17.45);
+  \node[text=text,font=\sffamily\bfseries\scriptsize] at (8.3,16.85) {Scanner access};
+  \node[text=muted,font=\sffamily\tiny] at (8.3,16.25) {Role required};
+  \draw[button] (4.0,13.8) rectangle (12.6,14.75);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,14.28) {Open scanner};
+  \draw[outlinebutton] (4.0,12.4) rectangle (12.6,13.25);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,12.83) {View scan history};
+  \draw[card] (4.0,9.85) rectangle (12.6,11.35);
+  \node[text=danger,font=\sffamily\scriptsize] at (8.3,10.6) {Unauthorized users blocked};
+  \KeyPanel{The interface is only useful for users with scanner staff permissions.}{The SRS separates visitor wallet QR display from staff scanning.}{Role checks must be enforced beyond the UI.}{Unauthorized users receive a clear blocked state.}
+\EndFigurePage
+
+% Figure 32 -> images/screen-ticket-scanner.png
+\BeginFigurePage{Figure 32 - Ticket scanner}{Wireframe of camera scanning and validation feedback.}
+  \PhoneFrame{Scanner}
+  \draw[card,fill=black] (4.0,8.3) rectangle (12.6,17.4);
+  \draw[draw=blue,line width=1.1pt,rounded corners=6pt] (5.2,10.2) rectangle (11.4,15.8);
+  \draw[draw=soft,line width=0.6pt] (5.2,13.0) -- (11.4,13.0);
+  \node[text=muted,font=\sffamily\scriptsize] at (8.3,9.15) {Align QR code};
+  \draw[button] (4.0,6.55) rectangle (12.6,7.45);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,7.0) {Scan result};
+  \KeyPanel{The camera view prioritizes the QR scan area.}{Validation occurs after a QR payload is captured.}{Valid scans can mark a ticket as redeemed.}{Invalid, duplicate, expired, and unauthorized outcomes must be distinct.}
+\EndFigurePage
+
+% Figure 33 -> images/screen-ai-concierge.png
+\BeginFigurePage{Figure 33 - AI concierge}{Wireframe of visitor chat assistance and contextual recommendations.}
+  \PhoneFrame{AI Concierge}
+  \draw[card] (4.0,15.8) rectangle (10.8,17.25);
+  \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.35,16.52) {How can I plan a beach day?};
+  \draw[card,fill=accentSoft] (5.55,13.65) rectangle (12.6,15.35);
+  \node[anchor=west,text=text,font=\sffamily\tiny,text width=6.2cm] at (5.9,14.85) {Try Half Moon Bay, check weather, and book transport.};
+  \draw[card] (4.0,11.9) rectangle (12.6,12.85);
+  \node[anchor=west,text=muted,font=\sffamily\scriptsize] at (4.35,12.38) {Ask about places, routes, or events};
+  \draw[button] (10.5,10.75) rectangle (12.6,11.45);
+  \node[text=text,font=\sffamily\tiny] at (11.55,11.1) {Send};
+  \KeyPanel{The assistant answers visitor planning questions.}{Responses should use destination context and safe fallback behavior.}{Suggested actions can open search, details, maps, or essentials.}{Production AI/RPC integration is a noted gap if local fallback remains.}
+\EndFigurePage
+
+% Figure 34 -> images/screen-essentials.png
+\BeginFigurePage{Figure 34 - Travel essentials}{Wireframe of emergency and official travel support resources.}
+  \PhoneFrame{Essentials}
+  \foreach \y/\label/\fillc in {16.1/Emergency numbers/danger,14.55/Official apps/accentSoft,13.0/Visa and entry/chip,11.45/Weather/chip,9.9/Guides and providers/chip} {
+    \draw[card,fill=\fillc] (4.0,\y) rectangle (12.6,\y+0.95);
+    \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.35,\y+0.48) {\label};
+    \node[text=gold,font=\sffamily\scriptsize] at (12.0,\y+0.48) {>};
+  }
+  \BottomNav
+  \KeyPanel{Essentials centralize emergency numbers and official traveler links.}{Common resources include 911, 997, 998, 930, Visit Saudi, Nusuk, and Tawakkalna.}{Rows open detail pages or external actions.}{Critical information should remain available even when data is cached.}
+\EndFigurePage
+
+% Figure 35 -> images/screen-essentials-detail.png
+\BeginFigurePage{Figure 35 - Essentials detail}{Wireframe of individual emergency, app, or guide resource detail.}
+  \PhoneFrame{Emergency}
+  \draw[card,fill=danger] (4.0,15.6) rectangle (12.6,17.45);
+  \node[text=text,font=\sffamily\bfseries\small] at (8.3,16.7) {Emergency 911};
+  \draw[card] (4.0,12.5) rectangle (12.6,15.0);
+  \node[anchor=west,text=text,font=\sffamily\scriptsize] at (4.35,14.35) {When to use};
+  \draw[draw=soft,line width=0.45pt] (4.35,13.75) -- (12.0,13.75);
+  \draw[draw=soft,line width=0.45pt] (4.35,13.2) -- (11.25,13.2);
+  \draw[button] (4.0,10.9) rectangle (12.6,11.8);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,11.35) {Call now};
+  \draw[outlinebutton] (4.0,9.55) rectangle (12.6,10.35);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,9.95) {Open official link};
+  \KeyPanel{The detail page explains the selected essential resource.}{Emergency actions must be prominent and hard to confuse.}{Official links or calls launch device-level actions.}{Content must be accurate, localized, and reviewed for production use.}
+\EndFigurePage
+
+% Figure 36 -> images/screen-placeholder.png
+\BeginFigurePage{Figure 36 - Placeholder page}{Wireframe of unavailable or future content state.}
+  \PhoneFrame{Coming soon}
+  \draw[card] (4.0,13.25) rectangle (12.6,16.55);
+  \node[text=gold,font=\sffamily\bfseries\Large] at (8.3,15.35) {...};
+  \node[text=text,font=\sffamily\bfseries\scriptsize] at (8.3,14.45) {Content unavailable};
+  \node[text=muted,font=\sffamily\tiny] at (8.3,13.85) {This page is reserved for a future feature.};
+  \draw[outlinebutton] (4.0,11.5) rectangle (12.6,12.35);
+  \node[text=text,font=\sffamily\scriptsize] at (8.3,11.92) {Back to home};
+  \BottomNav
+  \KeyPanel{Placeholder screens prevent dead ends during phased delivery.}{The state should explain what is unavailable without exposing internal implementation details.}{A clear route back to Home keeps the visitor oriented.}{Production releases should replace placeholders with feature-complete screens.}
+\EndFigurePage
+
+\end{document}
