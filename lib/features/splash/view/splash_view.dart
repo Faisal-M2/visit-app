@@ -20,7 +20,6 @@ class _SplashViewState extends State<SplashView>
   late final Animation<double> _fadeOut;
 
   bool _didInit = false;
-  bool _imagesLoaded = false;
 
   @override
   void initState() {
@@ -47,26 +46,9 @@ class _SplashViewState extends State<SplashView>
     super.didChangeDependencies();
     if (!_didInit) {
       _didInit = true;
-      _precacheAndStart();
+      // Show & animate the logo immediately — don't wait for precache.
+      _startAnimation();
     }
-  }
-
-  Future<void> _precacheAndStart() async {
-    final textLogoAsset = context.localeCode == 'ar'
-        ? 'assets/logos/text-logo-ar.png'
-        : 'assets/logos/text-logo-en.png';
-
-    // Wait for BOTH images to fully load before showing anything
-    await Future.wait([
-      precacheImage(const AssetImage('assets/logos/App-icon.png'), context),
-      precacheImage(AssetImage(textLogoAsset), context),
-    ]);
-
-    if (!mounted) return;
-    setState(() {
-      _imagesLoaded = true;
-    });
-    _startAnimation();
   }
 
   Future<void> _startAnimation() async {
@@ -113,7 +95,7 @@ class _SplashViewState extends State<SplashView>
           opacity: _fadeOut.value,
           child: child,
         ),
-        child: !_imagesLoaded ? const SizedBox.shrink() : Center(
+        child: Center(
           child: AnimatedBuilder(
             animation: _jellyController,
             builder: (context, child) {
