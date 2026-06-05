@@ -40,26 +40,15 @@
     }
 
     #splash {
-      align-items: center;
       background: #000;
-      display: flex;
       inset: 0;
-      justify-content: center;
       position: fixed;
       z-index: 9999;
-    }
-
-    #splash img {
-      height: auto;
-      max-width: min(120px, 32vw);
-      width: 120px;
     }
   </style>
 </head>
 <body>
-  <div id="splash" aria-label="Visit Sharqia loading">
-    <img src="assets/assets/logos/text-logo-en.png" alt="Visit Sharqia">
-  </div>
+  <div id="splash" aria-label="Visit Sharqia loading"></div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var splash = document.getElementById('splash');

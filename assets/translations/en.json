@@ -490,6 +490,35 @@
     "startingFrom": "Starting from",
     "dateTo": "to"
   },
+  "deals": {
+    "title": "Deals & Offers",
+    "subtitle": "Book more together and get free tickets — offers apply automatically at checkout.",
+    "howItWorks": "How it works",
+    "howItWorksBody": "Add the tickets to a single booking and the free ticket is applied automatically before you pay. The free ticket is always the lowest-priced one in your order.",
+    "ctaHint": "Browse experiences and start booking to unlock these offers.",
+    "items": {
+      "bundle2": {
+        "badge": "1 FREE",
+        "title": "Take 3, 1 is free",
+        "summary": "Book 3 tickets in one order and only pay for 2 — the lowest-priced ticket is free."
+      },
+      "bundle4": {
+        "badge": "2 FREE",
+        "title": "Take 5, 2 are free",
+        "summary": "Book 5 tickets together and get 2 of them free at checkout."
+      },
+      "family": {
+        "badge": "1 FREE",
+        "title": "Family combo",
+        "summary": "Buy 3 family tickets and add a 4th one completely free."
+      },
+      "weekday": {
+        "badge": "1 FREE",
+        "title": "Weekday buy 2, get 1 free",
+        "summary": "On weekday visits (Sunday to Wednesday), book 2 tickets and the 3rd is free."
+      }
+    }
+  },
   "homeContent": {
     "title": "Visit Sharqia",
     "summary": "Discover events, attractions, offers, experiences, and services across the Eastern Province.",

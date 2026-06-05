@@ -481,14 +481,43 @@ void _showTicketQrSheet(
                   height: 236,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.fuchsia,
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: QrImageView(
-                    data: ticket.qrToken,
-                    backgroundColor: Colors.white,
-                    padding: EdgeInsets.zero,
-                    version: QrVersions.auto,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      QrImageView(
+                        data: ticket.qrToken,
+                        backgroundColor: AppColors.fuchsia,
+                        padding: EdgeInsets.zero,
+                        version: QrVersions.auto,
+                        errorCorrectionLevel: QrErrorCorrectLevel.H,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: Colors.white,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: Colors.white,
+                        ),
+                      ),
+                      // Logo badge in the middle of the QR.
+                      Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(11),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Image.asset(
+                          'assets/logos/512-visitlogo-transparent.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

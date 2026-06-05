@@ -1,0 +1,192 @@
+import 'package:flutter/material.dart';
+import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/widgets/network_image_fill.dart';
+
+/// Generic content list page used for "View All" and category browsing.
+class ContentListView extends StatelessWidget {
+  const ContentListView({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.items,
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<ContentListItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(title),
+        leading: const BackButton(),
+      ),
+      body: items.isEmpty
+          ? Center(
+              child: Text(
+                'No items yet',
+                style: TextStyle(color: AppColors.secondaryText),
+              ),
+            )
+          : CustomScrollView(
+              slivers: [
+                if (subtitle != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          color: AppColors.secondaryText,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 0.72,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) =>
+                          _ContentCard(item: items[index]),
+                      childCount: items.length,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              ],
+            ),
+    );
+  }
+}
+
+class ContentListItem {
+  const ContentListItem({
+    required this.id,
+    required this.title,
+    this.subtitle,
+    this.badge,
+    this.imageUrl = '',
+    this.priceLabel,
+  });
+
+  final String id;
+  final String title;
+  final String? subtitle;
+  final String? badge;
+  final String imageUrl;
+  final String? priceLabel;
+}
+
+class _ContentCard extends StatelessWidget {
+  const _ContentCard({required this.item});
+
+  final ContentListItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NetworkImageFill(url: item.imageUrl),
+                  if (item.badge != null)
+                    Positioned(
+                      left: 10,
+                      top: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.fuchsia.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          item.badge!,
+                          style: const TextStyle(
+                            color: AppColors.fuchsia,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.primaryText,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+                  if (item.subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      item.subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.secondaryText,
+                        fontSize: 12,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  if (item.priceLabel != null)
+                    Text(
+                      item.priceLabel!,
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
