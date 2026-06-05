@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
+import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/map/widgets/map_filter_sheet.dart';
+import 'package:visit_app/features/map/widgets/map_places_list_sheet.dart';
 
 /// Interactive map of the Eastern Province showing cafes, restaurants,
 /// events and attractions, with category / area / budget / time filters.
@@ -32,6 +35,13 @@ class _MapViewState extends State<MapView> {
 
   // Fallback camera if there are no places to fit (centre of the province).
   static final LatLng _provinceCenter = LatLng(26.45, 50.05);
+
+  // Keeps the camera within the Eastern Province so you can't zoom/pan out
+  // into the whole (mostly empty) world — which is what caused the freeze.
+  static final LatLngBounds _easternBounds = LatLngBounds(
+    LatLng(25.55, 49.30),
+    LatLng(27.45, 50.65),
+  );
 
   final MapController _controller = MapController();
   bool _didInitialFit = false;
@@ -91,14 +101,23 @@ class _MapViewState extends State<MapView> {
           options: MapOptions(
             initialCenter: _provinceCenter,
             initialZoom: 8.2,
-            minZoom: 5,
+            // minZoom bounds how far out you can zoom (the freeze came from
+            // zooming out into the whole world); containCenter keeps panning
+            // within the region without fighting the viewport size.
+            minZoom: 8,
             maxZoom: 18,
             backgroundColor: AppColors.background,
+            cameraConstraint: CameraConstraint.containCenter(
+              bounds: _easternBounds,
+            ),
           ),
           children: [
             TileLayer(
               urlTemplate: _tileUrl,
               userAgentPackageName: _userAgent,
+              // Retain/prefetch fewer tiles so zooming doesn't churn.
+              panBuffer: 0,
+              keepBuffer: 1,
             ),
             // Single cheap tint overlay (one layer, no per-tile saveLayer)
             // so the basemap picks up a faint app cast without hurting perf.
@@ -119,20 +138,31 @@ class _MapViewState extends State<MapView> {
                   ),
                 ],
               ),
-            MarkerLayer(
-              markers: [
-                for (final place in places)
-                  Marker(
-                    point: LatLng(place.latitude, place.longitude),
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.topCenter,
-                    child: _PlaceMarker(
-                      place: place,
-                      onTap: () => _showPlaceSheet(context, place),
+            // Clustered place markers — keeps the map fast with hundreds of
+            // pins (only the visible handful load photos when zoomed in).
+            MarkerClusterLayerWidget(
+              options: MarkerClusterLayerOptions(
+                maxClusterRadius: 48,
+                size: const Size(46, 46),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(50),
+                maxZoom: 16,
+                markers: [
+                  for (final place in places)
+                    Marker(
+                      point: LatLng(place.latitude, place.longitude),
+                      width: 40,
+                      height: 40,
+                      child: _PlaceMarker(
+                        place: place,
+                        onTap: () => _showPlaceSheet(context, place),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+                builder: (context, markers) => _ClusterBubble(
+                  count: markers.length,
+                ),
+              ),
             ),
             if (viewModel.userLocation != null)
               MarkerLayer(
@@ -148,11 +178,13 @@ class _MapViewState extends State<MapView> {
           ],
         ),
 
-        // Result count pill (top-left).
+        // Result count pill (top-left) — tap to open the list of places.
         Positioned(
           left: 12,
           top: 12,
-          child: SafeArea(child: _CountPill(count: places.length)),
+          child: SafeArea(
+            child: _CountPill(count: places.length, onTap: _openPlacesList),
+          ),
         ),
 
         // Action buttons (bottom-right): fit to results, locate me, filters.
@@ -216,6 +248,16 @@ class _MapViewState extends State<MapView> {
     }
   }
 
+  void _openPlacesList() {
+    MapPlacesListSheet.show(
+      context,
+      onPlaceTap: (place) {
+        _controller.move(LatLng(place.latitude, place.longitude), 15);
+        _showPlaceSheet(context, place);
+      },
+    );
+  }
+
   void _showPlaceSheet(BuildContext context, MapPlace place) {
     showModalBottomSheet<void>(
       context: context,
@@ -237,13 +279,15 @@ class _PlaceMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(place.category);
+    final hasImage = place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
           color: style.color,
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
+          // Coloured ring keeps categories distinguishable even with a photo.
+          border: Border.all(color: style.color, width: 2.5),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.45),
@@ -252,7 +296,64 @@ class _PlaceMarker extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(style.icon, size: 20, color: Colors.white),
+        child: ClipOval(
+          child: hasImage
+              ? Image.network(
+                  place.imageUrl!,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.low,
+                  webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                  errorBuilder: (_, _, _) => _IconFallback(style: style),
+                )
+              : _IconFallback(style: style),
+        ),
+      ),
+    );
+  }
+}
+
+class _IconFallback extends StatelessWidget {
+  const _IconFallback({required this.style});
+
+  final MapCategoryStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: style.color,
+      child: Center(child: Icon(style.icon, size: 20, color: Colors.white)),
+    );
+  }
+}
+
+class _ClusterBubble extends StatelessWidget {
+  const _ClusterBubble({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.fuchsia,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.4),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Text(
+        count > 999 ? '999+' : '$count',
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: count > 99 ? 12 : 14,
+        ),
       ),
     );
   }
@@ -281,33 +382,47 @@ class _UserLocationDot extends StatelessWidget {
 }
 
 class _CountPill extends StatelessWidget {
-  const _CountPill({required this.count});
+  const _CountPill({required this.count, required this.onTap});
 
   final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.92),
+    return Material(
+      color: AppColors.surface.withValues(alpha: 0.92),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.place_rounded, size: 18, color: AppColors.gold),
-          const SizedBox(width: 8),
-          Text(
-            '$count ${count == 1 ? 'place' : 'places'}',
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
           ),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.place_rounded, size: 18, color: AppColors.gold),
+              const SizedBox(width: 8),
+              Text(
+                '$count ${count == 1 ? 'place' : 'places'}',
+                style: const TextStyle(
+                  color: AppColors.primaryText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.expand_more_rounded,
+                size: 18,
+                color: AppColors.secondaryText,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -559,6 +674,16 @@ class _PlaceDetailSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          if (place.imageUrl != null && place.imageUrl!.trim().isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: NetworkImageFill(url: place.imageUrl!),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           Row(
             children: [
               Container(
