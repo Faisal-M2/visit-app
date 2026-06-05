@@ -87,6 +87,7 @@ flutter:
     - assets/icons/
     - assets/logos/
     - assets/translations/
+    - images/
 
   fonts:
     - family: Cairo
