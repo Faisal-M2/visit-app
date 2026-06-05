@@ -297,65 +297,86 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
               ),
             ),
             const SizedBox(height: 20),
-            if (viewModel.mode == AuthMode.signUp) ...[
-              _Field(
-                controller: _nameCtrl,
-                label: context.t('auth.fullName'),
-                icon: Icons.person_outline,
-              ),
-              const SizedBox(height: 14),
-            ],
-            _Field(
-              controller: _emailCtrl,
-              label: context.t('auth.email'),
-              icon: Icons.email_outlined,
-              keyboardType: TextInputType.emailAddress,
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) return context.t('auth.emailRequired');
-                if (!v.contains('@')) return context.t('auth.emailInvalid');
-                return null;
-              },
-            ),
-            const SizedBox(height: 14),
-            _Field(
-              controller: _passwordCtrl,
-              label: context.t('auth.password'),
-              icon: Icons.lock_outline,
-              obscureText: viewModel.obscurePassword,
-              suffixIcon: IconButton(
-                icon: Icon(
-                  viewModel.obscurePassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                  color: AppColors.secondaryText,
-                  size: 20,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.06),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
                 ),
-                onPressed: viewModel.togglePasswordVisibility,
               ),
-              validator: (v) {
-                if (v == null || v.isEmpty) return context.t('auth.passwordRequired');
-                if (viewModel.mode == AuthMode.signUp && v.length < 6) {
-                  return context.t('auth.passwordMinShort');
-                }
-                return null;
-              },
-            ),
-            if (viewModel.mode == AuthMode.signIn)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  onPressed: _handleForgotPassword,
-                  child: Text(
-                    context.t('auth.forgotPassword'),
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
-                      fontSize: 13,
+              child: Column(
+                key: ValueKey(viewModel.mode),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (viewModel.mode == AuthMode.signUp) ...[
+                    _Field(
+                      controller: _nameCtrl,
+                      label: context.t('auth.fullName'),
+                      icon: Icons.person_outline,
                     ),
+                    const SizedBox(height: 14),
+                  ],
+                  _Field(
+                    controller: _emailCtrl,
+                    label: context.t('auth.email'),
+                    icon: Icons.email_outlined,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return context.t('auth.emailRequired');
+                      if (!v.contains('@')) return context.t('auth.emailInvalid');
+                      return null;
+                    },
                   ),
-                ),
-              )
-            else
-              const SizedBox(height: 14),
+                  const SizedBox(height: 14),
+                  _Field(
+                    controller: _passwordCtrl,
+                    label: context.t('auth.password'),
+                    icon: Icons.lock_outline,
+                    obscureText: viewModel.obscurePassword,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        viewModel.obscurePassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: AppColors.secondaryText,
+                        size: 20,
+                      ),
+                      onPressed: viewModel.togglePasswordVisibility,
+                    ),
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return context.t('auth.passwordRequired');
+                      if (viewModel.mode == AuthMode.signUp && v.length < 6) {
+                        return context.t('auth.passwordMinShort');
+                      }
+                      return null;
+                    },
+                  ),
+                  if (viewModel.mode == AuthMode.signIn)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: _handleForgotPassword,
+                        child: Text(
+                          context.t('auth.forgotPassword'),
+                          style: const TextStyle(
+                            color: AppColors.secondaryText,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 14),
+                ],
+              ),
+            ),
             if (viewModel.hasError && viewModel.errorMessage != null)
               _Banner(text: viewModel.errorMessage!, isError: true),
             if (viewModel.successMessage != null)

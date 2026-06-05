@@ -2,7 +2,6 @@ enum SharqiaRegion {
   dammam,
   khobar,
   dhahran,
-  ahsa,
   jubail,
   qatif,
   hafar,
