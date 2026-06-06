@@ -191,7 +191,13 @@ Deno.serve(async (req) => {
       "You are a local trip planner for the Eastern Province (Sharqia), Saudi Arabia. " +
       "Build ONE coherent day trip of 3–6 stops chosen ONLY from the provided candidate places (by id). " +
       "Respect the user's budget, areas, and interests, prefer variety and high ratings, " +
-      "keep stops geographically sensible. Reply in the user's locale language (" + locale + ").";
+      "keep stops geographically sensible. " +
+      "IMPORTANT — when there is a conversation history and a latest user request, you MUST change " +
+      "the trip to honor that request rather than repeating the previous trip: for 'cheaper' pick " +
+      "stops with lower price_from; to add or remove a kind of place, change the stops accordingly; " +
+      "to focus on a different area or vibe, swap in different candidates. Never return the same set " +
+      "of stops as before when the user asked for a change. " +
+      "Reply in the user's locale language (" + locale + ").";
 
     const prompt = [
       budgetHint,

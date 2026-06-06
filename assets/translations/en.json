@@ -689,7 +689,8 @@
     "inputHint": "Refine your trip… (e.g. make it cheaper)",
     "send": "Send",
     "fallbackReply": "Here are some trips I put together for you.",
-    "emptyHint": "Fill in what you like, then tap Suggest trips."
+    "emptyHint": "Fill in what you like, then tap Suggest trips.",
+    "addToTrip": "Add to my trip"
   },
   "homeContent": {
     "title": "Visit Sharqia",

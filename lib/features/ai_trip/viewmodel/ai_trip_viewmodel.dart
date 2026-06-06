@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/map_place.dart';
@@ -63,6 +66,10 @@ class AiTripViewModel extends BaseViewModel {
   /// Whether the last result came from the local fallback matcher.
   bool usedFallback = false;
 
+  /// Increments every time a new suggestion is produced. The view watches this
+  /// to animate + play feedback when the result actually changes.
+  int suggestionRevision = 0;
+
   // ── Public form mutators ──────────────────────────────────────────────────
 
   void toggleRegion(String region) {
@@ -88,16 +95,68 @@ class AiTripViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void setUseMyLocation(bool value) {
-    useMyLocation = value;
-    // Actual geolocator resolution is intentionally omitted to avoid adding a
-    // runtime permission flow here. Pass the flag only; the edge function
-    // ignores null lat/lng gracefully.
+  /// Whether a location lookup is currently in flight.
+  bool locating = false;
+
+  /// Set when the last location request failed (services off / denied / error).
+  String? locationError;
+
+  /// Toggles "use my location". When turned on, this resolves the device
+  /// position via `geolocator`, which triggers the OS permission prompt. On
+  /// failure the toggle reverts to off and [locationError] is set.
+  Future<void> setUseMyLocation(bool value) async {
     if (!value) {
+      useMyLocation = false;
       userLat = null;
       userLng = null;
+      locationError = null;
+      notifyListeners();
+      return;
     }
+
+    useMyLocation = true;
+    locating = true;
+    locationError = null;
     notifyListeners();
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        _failLocation('Location services are turned off.');
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _failLocation('Location permission denied.');
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+      userLat = position.latitude;
+      userLng = position.longitude;
+    } catch (_) {
+      _failLocation('Could not get your location.');
+      return;
+    } finally {
+      locating = false;
+      notifyListeners();
+    }
+  }
+
+  void _failLocation(String message) {
+    useMyLocation = false;
+    userLat = null;
+    userLng = null;
+    locationError = message;
   }
 
   // ── Available regions (from cache) ────────────────────────────────────────
@@ -133,9 +192,21 @@ class AiTripViewModel extends BaseViewModel {
   Future<void> _run({required String? userMessage}) async {
     setLoading();
 
-    final cachedPlaces = MapPlacesService.instance.getCachedPlaces(
+    // The agent (and the fallback) resolve place IDs against the local place
+    // catalogue. If it isn't cached yet (e.g. the user opened this page before
+    // the map), load it from the DB first so we can always build a real card.
+    var cachedPlaces = MapPlacesService.instance.getCachedPlaces(
       locale: _locale,
     );
+    if (cachedPlaces.isEmpty) {
+      try {
+        cachedPlaces = await MapPlacesService.instance.getPlaces(
+          locale: _locale,
+        );
+      } catch (_) {
+        // Offline with no cache — fallback will simply yield nothing.
+      }
+    }
 
     // Attempt the edge function first.
     bool edgeFailed = false;
@@ -183,9 +254,17 @@ class AiTripViewModel extends BaseViewModel {
     final data = response.data;
     if (data == null) throw StateError('Empty response from ai-trip-agent');
 
+    // `functions.invoke` may hand back the JSON body already decoded (Map) or,
+    // depending on the SDK/content-type, as a raw String — handle both.
+    final decoded = data is String ? jsonDecode(data) : data;
     final Map<String, dynamic> responseMap = Map<String, dynamic>.from(
-      data as Map,
+      decoded as Map,
     );
+
+    // Surface a server-side error payload instead of silently falling back.
+    if (responseMap['error'] != null && responseMap['trip'] == null) {
+      throw StateError('ai-trip-agent error: ${responseMap['error']}');
+    }
 
     final reply = responseMap['reply'] as String? ?? '';
     final trip = responseMap['trip'];
@@ -235,6 +314,7 @@ class AiTripViewModel extends BaseViewModel {
       aiSubtitle: aiSubtitle.isEmpty ? null : aiSubtitle,
     );
     usedFallback = false;
+    suggestionRevision++;
 
     if (reply.isNotEmpty) {
       messages.add(AiChatMessage(role: 'assistant', text: reply));
@@ -252,6 +332,7 @@ class AiTripViewModel extends BaseViewModel {
     final results = const TripMatchingService().suggest(answers, cachedPlaces);
     if (results.isNotEmpty) {
       suggestion = results.first;
+      suggestionRevision++;
     }
     usedFallback = true;
 

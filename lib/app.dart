@@ -9,6 +9,7 @@ import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart'
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
+import 'package:visit_app/features/ai_trip/viewmodel/ai_trip_viewmodel.dart';
 import 'package:visit_app/features/splash/view/splash_view.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
@@ -36,6 +37,10 @@ class VisitAlUlaApp extends StatelessWidget {
         // Shared trip — written by the map, the Trip Builder quiz, and the AI
         // agent; read by the map's trip bar/itinerary. One source of truth.
         ChangeNotifierProvider(create: (_) => TripViewModel()),
+        // Global so the AI chat + suggestion survive navigating away and back.
+        ChangeNotifierProvider(
+          create: (_) => AiTripViewModel(locale: locale),
+        ),
         ChangeNotifierProvider(
           create: (_) => AiConciergeViewModel(initialLocale: locale),
         ),

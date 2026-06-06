@@ -1,14 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/ai_trip/viewmodel/ai_trip_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/trip/model/quiz.dart';
 import 'package:visit_app/features/trip/model/trip.dart';
 import 'package:visit_app/features/trip/model/trip_suggestion.dart';
+import 'package:visit_app/features/trip/view/trip_itinerary_view.dart';
 import 'package:visit_app/features/trip/view/trip_l10n.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
@@ -28,13 +31,9 @@ class AiTripView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Read locale in build (where listening is safe), then close over it.
-    // Do NOT read context.locale inside the `create` callback — it throws.
-    final locale = context.locale.languageCode;
-    return ChangeNotifierProvider(
-      create: (_) => AiTripViewModel(locale: locale),
-      child: const _AiTripBody(),
-    );
+    // The view model is a GLOBAL provider (registered in app.dart) so the chat
+    // and current suggestion persist when the user navigates away and back.
+    return const _AiTripBody();
   }
 }
 
@@ -49,6 +48,14 @@ class _AiTripBody extends StatefulWidget {
 
 class _AiTripBodyState extends State<_AiTripBody> {
   final TextEditingController _chatController = TextEditingController();
+  int _seenRevision = 0;
+
+  /// Plays a short sound + haptic the moment a new suggestion appears, so the
+  /// user notices the result changed (especially after a chat refinement).
+  void _notifyResultChanged() {
+    SystemSound.play(SystemSoundType.click);
+    HapticFeedback.mediumImpact();
+  }
 
   @override
   void dispose() {
@@ -57,8 +64,33 @@ class _AiTripBodyState extends State<_AiTripBody> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Keep the global view model's locale in sync with the app locale, without
+    // notifying during build.
+    final locale = context.locale.languageCode;
+    final vm = context.read<AiTripViewModel>();
+    if (vm.locale != locale) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) vm.setLocale(locale);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final vm = context.watch<AiTripViewModel>();
+
+    // Fire feedback once per new result.
+    if (vm.suggestionRevision != _seenRevision) {
+      _seenRevision = vm.suggestionRevision;
+      if (vm.suggestion != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _notifyResultChanged();
+        });
+      }
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -80,9 +112,42 @@ class _AiTripBodyState extends State<_AiTripBody> {
                       loading: vm.isLoading,
                       onTap: vm.isLoading ? null : vm.suggestTrips,
                     ),
+                    if (vm.locationError != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        vm.locationError!,
+                        style: const TextStyle(
+                          color: AppColors.categoryCoral,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     if (vm.suggestion != null) ...[
                       const SizedBox(height: 24),
-                      _SuggestionCard(suggestion: vm.suggestion!),
+                      _SourceBadge(usedFallback: vm.usedFallback),
+                      const SizedBox(height: 10),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 420),
+                        switchInCurve: Curves.easeOutBack,
+                        switchOutCurve: Curves.easeIn,
+                        transitionBuilder: (child, animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 0.95, end: 1).animate(
+                                animation,
+                              ),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: _SuggestionCard(
+                          // New key per revision → AnimatedSwitcher transitions.
+                          key: ValueKey(vm.suggestionRevision),
+                          suggestion: vm.suggestion!,
+                        ),
+                      ),
                     ] else if (!vm.isLoading &&
                         vm.messages.isEmpty &&
                         vm.suggestion == null) ...[
@@ -252,7 +317,7 @@ class _FormSection extends StatelessWidget {
 // ── Suggestion card ───────────────────────────────────────────────────────────
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.suggestion});
+  const _SuggestionCard({super.key, required this.suggestion});
 
   final TripSuggestion suggestion;
 
@@ -266,15 +331,6 @@ class _SuggestionCard extends StatelessWidget {
         ? suggestion.aiSubtitle!
         : variantSubtitle(context, suggestion.kind);
 
-    final heroStop = suggestion.stops.firstWhere(
-      (p) => p.imageUrl != null && p.imageUrl!.trim().isNotEmpty,
-      orElse: () => suggestion.stops.first,
-    );
-    final heroUrl =
-        (heroStop.imageUrl != null && heroStop.imageUrl!.trim().isNotEmpty)
-        ? heroStop.imageUrl!.trim()
-        : null;
-
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -285,49 +341,58 @@ class _SuggestionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero image
-          SizedBox(
-            height: 140,
-            width: double.infinity,
-            child: heroUrl != null
-                ? Image.network(
-                    heroUrl,
-                    width: double.infinity,
-                    height: 140,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.low,
-                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                    errorBuilder: (_, _, _) => _HeroFallback(stop: heroStop),
-                  )
-                : _HeroFallback(stop: heroStop),
-          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.primaryText,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
+                // Icon header (replaces the hero image).
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.fuchsia, AppColors.fuchsiaDark],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              color: AppColors.primaryText,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 for (final p in suggestion.stops) ...[
-                  _StopRow(
-                    name: p.name,
-                    category: mapCategoryLabel(context, p.category),
-                  ),
+                  _StopRow(place: p),
                   const SizedBox(height: 8),
                 ],
                 const SizedBox(height: 6),
@@ -359,8 +424,8 @@ class _SuggestionCard extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () => _applyTrip(context, title, subtitle),
-                    icon: const Icon(Icons.map_rounded, size: 20),
-                    label: Text(context.t('trip.results.viewOnMap')),
+                    icon: const Icon(Icons.check_circle_rounded, size: 20),
+                    label: Text(context.t('aiTrip.addToTrip')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.fuchsia,
                       foregroundColor: Colors.white,
@@ -389,7 +454,9 @@ class _SuggestionCard extends StatelessWidget {
         source: TripSource.ai,
       ),
     );
-    Navigator.of(context).pop();
+    // Open the My-trip itinerary page. The AI page stays underneath (its chat
+    // is preserved by the global view model), so Back returns to refine more.
+    TripItineraryView.push(context);
   }
 }
 
@@ -664,6 +731,48 @@ class _PrimaryButton extends StatelessWidget {
   }
 }
 
+/// Shows whether the visible suggestion came from the live AI (Claude) or the
+/// on-device fallback matcher — makes the engine obvious while testing.
+class _SourceBadge extends StatelessWidget {
+  const _SourceBadge({required this.usedFallback});
+
+  final bool usedFallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = usedFallback ? AppColors.mutedText : AppColors.fuchsia;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            usedFallback
+                ? Icons.cloud_off_rounded
+                : Icons.auto_awesome_rounded,
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            usedFallback ? 'Offline suggestion' : 'AI suggestion',
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _EmptyHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -684,46 +793,16 @@ class _EmptyHint extends StatelessWidget {
   }
 }
 
-// ── Card sub-widgets (matching trip_results_view style) ───────────────────────
-
-class _HeroFallback extends StatelessWidget {
-  const _HeroFallback({required this.stop});
-
-  final dynamic stop;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = MapCategoryStyle.of(stop.category);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.fuchsia.withValues(alpha: 0.8),
-            AppColors.background,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          style.icon,
-          color: Colors.white.withValues(alpha: 0.7),
-          size: 40,
-        ),
-      ),
-    );
-  }
-}
+// ── Card sub-widgets ──────────────────────────────────────────────────────────
 
 class _StopRow extends StatelessWidget {
-  const _StopRow({required this.name, required this.category});
+  const _StopRow({required this.place});
 
-  final String name;
-  final String category;
+  final MapPlace place;
 
   @override
   Widget build(BuildContext context) {
+    final category = mapCategoryLabel(context, place.category);
     return Row(
       children: [
         const Icon(Icons.circle, size: 6, color: AppColors.gold),
@@ -733,7 +812,7 @@ class _StopRow extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: name,
+                  text: place.name,
                   style: const TextStyle(
                     color: AppColors.primaryText,
                     fontSize: 14,
@@ -753,7 +832,48 @@ class _StopRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 10),
+        _StopThumb(place: place),
       ],
+    );
+  }
+}
+
+/// Small rounded thumbnail shown on the trailing side of each stop row. Falls
+/// back to the category icon when the place has no usable photo.
+class _StopThumb extends StatelessWidget {
+  const _StopThumb({required this.place});
+
+  final MapPlace place;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = MapCategoryStyle.of(place.category);
+    final hasImage =
+        place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
+
+    Widget fallback() => Container(
+      color: style.color.withValues(alpha: 0.18),
+      child: Icon(style.icon, color: style.color, size: 18),
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 38,
+        height: 38,
+        child: hasImage
+            ? Image.network(
+                place.imageUrl!.trim(),
+                width: 38,
+                height: 38,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                errorBuilder: (_, _, _) => fallback(),
+              )
+            : fallback(),
+      ),
     );
   }
 }
