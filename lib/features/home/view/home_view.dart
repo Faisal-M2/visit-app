@@ -4,6 +4,7 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/shader_wallpaper.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
@@ -43,7 +44,7 @@ class HomeView extends StatelessWidget {
     final isDesktop =
         MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
 
-    return RefreshIndicator(
+    final scroll = RefreshIndicator(
       color: AppColors.fuchsia,
       backgroundColor: AppColors.surface,
       onRefresh: viewModel.refreshData,
@@ -256,17 +257,33 @@ class HomeView extends StatelessWidget {
         ],
       ),
     );
+
+    if (!isDesktop) return scroll;
+
+    // Interactive plasma wallpaper behind every section (desktop only).
+    // The scroll content is the wallpaper's child so pointer tracking happens
+    // above it — the wallpaper stays mouse-reactive and content stays usable.
+    return ShaderWallpaper(
+      variant: 0,
+      colorA: AppColors.fuchsia,
+      colorB: AppColors.blue,
+      colorC: AppColors.gold,
+      background: AppColors.background,
+      child: scroll,
+    );
   }
 
   SliverToBoxAdapter _desktopConstrained(bool isDesktop, Widget child) {
     if (!isDesktop) return _homeSection(child);
     return SliverToBoxAdapter(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _desktopMaxWidth),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 32),
-            child: child,
+      child: _SectionReveal(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _desktopMaxWidth),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 32),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -425,191 +442,116 @@ class _DesktopHeroSection extends StatelessWidget {
       );
     }
 
-    final firstFeatured =
-        content.featured.isNotEmpty ? content.featured.first : null;
     final selectedCity =
         context.t(context.watch<MainTabsViewModel>().selectedRegion.translationKey);
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // Giant split headline that scales with viewport width.
+    final headingSize = (screenWidth * 0.11).clamp(56.0, 150.0);
+    // Nav overlays the hero, so it fills the full viewport height.
+    final heroHeight = screenHeight.clamp(480.0, 940.0);
 
     return Column(
       children: [
-        // Full-width hero — viewport height minus nav (72px)
+        // Full-bleed cinematic hero — "Statement" editorial style
         SizedBox(
-          height: (screenHeight - 72).clamp(400, 800),
+          height: heroHeight,
           width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Background image with slight zoom
-              if (firstFeatured != null)
-                GestureDetector(
-                  onTap: () => onItemTap(firstFeatured),
-                  child: Transform.scale(
-                    scale: 1.02,
-                    child: NetworkImageFill(url: firstFeatured.imageUrl),
-                  ),
-                ),
-              // Multi-stop gradient overlay
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.0, 0.3, 0.7, 1.0],
-                    colors: [
-                      Color(0x44000000),
-                      Color(0x22000000),
-                      Color(0x88000000),
-                      Color(0xDD000000),
-                    ],
-                  ),
-                ),
-              ),
-              // Content — aligned based on locale
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 80,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1280),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 40),
-                      child: Builder(builder: (context) {
-                        final locale = context.watch<HomeViewModel>().locale;
-                        final isRtl = locale == 'ar';
-                        final alignment = isRtl
-                            ? CrossAxisAlignment.end
-                            : CrossAxisAlignment.start;
-                        final textAlign =
-                            isRtl ? TextAlign.right : TextAlign.left;
+          child: Builder(builder: (context) {
+            final locale = context.watch<HomeViewModel>().locale;
+            final isRtl = locale == 'ar';
 
-                        return Column(
-                          crossAxisAlignment: alignment,
-                          children: [
-                            // Eyebrow
-                            Text(
-                              selectedCity.toUpperCase(),
-                              textAlign: textAlign,
-                              style: TextStyle(
-                                color: AppColors.fuchsia,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: isRtl ? 0 : 2,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            // Heading
-                            Text(
-                              firstFeatured?.title ?? content.title,
-                              textAlign: textAlign,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 56,
-                                fontWeight: FontWeight.w900,
-                                height: 1.05,
-                                letterSpacing: -1,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            // Subtitle
-                            SizedBox(
-                              width: 600,
-                              child: Text(
-                                firstFeatured?.subtitle ?? content.summary,
-                                textAlign: textAlign,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.secondaryText,
-                                  fontSize: 18,
-                                  height: 1.5,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 32),
-                            // Search bar style CTA
-                            Container(
-                              width: 480,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.10),
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                ),
-                              ),
-                              child: Row(
-                                textDirection:
-                                    isRtl ? TextDirection.rtl : TextDirection.ltr,
-                                children: [
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                      left: isRtl ? 0 : 20,
-                                      right: isRtl ? 20 : 0,
-                                    ),
-                                    child: const Icon(
-                                      Icons.search_rounded,
-                                      color: AppColors.secondaryText,
-                                      size: 22,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      isRtl
-                                          ? 'ابحث عن الوجهات، الفعاليات، الأنشطة...'
-                                          : 'Search destinations, events, activities...',
-                                      style: const TextStyle(
-                                        color: AppColors.mutedText,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(6),
-                                    child: FilledButton(
-                                      onPressed: firstFeatured != null
-                                          ? () => onItemTap(firstFeatured)
-                                          : null,
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: AppColors.fuchsia,
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 24,
-                                          vertical: 14,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(22),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        isRtl ? 'استكشف' : 'Explore',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      }),
+            // Split the title so one word sits at each bottom edge.
+            final words = content.title.trim().toUpperCase().split(
+              RegExp(r'\s+'),
+            );
+            final leftWord = words.isNotEmpty
+                ? words.first
+                : content.title.toUpperCase();
+            final rightWord = words.length > 1 ? words.sublist(1).join(' ') : '';
+            final featured = content.featured.take(3).toList();
+
+            final displayStyle = TextStyle(
+              color: Colors.white,
+              fontSize: headingSize,
+              fontWeight: FontWeight.w900,
+              height: 0.9,
+              letterSpacing: -2,
+              fontStyle: isRtl ? FontStyle.normal : FontStyle.italic,
+            );
+            Widget bigWord(String w) => Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(w, maxLines: 1, style: displayStyle),
+              ),
+            );
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // Transparent — the page-wide plasma wallpaper shows through.
+                // Just a bottom darkening for headline legibility.
+                const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0.45, 1.0],
+                        colors: [Color(0x00000000), Color(0x99000000)],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+
+                // Center: small founded-style label
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: heroHeight * 0.40 + 132,
+                  child: Center(
+                    child: Text(
+                      'VISIT · ${selectedCity.toUpperCase()}',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Right: numbered list of featured items
+                if (featured.isNotEmpty)
+                  Positioned(
+                    right: 40,
+                    top: heroHeight * 0.44,
+                    child: _HeroIndexList(items: featured, onTap: onItemTap),
+                  ),
+
+                // Giant split headline near the bottom edge
+                Positioned(
+                  left: 40,
+                  right: 40,
+                  bottom: 34,
+                  child: Row(
+                    children: [
+                      bigWord(leftWord),
+                      const Spacer(),
+                      if (rightWord.isNotEmpty) bigWord(rightWord),
+                    ],
+                  ),
+                ),
+
+              ],
+            );
+          }),
         ),
         // Featured destinations grid below hero (3 columns)
         if (content.featured.length > 1)
           Container(
             width: double.infinity,
-            color: AppColors.background,
             padding: const EdgeInsets.symmetric(vertical: 60),
             child: Center(
               child: ConstrainedBox(
@@ -780,6 +722,163 @@ class _DesktopFeaturedCardState extends State<_DesktopFeaturedCard> {
   }
 }
 
+
+/// Wraps a section so it fades + slides up when it scrolls into view.
+/// Slivers build lazily as they enter the viewport cache, so animating on
+/// first build gives a scroll-reveal effect between sections.
+class _SectionReveal extends StatefulWidget {
+  const _SectionReveal({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SectionReveal> createState() => _SectionRevealState();
+}
+
+class _SectionRevealState extends State<_SectionReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
+  late final Animation<double> _opacity = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOut,
+  );
+  late final Animation<Offset> _offset =
+      Tween<Offset>(
+        begin: const Offset(0, 0.05),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _offset, child: widget.child),
+    );
+  }
+}
+
+/// Numbered list of featured items, right side of the hero.
+class _HeroIndexList extends StatelessWidget {
+  const _HeroIndexList({required this.items, required this.onTap});
+
+  final List<HomeFeatureCard> items;
+  final ValueChanged<HomeFeatureCard> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 320,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            _HeroIndexRow(
+              index: i + 1,
+              title: items[i].title,
+              onTap: () => onTap(items[i]),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroIndexRow extends StatefulWidget {
+  const _HeroIndexRow({
+    required this.index,
+    required this.title,
+    required this.onTap,
+  });
+
+  final int index;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  State<_HeroIndexRow> createState() => _HeroIndexRowState();
+}
+
+class _HeroIndexRowState extends State<_HeroIndexRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = _hovered ? Colors.white : Colors.white.withValues(alpha: 0.8);
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+            ),
+            color: _hovered ? Colors.white.withValues(alpha: 0.04) : null,
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 38,
+                child: Text(
+                  widget.index.toString().padLeft(2, '0'),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              AnimatedSlide(
+                duration: const Duration(milliseconds: 180),
+                offset: Offset(_hovered ? 0.25 : 0, 0),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 16,
+                  color: accent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton();

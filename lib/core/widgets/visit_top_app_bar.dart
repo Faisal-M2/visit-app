@@ -86,7 +86,11 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  void _showRegionPicker(BuildContext context) {
+  void _showRegionPicker(BuildContext context) => showRegionPicker(context);
+
+  /// Opens the region/city picker bottom sheet. Public so other surfaces
+  /// (e.g. the desktop nav bar) can reuse the exact same picker.
+  static void showRegionPicker(BuildContext context) {
     final viewModel = context.read<MainTabsViewModel>();
     showModalBottomSheet<void>(
       context: context,
