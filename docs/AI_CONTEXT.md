@@ -26,6 +26,9 @@ name only. User-facing labels use `Visit Sharqia`.
 | Env | `flutter_dotenv` ^6.0.0 |
 | External links | `url_launcher` ^6.3.1 |
 | Sharing | `share_plus` ^10.1.4 |
+| Map | `flutter_map` ^8.0.0, `latlong2` ^0.9.0 |
+| Geolocation | `geolocator` ^13.0.0 |
+| HTTP (map tiles) | `http` ^1.2.0 |
 
 `shared_preferences` is also listed in `pubspec.yaml`, but the current app cache path
 uses Hive.
@@ -37,6 +40,19 @@ Required local keys:
 ```
 SUPABASE_URL
 SUPABASE_ANON_KEY
+```
+
+Map / import keys (in `.env`):
+```
+GOOGLE_MAPS_API_KEY   # client Maps key used for Places Photo URLs (and the
+                      # optional Google tiles). Restrict it (Places API + app
+                      # domains); see docs/APP_ISSUES.md ISS-026.
+```
+Tooling-only secrets used by `tools/import_google_places.mjs` and Management-API
+upserts (must NOT ship in client builds — see ISS-027):
+```
+SUPABASE_SERVICE_ROLE_KEY
+SUPABASE_ACCESS_TOKEN
 ```
 
 Payment keys are compile-time Dart defines:
@@ -185,6 +201,13 @@ DiscoverItem
 NavigationItem { routeKey, label, title, subtitle, icon }
 HomeContent and nested Home* card/section models
 HomeEventDetail projects HomeFeatureCard/HomeEventCard into a bookable detail page
+
+MapPlace {
+  id, slug, name, category (MapPlaceCategory), region, latitude, longitude,
+  priceFrom, currencyCode, avgVisitMinutes, rating, userRatingCount,
+  imageUrl?, address?, description, startsAt?, tags: List<String>
+}
+MapPlaceCategory enum { cafe, restaurant, hotel, event, attraction, other }
 ```
 
 ## Services
@@ -258,6 +281,17 @@ back to `destinations`, `destination_translations`, and `media_assets` with medi
 roles `hero`, `primary`, and `thumbnail`. Cached destination rows with empty
 `image_url` are rejected so stale broken cards do not persist. Opening hours are
 hydrated from `mobile_destinations.opening_hours` by slug where needed.
+
+### MapPlacesService
+Reads map places from the `mobile_map_places` table (Hive cache key
+`visit_mobile_map_places:locale`, cache-first fallback on network failure). Singleton,
+same pattern as `VisitContentService`. The table is seeded with ~600 real Eastern
+Province places (cafes, restaurants, hotels, attractions, plus a few dummy events)
+imported from Google Places via `tools/import_google_places.mjs`.
+
+### GoogleTilesService
+Builds a Google Map Tiles API tile URL (session token + key from `.env`). Present but
+currently unused — `MapView` uses the dark CartoDB basemap.
 
 ### HomeContentRepository
 `HomeContentRepository.getHomeContent(locale)` returns the composite home feed:
@@ -354,6 +388,16 @@ favoriteHomeCardIds, selectedRating, selectedQuickAccessId
 - `toggle(destination)` persists the favorite and reloads the filtered list.
 - `refresh()` is meant to be called after destination cache updates.
 
+### MapViewModel
+- Loads `MapPlace`s from `MapPlacesService` (cache-first, then network refresh).
+- Holds filter state (categories, region, max budget, max time) and exposes
+  `filteredPlaces`.
+- Holds the trip selection (`selectedPlaceIds`) and exposes `selectedPlaces`,
+  `selectedCount`, `tripBudget`, `tripMinutes` — the estimate is computed from the
+  selected trip, not the filtered set.
+- `locateUser()` resolves the device location via `geolocator` (permission flow +
+  graceful errors).
+
 ### AiConciergeViewModel
 - Starts with a static Visit Sharqia assistant greeting.
 - `sendMessage(text)` calls Supabase RPC `ai_concierge_message(p_message, p_locale)`.
@@ -399,7 +443,8 @@ Created inside `MoyasarCheckoutView`.
 - Builds a `PageView` and custom bottom nav from CMS navigation.
 
 Bottom nav behavior:
-- CMS routes `map`, `ai_concierge`, `ai-concierge`, and `concierge` are hidden.
+- CMS routes `ai_concierge`, `ai-concierge`, and `concierge` are hidden. The `map`
+  route is now active and renders `MapView`.
 - Remaining CMS items are reversed so Home appears on the left.
 - A local My Tickets nav item is appended if CMS does not provide
   `tickets`/`ticket`/`booking`/`my_tickets`/`my-tickets`.
@@ -411,6 +456,7 @@ Bottom nav behavior:
 Page mapping:
 ```
 home -> HomeView
+map -> MapView
 favorites / favourites -> FavoritesView
 scanner -> TicketScannerRoleView
 tickets / ticket / booking / my_tickets / my-tickets -> SafeArea(child: TicketWalletView())
@@ -484,6 +530,32 @@ Pushed from the top app bar.
 - Guests see a sign-in/create-account prompt.
 - Authenticated users see avatar/name/email, embedded `TicketWalletBody`, settings rows,
   sign out, and delete account.
+
+### MapView
+Interactive map of the Eastern Province (`lib/features/map/`). Renders places from the
+`mobile_map_places` table on a dark `flutter_map` basemap (CartoDB dark tiles + a faint
+app-colored tint overlay; camera constrained to the region, `minZoom` 8 to avoid the
+world-render freeze). Features:
+- Each place is its own marker: a tiny category-coloured dot when zoomed out, expanding
+  into a full circle with the place photo when zoomed in (`_PlaceDotsLayer` self-culls to
+  the viewport for performance). Photos come from the Google Places Photo endpoint stored
+  in `image_url`.
+- Tapping the top-left count pill opens `MapPlacesListSheet` (a Google-Maps-style list
+  with two tabs: Results and Trip).
+- Filters (`MapFilterSheet`): category, area, budget-per-place, time-per-place.
+- Trip selection: users add/remove places ("Add to trip"); the bottom estimate bar shows
+  the selected trip's place count, estimated budget, and time (NOT the filtered totals).
+  Selected places get a gold ring + check badge.
+- Crowd heatmap toggle (🔥): a custom `MapHeatmapLayer` painting a brand-magenta glow
+  weighted by Google review count × a time-of-day curve (a popularity proxy, not live
+  people).
+- Per-place actions: "Uber" (deep link with dropoff pre-set, incl. `formatted_address`)
+  and "Directions" (Google Maps directions URL). My-location button uses `geolocator`.
+- Fully localized via the `map.*` keys in `en.json`/`ar.json`; region names reuse
+  `regions.*`.
+
+`GoogleTilesService` exists to fetch Google Map Tiles (Map Tiles API) but is currently
+unused — the map intentionally uses the dark CartoDB basemap.
 
 ### FavoritesView
 Shows persisted favorite destinations resolved from cached destination content.
@@ -667,10 +739,34 @@ Scanner staff path
 - `SplashView` exists but is not currently wired as `MaterialApp.home`.
 - `TicketScannerView` is reachable through the scanner-role surface, not the normal
   visitor wallet.
-- CMS `map` and AI concierge routes are intentionally hidden from bottom nav.
+- AI concierge route is intentionally hidden from bottom nav (the `map` route is now
+  active → `MapView`).
 - Only the default Flutter widget test exists; no meaningful automated coverage.
+- Security items for the map/Google key and the bundled service-role key are tracked in
+  `docs/APP_ISSUES.md` (ISS-026/027/028): the Google Maps key is shipped to clients and
+  was briefly leaked to git history — mitigated by key restriction (decision: restrict,
+  not rotate); the Supabase service-role key is bundled in `.env` and must be removed
+  before any public release.
 
 ## Recent Changes
+
+### 2026-06-06
+- Added the **interactive map** feature (`lib/features/map/`): `MapView`, `MapViewModel`,
+  `MapPlacesService`, `MapPlace`/`MapPlaceCategory`, and widgets
+  (`map_category_style`, `map_filter_sheet`, `map_places_list_sheet`,
+  `map_heatmap_layer`). Built on `flutter_map` + `latlong2`, with `geolocator` for
+  user location and `http` for the (currently unused) Google tiles service.
+- New Supabase table `mobile_map_places` (migration
+  `20260605000000_map_places.sql`, later `ALTER`ed to add `user_rating_count`),
+  seeded with ~600 real Eastern Province places imported from Google Places API via
+  `tools/import_google_places.mjs`.
+- Map capabilities: per-place dots that expand into photo circles on zoom; category /
+  area / budget / time filters; a Google-Maps-style results+trip list; **trip
+  selection** with a budget/time estimate based on selected places; a brand-magenta
+  **crowd heatmap** (popularity × time-of-day proxy); per-place **Uber** and **Google
+  Maps Directions** deep links; full English/Arabic localization under `map.*`.
+- The `map` bottom-nav route is now active (was hidden).
+- Added platform location permissions (Android manifest, iOS `Info.plist`).
 
 ### 2026-05-31
 - Root app startup currently goes directly to `MainTabsView`; `SplashView` remains in
