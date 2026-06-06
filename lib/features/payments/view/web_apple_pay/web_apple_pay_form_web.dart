@@ -137,7 +137,24 @@ class _WebApplePayFormState extends State<WebApplePayForm> {
   }
 
   void _onFailure(JSAny message) {
-    widget.onFailure(message.dartify()?.toString() ?? 'Payment failed.');
+    widget.onFailure(_describeFailure(message));
+  }
+
+  /// Extracts a readable reason from whatever moyasar.js hands to `on_failure`
+  /// (a string, an Error-like object, or an opaque JS object) — never leaking a
+  /// raw `Instance of 'Response'`-style toString to the user.
+  String _describeFailure(JSAny? message) {
+    final dynamic value = message?.dartify();
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+    if (value is Map) {
+      for (final key in const ['message', 'error', 'description', 'type']) {
+        final candidate = value[key];
+        if (candidate is String && candidate.trim().isNotEmpty) {
+          return candidate.trim();
+        }
+      }
+    }
+    return 'Payment failed. Please try again.';
   }
 
   String _readString(JSObject obj, String key) {

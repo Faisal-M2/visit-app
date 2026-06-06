@@ -19,6 +19,7 @@ import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
+import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/map/view/map_view.dart';
@@ -87,6 +88,18 @@ class _MainTabsViewState extends State<MainTabsView>
     return navItems[currentIndex].routeKey.toLowerCase() == 'map';
   }
 
+  /// Reloads favorites whenever the Favorites tab becomes active, so the list
+  /// reflects changes made on other screens (and a now-warm destination cache).
+  void _refreshFavoritesIfNeeded(List<NavigationItem> navItems, int index) {
+    if (index < 0 || index >= navItems.length) return;
+    final key = navItems[index].routeKey.toLowerCase();
+    if (key == 'favorites' || key == 'favourites') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.read<FavoritesViewModel>().refresh();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MainTabsViewModel>();
@@ -136,7 +149,10 @@ class _MainTabsViewState extends State<MainTabsView>
               child: PageView(
                 controller: viewModel.pageController,
                 physics: const NeverScrollableScrollPhysics(),
-                onPageChanged: viewModel.onPageChanged,
+                onPageChanged: (i) {
+                  viewModel.onPageChanged(i);
+                  _refreshFavoritesIfNeeded(navItems, i);
+                },
                 children: _buildPages(navItems, desktopTopInset: 72),
               ),
             ),
@@ -175,7 +191,10 @@ class _MainTabsViewState extends State<MainTabsView>
           PageView(
             controller: viewModel.pageController,
             physics: const NeverScrollableScrollPhysics(),
-            onPageChanged: viewModel.onPageChanged,
+            onPageChanged: (i) {
+              viewModel.onPageChanged(i);
+              _refreshFavoritesIfNeeded(navItems, i);
+            },
             children: _buildPages(navItems),
           ),
           if (!isMapTab)

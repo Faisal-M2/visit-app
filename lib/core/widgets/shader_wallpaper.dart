@@ -42,7 +42,7 @@ class ShaderWallpaper extends StatefulWidget {
 }
 
 class _ShaderWallpaperState extends State<ShaderWallpaper>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   ui.FragmentShader? _shader;
   late final Ticker _ticker;
 
@@ -59,22 +59,49 @@ class _ShaderWallpaperState extends State<ShaderWallpaper>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadShader();
     _ticker = createTicker((elapsed) {
       _time.value = elapsed.inMicroseconds / 1e6;
     })..start();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Returning from another app can invalidate the GPU shader (it would
+      // otherwise paint nothing → a white screen). Recreate it and resume the
+      // animation.
+      if (!_ticker.isActive) _ticker.start();
+      _loadShader();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.inactive) {
+      if (_ticker.isActive) _ticker.stop();
+    }
+  }
+
   Future<void> _loadShader() async {
-    final index = widget.variant.clamp(0, ShaderWallpaper.assets.length - 1);
-    final program = await ui.FragmentProgram.fromAsset(
-      ShaderWallpaper.assets[index],
-    );
-    if (!mounted) return;
-    setState(() {
-      _shader?.dispose();
-      _shader = program.fragmentShader();
-    });
+    try {
+      final index = widget.variant.clamp(0, ShaderWallpaper.assets.length - 1);
+      final program = await ui.FragmentProgram.fromAsset(
+        ShaderWallpaper.assets[index],
+      );
+      if (!mounted) return;
+      setState(() {
+        _shader?.dispose();
+        _shader = program.fragmentShader();
+      });
+    } catch (e) {
+      // Never leave the screen blank if the shader fails to (re)compile —
+      // fall back to the themed gradient (handled by a null shader in build).
+      debugPrint('ShaderWallpaper load failed: $e');
+      if (!mounted) return;
+      setState(() {
+        _shader?.dispose();
+        _shader = null;
+      });
+    }
   }
 
   @override
@@ -87,6 +114,7 @@ class _ShaderWallpaperState extends State<ShaderWallpaper>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _shader?.dispose();
     _time.dispose();

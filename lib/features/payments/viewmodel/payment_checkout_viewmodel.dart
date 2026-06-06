@@ -158,17 +158,19 @@ class PaymentCheckoutViewModel extends BaseViewModel {
   }
 
   String _extractMessage(dynamic result) {
+    // Only ever surface real String messages — never an object's toString
+    // (which would show "Instance of 'Response'" etc. to the user).
     try {
       final dynamic sourceMessage = result?.source?.message;
-      if (sourceMessage != null && sourceMessage.toString().trim().isNotEmpty) {
-        return sourceMessage.toString();
+      if (sourceMessage is String && sourceMessage.trim().isNotEmpty) {
+        return sourceMessage.trim();
       }
     } catch (_) {}
 
     try {
       final dynamic message = result?.message;
-      if (message != null && message.toString().trim().isNotEmpty) {
-        return message.toString();
+      if (message is String && message.trim().isNotEmpty) {
+        return message.trim();
       }
     } catch (_) {}
 

@@ -20,9 +20,27 @@ class FavoritesViewModel extends BaseViewModel {
   List<Destination> get favoriteDestinations => _favoriteDestinations;
   bool get isEmpty => _favoriteDestinations.isEmpty;
 
-  void _load() {
-    final ids = _favoritesService.favoriteIds;
-    final all = _contentService.getCachedDestinations();
+  Future<void> _load() async {
+    final ids = _favoritesService.favoriteIds.toSet();
+    if (ids.isEmpty) {
+      _favoriteDestinations = [];
+      notifyListeners();
+      return;
+    }
+
+    var all = _contentService.getCachedDestinations();
+    // If the cache is cold or doesn't cover every favorited id (e.g. favorited
+    // from a page whose destination wasn't cached yet), fetch from the backend
+    // so the favorites list is always complete.
+    final covered = ids.every((id) => all.any((d) => d.id == id));
+    if (all.isEmpty || !covered) {
+      try {
+        all = await _contentService.getDestinations();
+      } catch (_) {
+        // Keep whatever is cached if the network fetch fails.
+      }
+    }
+
     _favoriteDestinations = all.where((d) => ids.contains(d.id)).toList();
     notifyListeners();
   }
@@ -32,9 +50,10 @@ class FavoritesViewModel extends BaseViewModel {
 
   Future<void> toggle(Destination destination) async {
     await _favoritesService.toggle(destination.id);
-    _load();
+    await _load();
   }
 
-  /// Called from outside (e.g. after home refreshes destinations) to sync.
-  void refresh() => _load();
+  /// Called when the Favorites tab is opened (and after home refreshes
+  /// destinations) so the list always reflects the latest favorites.
+  Future<void> refresh() => _load();
 }
