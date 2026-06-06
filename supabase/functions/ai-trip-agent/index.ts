@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk@0.69.0";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -28,11 +29,11 @@ type CandidatePlace = {
   description: string;
 };
 
-type GeminiResult = {
-  reply: string;
+type AgentResult = {
+  reply?: string;
   title?: string;
   subtitle?: string;
-  stopIds: string[];
+  stopIds?: string[];
 };
 
 // ── CORS headers (same block as verify-moyasar-payment) ───────────────────
@@ -73,9 +74,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const geminiKey = Deno.env.get("GEMINI_API_KEY");
-    if (!geminiKey) {
-      return jsonResponse({ error: "Missing GEMINI_API_KEY" }, 500);
+    const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!anthropicKey) {
+      return jsonResponse({ error: "Missing ANTHROPIC_API_KEY" }, 500);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -146,7 +147,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // ── Build Gemini prompt ────────────────────────────────────────────────
+    // ── Build the model prompt ─────────────────────────────────────────────
 
     const candidateJson = candidates.map((p) => ({
       id: p.id,
@@ -193,8 +194,6 @@ Deno.serve(async (req) => {
       "keep stops geographically sensible. Reply in the user's locale language (" + locale + ").";
 
     const prompt = [
-      systemInstruction,
-      "",
       budgetHint,
       regionsHint,
       interestsHint,
@@ -204,58 +203,68 @@ Deno.serve(async (req) => {
       "",
       "Candidate places (JSON):",
       JSON.stringify(candidateJson, null, 2),
+      "",
+      "Call the propose_trip tool with your chosen stops.",
     ].filter(Boolean).join("\n");
 
-    // ── Call Gemini ────────────────────────────────────────────────────────
+    // ── Call Claude (forced tool use guarantees a structured result) ─────────
 
-    const geminiUrl =
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`;
+    const client = new Anthropic({ apiKey: anthropicKey });
 
-    const geminiBody = {
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "OBJECT",
-          properties: {
-            reply: { type: "STRING" },
-            title: { type: "STRING" },
-            subtitle: { type: "STRING" },
-            stopIds: {
-              type: "ARRAY",
-              items: { type: "STRING" },
+    let parsed: AgentResult;
+    try {
+      const aiRes = await client.messages.create({
+        model: "claude-haiku-4-5",
+        max_tokens: 1024,
+        system: systemInstruction,
+        tools: [
+          {
+            name: "propose_trip",
+            description:
+              "Return the proposed day trip. Choose stopIds ONLY from the " +
+              "provided candidate place ids.",
+            input_schema: {
+              type: "object",
+              properties: {
+                reply: {
+                  type: "string",
+                  description:
+                    "A short, friendly message to the user in their locale " +
+                    "explaining the trip.",
+                },
+                title: {
+                  type: "string",
+                  description: "A short trip title, e.g. 'Khobar Foodie Evening'.",
+                },
+                subtitle: {
+                  type: "string",
+                  description: "One-line description of the vibe.",
+                },
+                stopIds: {
+                  type: "array",
+                  items: { type: "string" },
+                  description:
+                    "3–6 place ids, in suggested visiting order, chosen ONLY " +
+                    "from the candidate ids.",
+                },
+              },
+              required: ["reply", "title", "subtitle", "stopIds"],
             },
           },
-          required: ["reply", "stopIds"],
-        },
-      },
-    };
+        ],
+        tool_choice: { type: "tool", name: "propose_trip" },
+        messages: [{ role: "user", content: prompt }],
+      });
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(geminiBody),
-    });
-
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      console.error("Gemini API error", geminiRes.status, errText);
-      return jsonResponse(
-        { error: `Gemini API error: ${geminiRes.status}`, detail: errText },
-        502,
-      );
-    }
-
-    const geminiData = await geminiRes.json();
-
-    let parsed: GeminiResult;
-    try {
-      const rawText: string =
-        geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
-      parsed = JSON.parse(rawText) as GeminiResult;
-    } catch {
-      console.error("Failed to parse Gemini JSON response", geminiData);
-      return jsonResponse({ error: "Invalid response from Gemini" }, 502);
+      const toolBlock = aiRes.content.find((b) => b.type === "tool_use");
+      parsed = (toolBlock && "input" in toolBlock
+        ? toolBlock.input
+        : {}) as AgentResult;
+    } catch (error) {
+      // Full error is logged server-side; the client only needs a generic
+      // message (it falls back to the on-device matcher anyway).
+      console.error("Anthropic API error", error);
+      return jsonResponse({ error: "AI provider error" }, 502);
     }
 
     // Validate stopIds against the candidate set to drop hallucinated ids.

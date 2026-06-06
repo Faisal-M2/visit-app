@@ -1,36 +1,36 @@
 # AI Trip Agent — Deploy Guide
 
-The AI Trip Agent is a Supabase Edge Function that calls Google Gemini to
-suggest a personalized day trip from real places in the `mobile_map_places`
-table. The Flutter app falls back to the on-device `TripMatchingService` if
-the function is absent or returns an error.
+The AI Trip Agent is a Supabase Edge Function that calls Anthropic's Claude
+(model `claude-haiku-4-5`) to suggest a personalized day trip from real places
+in the `mobile_map_places` table. The Flutter app falls back to the on-device
+`TripMatchingService` if the function is absent or returns an error.
 
 ---
 
-## 1. Get a Gemini API Key
+## 1. Get an Anthropic API Key
 
-1. Open [Google AI Studio](https://aistudio.google.com).
-2. Sign in with a Google account.
-3. Click **Get API key** → **Create API key**.
-4. Copy the key — you will need it in step 2.
+1. Open the [Anthropic Console](https://console.anthropic.com).
+2. Sign in (or sign up), then add a payment method / credits under **Billing**
+   — billing is self-serve, no Google Cloud project linking required.
+3. Go to **API keys** → **Create Key** and copy it (starts with `sk-ant-`).
 
-> **Note:** This function uses the **generativelanguage.googleapis.com**
-> (AI Studio) endpoint. If you prefer a Vertex AI endpoint instead, that
-> requires OAuth 2.0 service-account credentials and a different base URL.
-> The AI Studio key is simpler for development and most production workloads.
+> **Note:** This function uses the Anthropic Messages API via the official
+> `@anthropic-ai/sdk`. Structured output is guaranteed with **forced tool use**
+> (`tool_choice` → `propose_trip`), so the model always returns a clean
+> `{reply, title, subtitle, stopIds}` object.
 
 ---
 
 ## 2. Set Secrets
 
 ```bash
-# Required: Gemini API key
-supabase secrets set GEMINI_API_KEY=AIza...
+# Required: Anthropic API key
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-... --project-ref <your-ref>
 
 # These are usually already set automatically for Supabase Edge Functions:
 # SUPABASE_URL and SUPABASE_ANON_KEY
 # Verify they exist with:
-supabase secrets list
+supabase secrets list --project-ref <your-ref>
 ```
 
 ---
@@ -95,11 +95,13 @@ are filtered out server-side.
 
 ---
 
-## 5. Gemini Model
+## 5. Model
 
-The function uses **`gemini-2.5-flash`** with `responseMimeType:
-"application/json"` and a structured `responseSchema` so the output is always
-valid JSON (reply, title, subtitle, stopIds).
+The function uses **`claude-haiku-4-5`** (fast + cost-effective) with **forced
+tool use** — `tool_choice` pins the `propose_trip` tool, so Claude's response
+is always a validated `{reply, title, subtitle, stopIds}` object (no JSON-string
+parsing, no schema drift). To switch models, change the `model` string in
+`supabase/functions/ai-trip-agent/index.ts`.
 
 ---
 
