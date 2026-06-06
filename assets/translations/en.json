@@ -45,7 +45,14 @@
       "show": "Show {count} places",
       "noMatch": "No places match"
     },
-    "listNoMatch": "No places match your filters."
+    "listNoMatch": "No places match your filters.",
+    "addToTrip": "Add to trip",
+    "removeFromTrip": "Remove from trip",
+    "myTrip": "My trip",
+    "clear": "Clear",
+    "tabResults": "Results",
+    "tabTrip": "Trip ({count})",
+    "tripEmpty": "No places in your trip yet. Tap a place and add it."
   },
   "brand": {
     "word": "Visit"

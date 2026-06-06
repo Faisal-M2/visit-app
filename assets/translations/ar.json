@@ -45,7 +45,14 @@
       "show": "عرض {count} مكان",
       "noMatch": "لا توجد أماكن مطابقة"
     },
-    "listNoMatch": "لا توجد أماكن مطابقة لبحثك."
+    "listNoMatch": "لا توجد أماكن مطابقة لبحثك.",
+    "addToTrip": "أضِف إلى الرحلة",
+    "removeFromTrip": "إزالة من الرحلة",
+    "myTrip": "رحلتي",
+    "clear": "مسح",
+    "tabResults": "النتائج",
+    "tabTrip": "الرحلة ({count})",
+    "tripEmpty": "لا توجد أماكن في رحلتك بعد. اختر مكانًا وأضِفه."
   },
   "brand": {
     "word": "Visit"

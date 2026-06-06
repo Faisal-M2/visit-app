@@ -7,30 +7,51 @@ import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
 
-/// A draggable list of the places currently shown on the map — like the
-/// results list Google Maps shows when you tap a category. Stays in sync
-/// with the active filters (it watches the view model).
-class MapPlacesListSheet extends StatelessWidget {
-  const MapPlacesListSheet({super.key, required this.onPlaceTap});
+/// A draggable list of places — like the results list Google Maps shows when
+/// you tap a category. Has two tabs: all current results, or just the places
+/// the user added to their trip. Stays in sync with the view model.
+class MapPlacesListSheet extends StatefulWidget {
+  const MapPlacesListSheet({
+    super.key,
+    required this.onPlaceTap,
+    this.showSelected = false,
+  });
 
   /// Called when a row is tapped (after the sheet closes).
   final ValueChanged<MapPlace> onPlaceTap;
 
+  /// Whether to open on the "Trip" tab instead of "Results".
+  final bool showSelected;
+
   static Future<void> show(
     BuildContext context, {
     required ValueChanged<MapPlace> onPlaceTap,
+    bool showSelected = false,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => MapPlacesListSheet(onPlaceTap: onPlaceTap),
+      builder: (_) => MapPlacesListSheet(
+        onPlaceTap: onPlaceTap,
+        showSelected: showSelected,
+      ),
     );
   }
 
   @override
+  State<MapPlacesListSheet> createState() => _MapPlacesListSheetState();
+}
+
+class _MapPlacesListSheetState extends State<MapPlacesListSheet> {
+  late bool _showSelected = widget.showSelected;
+
+  @override
   Widget build(BuildContext context) {
-    final places = context.watch<MapViewModel>().filteredPlaces;
+    final viewModel = context.watch<MapViewModel>();
+    final places = _showSelected
+        ? viewModel.selectedPlaces
+        : viewModel.filteredPlaces;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -55,26 +76,28 @@ class MapPlacesListSheet extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+                padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.place_rounded,
-                      size: 20,
-                      color: AppColors.gold,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      context.t('map.places', namedArgs: {
-                        'count': '${places.length}',
-                      }),
-                      style: const TextStyle(
-                        color: AppColors.primaryText,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          _Tab(
+                            label: context.t('map.tabResults'),
+                            selected: !_showSelected,
+                            onTap: () => setState(() => _showSelected = false),
+                          ),
+                          const SizedBox(width: 8),
+                          _Tab(
+                            label: context.t('map.tabTrip', namedArgs: {
+                              'count': '${viewModel.selectedCount}',
+                            }),
+                            selected: _showSelected,
+                            onTap: () => setState(() => _showSelected = true),
+                          ),
+                        ],
                       ),
                     ),
-                    const Spacer(),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(
@@ -88,7 +111,7 @@ class MapPlacesListSheet extends StatelessWidget {
               const Divider(height: 1, color: AppColors.border),
               Expanded(
                 child: places.isEmpty
-                    ? const _EmptyState()
+                    ? _EmptyState(showSelected: _showSelected)
                     : ListView.separated(
                         controller: scrollController,
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -102,9 +125,12 @@ class MapPlacesListSheet extends StatelessWidget {
                           final place = places[index];
                           return _PlaceRow(
                             place: place,
+                            selected: viewModel.isSelected(place),
+                            onToggleSelect: () =>
+                                viewModel.toggleSelected(place),
                             onTap: () {
                               Navigator.of(context).pop();
-                              onPlaceTap(place);
+                              widget.onPlaceTap(place);
                             },
                           );
                         },
@@ -118,10 +144,57 @@ class MapPlacesListSheet extends StatelessWidget {
   }
 }
 
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.fuchsia.withValues(alpha: 0.16)
+              : AppColors.background,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.fuchsia : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? AppColors.primaryText : AppColors.secondaryText,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PlaceRow extends StatelessWidget {
-  const _PlaceRow({required this.place, required this.onTap});
+  const _PlaceRow({
+    required this.place,
+    required this.selected,
+    required this.onToggleSelect,
+    required this.onTap,
+  });
 
   final MapPlace place;
+  final bool selected;
+  final VoidCallback onToggleSelect;
   final VoidCallback onTap;
 
   @override
@@ -240,6 +313,16 @@ class _PlaceRow extends StatelessWidget {
                 ),
               ],
             ),
+            // Add/remove this place from the trip.
+            IconButton(
+              onPressed: onToggleSelect,
+              icon: Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.add_circle_outline_rounded,
+                color: selected ? AppColors.gold : AppColors.secondaryText,
+              ),
+            ),
           ],
         ),
       ),
@@ -249,7 +332,9 @@ class _PlaceRow extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+  const _EmptyState({required this.showSelected});
+
+  final bool showSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -259,14 +344,17 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.search_off_rounded,
+            Icon(
+              showSelected
+                  ? Icons.luggage_outlined
+                  : Icons.search_off_rounded,
               size: 44,
               color: AppColors.mutedText,
             ),
             const SizedBox(height: 12),
             Text(
-              context.t('map.listNoMatch'),
+              context.t(showSelected ? 'map.tripEmpty' : 'map.listNoMatch'),
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.secondaryText,
                 fontSize: 14,

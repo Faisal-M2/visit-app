@@ -149,6 +149,7 @@ class _MapViewState extends State<MapView> {
             // Self-culls to the viewport so hundreds of dots stay fast.
             _PlaceDotsLayer(
               places: places,
+              selectedIds: viewModel.selectedPlaceIds,
               onTap: (place) => _showPlaceSheet(context, place),
             ),
             if (viewModel.userLocation != null)
@@ -177,7 +178,7 @@ class _MapViewState extends State<MapView> {
         // Action buttons (bottom-right): fit to results, locate me, filters.
         Positioned(
           right: 16,
-          bottom: viewModel.hasActiveFilters ? 96 : 24,
+          bottom: viewModel.hasSelection ? 96 : 24,
           child: SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -213,17 +214,20 @@ class _MapViewState extends State<MapView> {
           ),
         ),
 
-        // Live estimate bar (only when filters are active).
-        if (viewModel.hasActiveFilters)
+        // Trip estimate bar — based on the places the user selected, not the
+        // filtered results. Tap to review the trip; X to clear it.
+        if (viewModel.hasSelection)
           Positioned(
             left: 12,
             right: 12,
             bottom: 16,
             child: SafeArea(
               child: _EstimateBar(
-                count: places.length,
-                budget: viewModel.estimatedBudget,
-                minutes: viewModel.estimatedMinutes,
+                count: viewModel.selectedCount,
+                budget: viewModel.tripBudget,
+                minutes: viewModel.tripMinutes,
+                onTap: () => _openPlacesList(showSelected: true),
+                onClear: viewModel.clearSelection,
               ),
             ),
           ),
@@ -244,9 +248,10 @@ class _MapViewState extends State<MapView> {
     }
   }
 
-  void _openPlacesList() {
+  void _openPlacesList({bool showSelected = false}) {
     MapPlacesListSheet.show(
       context,
+      showSelected: showSelected,
       onPlaceTap: (place) {
         _controller.move(LatLng(place.latitude, place.longitude), 15);
         _showPlaceSheet(context, place);
@@ -271,9 +276,14 @@ class _MapViewState extends State<MapView> {
 /// small category dot when zoomed out and the full circle when zoomed in.
 /// Rebuilds on camera change because it reads [MapCamera.of].
 class _PlaceDotsLayer extends StatelessWidget {
-  const _PlaceDotsLayer({required this.places, required this.onTap});
+  const _PlaceDotsLayer({
+    required this.places,
+    required this.selectedIds,
+    required this.onTap,
+  });
 
   final List<MapPlace> places;
+  final Set<String> selectedIds;
   final void Function(MapPlace) onTap;
 
   // Zoom at/above which a place becomes its full photo circle.
@@ -295,16 +305,22 @@ class _PlaceDotsLayer extends StatelessWidget {
     for (final place in places) {
       final point = LatLng(place.latitude, place.longitude);
       if (!bounds.contains(point)) continue;
+      final selected = selectedIds.contains(place.id);
       markers.add(
         Marker(
           point: point,
           width: detailed ? 40 : dotSize,
           height: detailed ? 40 : dotSize,
           child: detailed
-              ? _PlaceMarker(place: place, onTap: () => onTap(place))
+              ? _PlaceMarker(
+                  place: place,
+                  selected: selected,
+                  onTap: () => onTap(place),
+                )
               : _PlaceDot(
                   category: place.category,
                   size: dotSize,
+                  selected: selected,
                   onTap: () => onTap(place),
                 ),
         ),
@@ -318,11 +334,13 @@ class _PlaceDot extends StatelessWidget {
   const _PlaceDot({
     required this.category,
     required this.size,
+    required this.selected,
     required this.onTap,
   });
 
   final MapPlaceCategory category;
   final double size;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
@@ -332,10 +350,12 @@ class _PlaceDot extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: style.color,
+          color: selected ? AppColors.gold : style.color,
           shape: BoxShape.circle,
-          // Thin border only when the dot is big enough to show it.
-          border: size >= 9
+          // Gold ring marks a selected (trip) place; thin white ring otherwise.
+          border: selected
+              ? Border.all(color: AppColors.gold, width: 2)
+              : size >= 9
               ? Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1)
               : null,
         ),
@@ -345,9 +365,14 @@ class _PlaceDot extends StatelessWidget {
 }
 
 class _PlaceMarker extends StatelessWidget {
-  const _PlaceMarker({required this.place, required this.onTap});
+  const _PlaceMarker({
+    required this.place,
+    required this.selected,
+    required this.onTap,
+  });
 
   final MapPlace place;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
@@ -356,32 +381,64 @@ class _PlaceMarker extends StatelessWidget {
     final hasImage = place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: style.color,
-          shape: BoxShape.circle,
-          // Coloured ring keeps categories distinguishable even with a photo.
-          border: Border.all(color: style.color, width: 2.5),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: style.color,
+              shape: BoxShape.circle,
+              // Gold ring when the place is in the trip, else the category ring.
+              border: Border.all(
+                color: selected ? AppColors.gold : style.color,
+                width: selected ? 3 : 2.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: ClipOval(
-          child: hasImage
-              ? Image.network(
-                  place.imageUrl!,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.low,
-                  webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                  errorBuilder: (_, _, _) => _IconFallback(style: style),
-                )
-              : _IconFallback(style: style),
-        ),
+            child: ClipOval(
+              child: hasImage
+                  ? Image.network(
+                      place.imageUrl!,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.low,
+                      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                      errorBuilder: (_, _, _) => _IconFallback(style: style),
+                    )
+                  : _IconFallback(style: style),
+            ),
+          ),
+          if (selected)
+            const Positioned(
+              right: -2,
+              top: -2,
+              child: _SelectedBadge(),
+            ),
+        ],
       ),
+    );
+  }
+}
+
+class _SelectedBadge extends StatelessWidget {
+  const _SelectedBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        color: AppColors.gold,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: const Icon(Icons.check, size: 10, color: Colors.white),
     );
   }
 }
@@ -581,50 +638,68 @@ class _EstimateBar extends StatelessWidget {
     required this.count,
     required this.budget,
     required this.minutes,
+    required this.onTap,
+    required this.onClear,
   });
 
   final int count;
   final double budget;
   final int minutes;
+  final VoidCallback onTap;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.96),
+    return Material(
+      color: AppColors.surface.withValues(alpha: 0.96),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _EstimateItem(
-            icon: Icons.place_rounded,
-            label: context.t('map.estPlaces'),
-            value: '$count',
+          child: Row(
+            children: [
+              _EstimateItem(
+                icon: Icons.place_rounded,
+                label: context.t('map.myTrip'),
+                value: '$count',
+              ),
+              _divider(),
+              _EstimateItem(
+                icon: Icons.payments_outlined,
+                label: context.t('map.estBudget'),
+                value: count == 0 ? '—' : '~${budget.toStringAsFixed(0)} SAR',
+              ),
+              _divider(),
+              _EstimateItem(
+                icon: Icons.schedule_rounded,
+                label: context.t('map.estTime'),
+                value: count == 0 ? '—' : formatVisitDuration(context, minutes),
+              ),
+              IconButton(
+                onPressed: onClear,
+                tooltip: context.t('map.clear'),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: AppColors.secondaryText,
+                  size: 20,
+                ),
+              ),
+            ],
           ),
-          _divider(),
-          _EstimateItem(
-            icon: Icons.payments_outlined,
-            label: context.t('map.estBudget'),
-            value: count == 0 ? '—' : '~${budget.toStringAsFixed(0)} SAR',
-          ),
-          _divider(),
-          _EstimateItem(
-            icon: Icons.schedule_rounded,
-            label: context.t('map.estTime'),
-            value: count == 0
-                ? '—'
-                : formatVisitDuration(context, minutes),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -695,6 +770,7 @@ class _PlaceDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(place.category);
+    final selected = context.watch<MapViewModel>().isSelected(place);
     return SafeArea(
       top: false,
       child: ConstrainedBox(
@@ -827,6 +903,43 @@ class _PlaceDetailSheet extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              // Add / remove this place from the trip the estimate is based on.
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      context.read<MapViewModel>().toggleSelected(place),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: selected
+                        ? AppColors.gold
+                        : AppColors.primaryText,
+                    side: BorderSide(
+                      color: selected ? AppColors.gold : AppColors.border,
+                      width: selected ? 1.5 : 1,
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.add_circle_outline_rounded,
+                    size: 20,
+                  ),
+                  label: Text(
+                    context.t(
+                      selected ? 'map.removeFromTrip' : 'map.addToTrip',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 20),
               Text(

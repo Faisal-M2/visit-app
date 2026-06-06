@@ -96,12 +96,40 @@ class MapViewModel extends BaseViewModel {
     }).toList();
   }
 
-  /// Combined "if you visit them all" estimate for the filtered set.
-  double get estimatedBudget =>
-      filteredPlaces.fold<double>(0, (sum, p) => sum + p.priceFrom);
+  // ── Trip selection ─────────────────────────────────────────
+  // The places the user has picked for their trip. The budget/time estimate
+  // is computed from these, not from every filtered result.
+  final Set<String> _selectedPlaceIds = {};
 
-  int get estimatedMinutes =>
-      filteredPlaces.fold<int>(0, (sum, p) => sum + p.avgVisitMinutes);
+  Set<String> get selectedPlaceIds => _selectedPlaceIds;
+
+  bool isSelected(MapPlace place) => _selectedPlaceIds.contains(place.id);
+
+  /// Selected places, pulled from the full set so the trip survives filtering.
+  List<MapPlace> get selectedPlaces =>
+      _places.where((p) => _selectedPlaceIds.contains(p.id)).toList();
+
+  int get selectedCount => _selectedPlaceIds.length;
+  bool get hasSelection => _selectedPlaceIds.isNotEmpty;
+
+  /// Estimated budget/time for the selected trip.
+  double get tripBudget =>
+      selectedPlaces.fold<double>(0, (sum, p) => sum + p.priceFrom);
+
+  int get tripMinutes =>
+      selectedPlaces.fold<int>(0, (sum, p) => sum + p.avgVisitMinutes);
+
+  void toggleSelected(MapPlace place) {
+    if (!_selectedPlaceIds.add(place.id)) {
+      _selectedPlaceIds.remove(place.id);
+    }
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    _selectedPlaceIds.clear();
+    notifyListeners();
+  }
 
   void toggleCategory(MapPlaceCategory category) {
     if (!_selectedCategories.add(category)) {
