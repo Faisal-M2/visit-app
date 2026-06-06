@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
@@ -115,22 +117,28 @@ class _MainTabsViewState extends State<MainTabsView>
 
     if (isDesktop) {
       return Scaffold(
-        body: Column(
+        body: Stack(
           children: [
-            _DesktopNavBar(
-              brandWord: viewModel.text('brand.word'),
-              locationName: viewModel.text('location.default'),
-              selectedRegion: viewModel.selectedRegion,
-              navItems: navItems,
-              currentIndex: viewModel.currentIndex,
-              onTap: viewModel.onTabTap,
-            ),
-            Expanded(
+            // Content fills the viewport; the glassy nav overlays its top.
+            Positioned.fill(
               child: PageView(
                 controller: viewModel.pageController,
                 physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: viewModel.onPageChanged,
-                children: _buildPages(navItems),
+                children: _buildPages(navItems, desktopTopInset: 72),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: _DesktopNavBar(
+                brandWord: viewModel.text('brand.word'),
+                locationName: viewModel.text('location.default'),
+                selectedRegion: viewModel.selectedRegion,
+                navItems: navItems,
+                currentIndex: viewModel.currentIndex,
+                onTap: viewModel.onTabTap,
               ),
             ),
           ],
@@ -226,10 +234,16 @@ class _MainTabsViewState extends State<MainTabsView>
   }
 
   /// Build one page per nav item in the same order as the server returned them.
-  List<Widget> _buildPages(List<NavigationItem> items) {
+  ///
+  /// On desktop the glassy nav overlays the content, so every page except the
+  /// full-bleed home hero is padded down by [desktopTopInset] to clear it.
+  List<Widget> _buildPages(
+    List<NavigationItem> items, {
+    double desktopTopInset = 0,
+  }) {
     return items.map((item) {
       final key = item.routeKey.toLowerCase();
-      return switch (key) {
+      final page = switch (key) {
         'home' => const HomeView(),
         'favorites' || 'favourites' => const FavoritesView(),
         'scanner' => const TicketScannerRoleView(),
@@ -243,6 +257,13 @@ class _MainTabsViewState extends State<MainTabsView>
         'account' => const SafeArea(child: EssentialsView()),
         _ => _NavPlaceholder(routeKey: item.routeKey),
       };
+      if (desktopTopInset > 0 && key != 'home') {
+        return Padding(
+          padding: EdgeInsets.only(top: desktopTopInset),
+          child: page,
+        );
+      }
+      return page;
     }).toList();
   }
 }
@@ -337,50 +358,29 @@ class _DesktopNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 40),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.92),
-        border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
-        ),
-      ),
-      child: Row(
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          height: 72,
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          decoration: BoxDecoration(
+            color: AppColors.surface.withValues(alpha: 0.55),
+            border: Border(
+              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+          ),
+          child: Row(
         children: [
-          // Left: Logo + brand
+          // Left: Logo + city picker button
           BrandMark(brandWord: brandWord),
-          const SizedBox(width: 10),
-          Text(
-            brandWord.isNotEmpty ? brandWord : 'visit',
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Builder(builder: (ctx) {
-              final label = selectedRegion != null
-                  ? ctx.t(selectedRegion!.translationKey)
-                  : locationName;
-              return Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.gold,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              );
-            }),
-          ),
+          const SizedBox(width: 12),
+          Builder(builder: (ctx) {
+            final label = selectedRegion != null
+                ? ctx.t(selectedRegion!.translationKey)
+                : locationName;
+            return _DesktopCityButton(label: label);
+          }),
           const SizedBox(width: 48),
           // Center: Navigation links
           ...List.generate(navItems.length, (index) {
@@ -439,7 +439,9 @@ class _DesktopNavBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _DesktopProfileButton(),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -493,6 +495,69 @@ class _DesktopNavBar extends StatelessWidget {
     context.read<MainTabsViewModel>().setLocale(locale);
     context.read<HomeViewModel>().setLocale(locale);
     context.read<TicketWalletViewModel>().setLocale(locale);
+  }
+}
+
+/// City/region chip in the desktop nav bar. Tapping opens the same region
+/// picker used on mobile, so the city can be changed from desktop too.
+class _DesktopCityButton extends StatefulWidget {
+  const _DesktopCityButton({required this.label});
+
+  final String label;
+
+  @override
+  State<_DesktopCityButton> createState() => _DesktopCityButtonState();
+}
+
+class _DesktopCityButtonState extends State<_DesktopCityButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => VisitTopAppBar.showRegionPicker(context),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppColors.gold.withValues(alpha: _hovered ? 0.20 : 0.12),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: AppColors.gold.withValues(alpha: _hovered ? 0.45 : 0.0),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.place_outlined,
+                size: 15,
+                color: AppColors.gold,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 16,
+                color: AppColors.gold,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

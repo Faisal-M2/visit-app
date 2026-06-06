@@ -89,6 +89,11 @@ flutter:
     - assets/translations/
     - images/
 
+  shaders:
+    - shaders/wallpaper_plasma.frag
+    - shaders/wallpaper_orbs.frag
+    - shaders/wallpaper_grid.frag
+
   fonts:
     - family: Cairo
       fonts:

@@ -3,6 +3,7 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/perspective_hover_card.dart';
 import 'package:visit_app/core/widgets/section_title.dart';
 import 'package:visit_app/data/models/home_content.dart';
 
@@ -774,7 +775,9 @@ class OfferCardListSection extends StatelessWidget {
         itemCount: items.length,
         crossAxisCount: 3,
         mainAxisExtent: 360,
-        itemBuilder: (context, index) => _OfferCard(item: items[index]),
+        itemBuilder: (context, index) => PerspectiveHoverCard(
+          child: _OfferCard(item: items[index]),
+        ),
       );
     }
     return _HorizontalSection(
@@ -814,7 +817,10 @@ class AttractionCardListSection extends StatelessWidget {
         itemCount: items.length,
         crossAxisCount: 3,
         mainAxisExtent: 350,
-        itemBuilder: (context, index) => _AttractionCard(item: items[index]),
+        itemBuilder: (context, index) => PerspectiveHoverCard(
+          glowColor: const Color(0x66FF2D95),
+          child: _AttractionCard(item: items[index]),
+        ),
       );
     }
     return _HorizontalSection(
