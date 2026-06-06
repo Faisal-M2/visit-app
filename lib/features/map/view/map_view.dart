@@ -272,13 +272,20 @@ class _PlaceDotsLayer extends StatelessWidget {
   final List<MapPlace> places;
   final void Function(MapPlace) onTap;
 
-  static const double _detailZoom = 13.0;
+  // Zoom at/above which a place becomes its full photo circle.
+  static const double _detailZoom = 14.0;
 
   @override
   Widget build(BuildContext context) {
     final camera = MapCamera.of(context);
     final bounds = camera.visibleBounds;
-    final detailed = camera.zoom >= _detailZoom;
+    final zoom = camera.zoom;
+    final detailed = zoom >= _detailZoom;
+
+    // Dot grows with zoom so the region view stays tiny dots (not a blanket
+    // of circles), then becomes the full 40px circle when zoomed in.
+    final t = ((zoom - 8.0) / (_detailZoom - 8.0)).clamp(0.0, 1.0);
+    final dotSize = 5.0 + 8.0 * t; // ~5px at region zoom -> ~13px near detail
 
     final markers = <Marker>[];
     for (final place in places) {
@@ -287,12 +294,13 @@ class _PlaceDotsLayer extends StatelessWidget {
       markers.add(
         Marker(
           point: point,
-          width: detailed ? 40 : 18,
-          height: detailed ? 40 : 18,
+          width: detailed ? 40 : dotSize,
+          height: detailed ? 40 : dotSize,
           child: detailed
               ? _PlaceMarker(place: place, onTap: () => onTap(place))
               : _PlaceDot(
                   category: place.category,
+                  size: dotSize,
                   onTap: () => onTap(place),
                 ),
         ),
@@ -303,9 +311,14 @@ class _PlaceDotsLayer extends StatelessWidget {
 }
 
 class _PlaceDot extends StatelessWidget {
-  const _PlaceDot({required this.category, required this.onTap});
+  const _PlaceDot({
+    required this.category,
+    required this.size,
+    required this.onTap,
+  });
 
   final MapPlaceCategory category;
+  final double size;
   final VoidCallback onTap;
 
   @override
@@ -317,14 +330,10 @@ class _PlaceDot extends StatelessWidget {
         decoration: BoxDecoration(
           color: style.color,
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
-              blurRadius: 3,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          // Thin border only when the dot is big enough to show it.
+          border: size >= 9
+              ? Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1)
+              : null,
         ),
       ),
     );

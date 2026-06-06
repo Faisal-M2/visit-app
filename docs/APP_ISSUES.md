@@ -1,6 +1,6 @@
 # Visit Sharqia App Issues Register
 
-**Last updated:** 2026-05-31  
+**Last updated:** 2026-06-06  
 **Purpose:** Working backlog of current app issues, product gaps, and implementation risks to resolve later.
 
 Severity convention:
@@ -513,3 +513,67 @@ Split home loading into progressive sections. Load critical above-the-fold conte
 
 **Acceptance criteria:**  
 The home screen can render its first visible content quickly without waiting for every home section. Lower sections show their own loading, cached, empty, or error states independently. Large home datasets are limited or paginated so future content growth does not block initial rendering.
+
+## ISS-026: Google Maps API key exposed (git history + shipped to clients)
+
+**Severity:** High  
+**Status:** Open  
+**Area:** Security / Maps / Secrets  
+**Related requirements:** NFR (security)  
+**Evidence:** Commit `fd30151` committed `tools/_b*.json` and `tools/places_data.json` containing the key in Places Photo URLs; GitHub secret scanning flagged it. The key is also read from the bundled `.env` (`GOOGLE_MAPS_API_KEY`) and embedded in every `mobile_map_places.image_url`, so it ships to clients (on web it is downloadable from the asset bundle).
+
+**Description:**  
+The Google Maps/Places API key is exposed in two ways: (1) it was pushed to git history, and (2) it is a *client* key that is shipped to users by design (in the app bundle and in photo URLs). The leaked temp files were removed and gitignored (commit `333a1b6`), but the key remains in history and in shipped builds.
+
+**Impact:**  
+A client key is inherently public, so secrecy is not the protection model. Rotating and re-shipping the same way gains nothing. Unrestricted, the key could be abused to run up Places/Maps billing from any origin.
+
+**Suggested fix (decision: restrict, do not rotate):**  
+- **Application restriction → Websites (HTTP referrers):** add this app and any other app sharing the key — `visitapp.sa/*`, `*.visitapp.sa/*`, plus the other app's domains, plus dev origins (`localhost/*`, `*.vercel.app/*`) as needed.
+- **API restriction:** restrict to the *union of APIs actually used* across the apps sharing the key (not "all APIs"). Referrers can be spoofed, so this is the defense-in-depth layer.
+- **Budget/quota cap:** small daily quota + billing budget alert as a backstop against referrer spoofing.
+- Referrer restriction is **web-only**; iOS/Android need their own platform-restricted keys (see ISS-028). 
+- Optional cleanup: rewrite git history to purge the blobs (force-push) and dismiss the GitHub alert.
+
+**Acceptance criteria:**  
+The key is restricted to the app domains + used APIs, has a budget cap, and cannot be used from other origins. Decision to skip rotation is documented. (Deferred: app is not yet published, so live-abuse risk is low for now.)
+
+## ISS-027: Supabase service-role key is bundled in the app (.env shipped as asset)
+
+**Severity:** Critical  
+**Status:** Open  
+**Area:** Security / Backend / Secrets  
+**Related requirements:** NFR (security)  
+**Evidence:** `pubspec.yaml` lists `.env` under `flutter: assets:`, and `.env` contains `SUPABASE_SERVICE_ROLE_KEY` (and `SUPABASE_ACCESS_TOKEN`). Flutter bundles assets into the build; on web the `.env` asset is publicly downloadable.
+
+**Description:**  
+The Supabase service-role key bypasses all Row Level Security. Shipping it inside the app (especially web, where it is trivially downloadable) would let anyone read/write the entire database.
+
+**Impact:**  
+Full database compromise if a build is released. This is the most serious item here.
+
+**Suggested fix:**  
+Remove `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_ACCESS_TOKEN` from the bundled `.env`. The app should only ever use the **anon** key (`SUPABASE_ANON_KEY`) at runtime, with RLS enforcing access. Keep service-role/PAT only in server-side tooling environments (never in `flutter: assets`). Consider not bundling `.env` at all — inject runtime config via `--dart-define` for the few public values needed.
+
+**Acceptance criteria:**  
+No service-role key or personal access token is present in any shipped build (verify the web build output). The app authenticates with the anon key only.
+
+## ISS-028: Place photo URLs embed the Maps key; no proxy; web-only restriction breaks mobile
+
+**Severity:** Medium  
+**Status:** Open  
+**Area:** Security / Maps / Architecture  
+**Related requirements:** NFR (security, maintainability)  
+**Evidence:** `tools/import_google_places.mjs` builds `image_url` as `https://places.googleapis.com/v1/{photo}/media?...&key=<KEY>`; these URLs are stored in `mobile_map_places.image_url` and rendered by the map markers/sheets.
+
+**Description:**  
+Photos are shown by hot-linking the Places Photo media endpoint with the key in the URL, so the key must ship to clients. A single key supports only one application-restriction type, so a domain (referrer) restriction protects web but blocks iOS/Android, and vice-versa.
+
+**Impact:**  
+Forces the key to be public, complicates multi-platform restriction (needs separate per-platform keys), and ties stored data to a specific key (rotating/replacing the key breaks all stored `image_url`s — fixable with a single SQL `replace()` over `image_url`).
+
+**Suggested fix (the "do it right" option):**  
+Add a small **photo proxy** (Supabase Edge Function) that holds a secret server-side key and returns the image; store proxy URLs in `image_url` instead of Google URLs. Then no Maps key ships to clients, photos work on all platforms, and the in-app key can be locked down or removed. Alternatively, issue separate Android/iOS/web-restricted keys.
+
+**Acceptance criteria:**  
+Place photos load on web, iOS, and Android without shipping a Maps key in client URLs (or with correctly per-platform-restricted keys). Replacing the key does not require re-importing place data.
