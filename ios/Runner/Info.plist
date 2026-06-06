@@ -6,6 +6,11 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used to show where you are on the map and find nearby places.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>careem</string>
+		<string>uber</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Visit Sharqia</string>
 	<key>CFBundleExecutable</key>

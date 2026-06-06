@@ -24,6 +24,11 @@ class MapCategoryStyle {
         Icons.restaurant_rounded,
         'Restaurant',
       ),
+      MapPlaceCategory.hotel => const MapCategoryStyle(
+        AppColors.categoryCyan,
+        Icons.hotel_rounded,
+        'Hotel',
+      ),
       MapPlaceCategory.event => const MapCategoryStyle(
         AppColors.categoryPurple,
         Icons.celebration_rounded,

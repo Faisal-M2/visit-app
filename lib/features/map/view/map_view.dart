@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
@@ -11,6 +11,7 @@ import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/map/widgets/map_filter_sheet.dart';
+import 'package:visit_app/features/map/widgets/map_heatmap_layer.dart';
 import 'package:visit_app/features/map/widgets/map_places_list_sheet.dart';
 
 /// Interactive map of the Eastern Province showing cafes, restaurants,
@@ -45,6 +46,7 @@ class _MapViewState extends State<MapView> {
 
   final MapController _controller = MapController();
   bool _didInitialFit = false;
+  bool _showHeatmap = false;
 
   void _fitTo(List<MapPlace> places) {
     if (places.isEmpty) return;
@@ -119,11 +121,14 @@ class _MapViewState extends State<MapView> {
               panBuffer: 0,
               keepBuffer: 1,
             ),
-            // Single cheap tint overlay (one layer, no per-tile saveLayer)
-            // so the basemap picks up a faint app cast without hurting perf.
+            // Single cheap tint overlay so the dark basemap picks up a faint
+            // app cast without hurting performance.
             const Positioned.fill(
               child: IgnorePointer(child: ColoredBox(color: _mapTint)),
             ),
+            // Snapchat-style crowd heat (popularity × time of day).
+            if (_showHeatmap)
+              MapHeatmapLayer(places: places, now: DateTime.now()),
             // User location: soft accuracy halo + dot.
             if (viewModel.userLocation != null)
               CircleLayer(
@@ -138,31 +143,12 @@ class _MapViewState extends State<MapView> {
                   ),
                 ],
               ),
-            // Clustered place markers — keeps the map fast with hundreds of
-            // pins (only the visible handful load photos when zoomed in).
-            MarkerClusterLayerWidget(
-              options: MarkerClusterLayerOptions(
-                maxClusterRadius: 48,
-                size: const Size(46, 46),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(50),
-                maxZoom: 16,
-                markers: [
-                  for (final place in places)
-                    Marker(
-                      point: LatLng(place.latitude, place.longitude),
-                      width: 40,
-                      height: 40,
-                      child: _PlaceMarker(
-                        place: place,
-                        onTap: () => _showPlaceSheet(context, place),
-                      ),
-                    ),
-                ],
-                builder: (context, markers) => _ClusterBubble(
-                  count: markers.length,
-                ),
-              ),
+            // Every place is its own marker: a small category-coloured dot
+            // when zoomed out, expanding into the full circle when zoomed in.
+            // Self-culls to the viewport so hundreds of dots stay fast.
+            _PlaceDotsLayer(
+              places: places,
+              onTap: (place) => _showPlaceSheet(context, place),
             ),
             if (viewModel.userLocation != null)
               MarkerLayer(
@@ -195,6 +181,13 @@ class _MapViewState extends State<MapView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                _MapActionButton(
+                  icon: Icons.local_fire_department_rounded,
+                  tooltip: _showHeatmap ? 'Show pins' : 'Crowd heatmap',
+                  active: _showHeatmap,
+                  onTap: () => setState(() => _showHeatmap = !_showHeatmap),
+                ),
+                const SizedBox(height: 12),
                 _MapActionButton(
                   icon: Icons.fit_screen_rounded,
                   tooltip: 'Fit to results',
@@ -270,6 +263,74 @@ class _MapViewState extends State<MapView> {
   }
 }
 
+/// Renders one marker per place, culled to the visible viewport. Shows a
+/// small category dot when zoomed out and the full circle when zoomed in.
+/// Rebuilds on camera change because it reads [MapCamera.of].
+class _PlaceDotsLayer extends StatelessWidget {
+  const _PlaceDotsLayer({required this.places, required this.onTap});
+
+  final List<MapPlace> places;
+  final void Function(MapPlace) onTap;
+
+  static const double _detailZoom = 13.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    final bounds = camera.visibleBounds;
+    final detailed = camera.zoom >= _detailZoom;
+
+    final markers = <Marker>[];
+    for (final place in places) {
+      final point = LatLng(place.latitude, place.longitude);
+      if (!bounds.contains(point)) continue;
+      markers.add(
+        Marker(
+          point: point,
+          width: detailed ? 40 : 18,
+          height: detailed ? 40 : 18,
+          child: detailed
+              ? _PlaceMarker(place: place, onTap: () => onTap(place))
+              : _PlaceDot(
+                  category: place.category,
+                  onTap: () => onTap(place),
+                ),
+        ),
+      );
+    }
+    return MarkerLayer(markers: markers);
+  }
+}
+
+class _PlaceDot extends StatelessWidget {
+  const _PlaceDot({required this.category, required this.onTap});
+
+  final MapPlaceCategory category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = MapCategoryStyle.of(category);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: style.color,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.4),
+              blurRadius: 3,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PlaceMarker extends StatelessWidget {
   const _PlaceMarker({required this.place, required this.onTap});
 
@@ -322,39 +383,6 @@ class _IconFallback extends StatelessWidget {
     return ColoredBox(
       color: style.color,
       child: Center(child: Icon(style.icon, size: 20, color: Colors.white)),
-    );
-  }
-}
-
-class _ClusterBubble extends StatelessWidget {
-  const _ClusterBubble({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.fuchsia,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Text(
-        count > 999 ? '999+' : '$count',
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-          fontSize: count > 99 ? 12 : 14,
-        ),
-      ),
     );
   }
 }
@@ -434,22 +462,26 @@ class _MapActionButton extends StatelessWidget {
     required this.tooltip,
     required this.onTap,
     this.busy = false,
+    this.active = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
   final bool busy;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.surface,
+        color: active ? AppColors.fuchsia : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(
+            color: active ? AppColors.fuchsia : AppColors.border,
+          ),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -768,9 +800,92 @@ class _PlaceDetailSheet extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 20),
+          const Text(
+            'Get a ride',
+            style: TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _RideButton(
+                  label: 'Uber',
+                  background: const Color(0xFF000000),
+                  foreground: Colors.white,
+                  onTap: () => _openUber(context),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _RideButton(
+                  label: 'Careem',
+                  background: const Color(0xFF4BB543),
+                  foreground: Colors.white,
+                  onTap: () => _openCareem(context),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
+  }
+
+  // Opens Uber with the dropoff pre-set to this place. The universal link
+  // opens the app if installed, otherwise the Uber web flow.
+  Future<void> _openUber(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final uri = Uri.parse(
+      'https://m.uber.com/ul/?action=setPickup&pickup=my_location'
+      '&dropoff[latitude]=${place.latitude}'
+      '&dropoff[longitude]=${place.longitude}'
+      '&dropoff[nickname]=${Uri.encodeComponent(place.name)}',
+    );
+    await _launchExternal(messenger, uri);
+  }
+
+  // Opens Careem with the dropoff pre-set. Tries the app deep link first,
+  // then falls back to the Careem website.
+  Future<void> _openCareem(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final appUri = Uri.parse(
+      'careem://app.careem.com/rides?dropoff_latitude=${place.latitude}'
+      '&dropoff_longitude=${place.longitude}'
+      '&dropoff_nickname=${Uri.encodeComponent(place.name)}',
+    );
+    final webUri = Uri.parse(
+      'https://www.careem.com/?dropoff_latitude=${place.latitude}'
+      '&dropoff_longitude=${place.longitude}',
+    );
+    try {
+      if (await canLaunchUrl(appUri)) {
+        await launchUrl(appUri, mode: LaunchMode.externalApplication);
+        return;
+      }
+    } catch (_) {
+      // fall through to web
+    }
+    await _launchExternal(messenger, webUri);
+  }
+
+  Future<void> _launchExternal(ScaffoldMessengerState messenger, Uri uri) async {
+    try {
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Could not open the ride app.')),
+        );
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not open the ride app.')),
+      );
+    }
   }
 
   String _formatDuration(int minutes) {
@@ -812,6 +927,50 @@ class _InfoChip extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RideButton extends StatelessWidget {
+  const _RideButton({
+    required this.label,
+    required this.background,
+    required this.foreground,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.local_taxi_rounded, size: 18, color: foreground),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -18,8 +18,8 @@ class MapPlacesService {
 
   static const String _columns =
       'id, slug, name, category, region, latitude, longitude, price_from, '
-      'currency_code, avg_visit_minutes, rating, image_url, address, '
-      'description, starts_at, tags';
+      'currency_code, avg_visit_minutes, rating, user_rating_count, image_url, '
+      'address, description, starts_at, tags';
 
   /// Fetches all places from Supabase and refreshes the local cache.
   /// Falls back to the cache when the network call fails.

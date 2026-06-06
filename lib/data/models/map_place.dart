@@ -13,6 +13,7 @@ class MapPlace {
     required this.currencyCode,
     required this.avgVisitMinutes,
     required this.rating,
+    this.userRatingCount = 0,
     required this.imageUrl,
     required this.address,
     required this.description,
@@ -37,6 +38,9 @@ class MapPlace {
   /// Typical visit length in minutes — drives the time filter.
   final int avgVisitMinutes;
   final double rating;
+
+  /// Number of Google reviews — used as a popularity weight for the heatmap.
+  final int userRatingCount;
   final String? imageUrl;
   final String? address;
   final String description;
@@ -60,6 +64,7 @@ class MapPlace {
       currencyCode: json['currency_code'] as String? ?? 'SAR',
       avgVisitMinutes: (json['avg_visit_minutes'] as num?)?.toInt() ?? 60,
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      userRatingCount: (json['user_rating_count'] as num?)?.toInt() ?? 0,
       imageUrl: json['image_url'] as String?,
       address: json['address'] as String?,
       description: json['description'] as String? ?? '',
@@ -81,6 +86,7 @@ class MapPlace {
       'currency_code': currencyCode,
       'avg_visit_minutes': avgVisitMinutes,
       'rating': rating,
+      'user_rating_count': userRatingCount,
       'image_url': imageUrl,
       'address': address,
       'description': description,
@@ -108,6 +114,7 @@ class MapPlace {
 enum MapPlaceCategory {
   cafe('cafe'),
   restaurant('restaurant'),
+  hotel('hotel'),
   event('event'),
   attraction('attraction'),
   other('other');

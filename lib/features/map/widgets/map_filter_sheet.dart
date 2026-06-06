@@ -83,6 +83,7 @@ class MapFilterSheet extends StatelessWidget {
                 for (final category in const [
                   MapPlaceCategory.cafe,
                   MapPlaceCategory.restaurant,
+                  MapPlaceCategory.hotel,
                   MapPlaceCategory.event,
                   MapPlaceCategory.attraction,
                 ])

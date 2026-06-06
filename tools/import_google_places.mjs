@@ -32,11 +32,13 @@ const categories = [
   { key: 'cafe', tag: 'tea', q: 'tea houses', visit: 45 },
   { key: 'restaurant', tag: null, q: 'restaurants', visit: 75 },
   { key: 'attraction', tag: 'mall', q: 'malls and shopping centers', visit: 120 },
+  { key: 'hotel', tag: 'hotel', q: 'hotels', visit: 0 },
 ];
 
 const FIELD_MASK = [
   'places.id', 'places.displayName', 'places.location', 'places.rating',
-  'places.priceLevel', 'places.formattedAddress', 'places.types', 'places.photos',
+  'places.userRatingCount', 'places.priceLevel', 'places.formattedAddress',
+  'places.types', 'places.photos',
 ].join(',');
 
 function regionFromAddress(addr, fallback) {
@@ -109,6 +111,7 @@ for (const cat of categories) {
         currency_code: 'SAR',
         avg_visit_minutes: cat.visit,
         rating: p.rating || 0,
+        user_rating_count: p.userRatingCount || 0,
         image_url: photoName
           ? `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=640&key=${KEY}`
           : null,
@@ -125,7 +128,37 @@ for (const cat of categories) {
 const rows = [...collected.values()];
 console.log(`\nTOTAL unique places: ${rows.length}`);
 
-// Write to a file; the upsert is done separately via curl (more reliable
-// network path to Supabase from this environment than Node's fetch).
-fs.writeFileSync('tools/places_data.json', JSON.stringify(rows));
-console.log('Wrote tools/places_data.json');
+// Emit Management-API-ready upsert chunks (the data REST endpoint is flaky
+// from this environment, but api.supabase.com is reliable). Node handles JSON
+// escaping; SQL string values are single-quote-escaped.
+const sq = (s) => s == null ? 'NULL' : `'${String(s).replaceAll("'", "''")}'`;
+const sarr = (a) => `ARRAY[${(a || []).map(sq).join(',')}]::text[]`;
+const COLS =
+  'slug,name,category,region,latitude,longitude,price_from,currency_code,' +
+  'avg_visit_minutes,rating,user_rating_count,image_url,address,description,tags';
+const SET = [
+  'name', 'category', 'region', 'latitude', 'longitude', 'price_from',
+  'avg_visit_minutes', 'rating', 'user_rating_count', 'image_url', 'address', 'tags',
+].map((c) => `${c}=EXCLUDED.${c}`).join(',');
+
+function buildInsert(chunk) {
+  const values = chunk.map((r) =>
+    `(${sq(r.slug)},${sq(r.name)},${sq(r.category)},${sq(r.region)},` +
+    `${r.latitude},${r.longitude},${r.price_from},${sq(r.currency_code)},` +
+    `${r.avg_visit_minutes},${r.rating},${r.user_rating_count},` +
+    `${sq(r.image_url)},${sq(r.address)},${sq(r.description)},${sarr(r.tags)})`
+  ).join(',');
+  return `INSERT INTO mobile_map_places (${COLS}) VALUES ${values} ` +
+    `ON CONFLICT (slug) DO UPDATE SET ${SET};`;
+}
+
+let idx = 0;
+for (let i = 0; i < rows.length; i += 60) {
+  const sql = buildInsert(rows.slice(i, i + 60));
+  fs.writeFileSync(
+    `tools/_mq${String(idx).padStart(3, '0')}.json`,
+    JSON.stringify({ query: sql }),
+  );
+  idx++;
+}
+console.log(`Wrote ${idx} Management-API upsert chunks`);
