@@ -31,6 +31,18 @@
 
   <title>Visit Sharqia</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Moyasar Payment Form (used for Apple Pay on the web).
+       NOTE: Subresource Integrity (integrity= + crossorigin=) is intentionally
+       NOT used. Moyasar's CDN (cdn.moyasar.com) does not return CORS headers
+       (no Access-Control-Allow-Origin), and SRI on a cross-origin script
+       requires CORS — adding it makes the browser block the script entirely.
+       Integrity is instead provided by pinning an exact, immutable version
+       (mpf/1.19.0), and the Apple Pay card data never passes through this form
+       (Apple's native sheet tokenises it), with all payments re-verified
+       server-side before any ticket is granted. -->
+  <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.19.0/moyasar.css" />
+  <script src="https://cdn.moyasar.com/mpf/1.19.0/moyasar.js"></script>
   <style>
     html,
     body {

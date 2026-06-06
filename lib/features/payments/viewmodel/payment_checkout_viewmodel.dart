@@ -101,6 +101,62 @@ class PaymentCheckoutViewModel extends BaseViewModel {
     }
   }
 
+  /// Handles the result of the web Apple Pay form (Moyasar's `moyasar.js`),
+  /// which reports a raw payment id + status rather than a [PaymentResponse].
+  ///
+  /// The ticket is only granted after the server re-verifies the payment with
+  /// the secret key, exactly like the native and card flows.
+  Future<bool> handleWebPaymentResult({
+    required String paymentId,
+    required String status,
+  }) async {
+    if (paymentId.isEmpty) {
+      setError(_message('payment.failed'));
+      return false;
+    }
+
+    if (status != PaymentStatus.paid.name &&
+        status != PaymentStatus.authorized.name) {
+      setError('${_message('payment.status')}: $status');
+      return false;
+    }
+
+    try {
+      setLoading();
+      final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
+        destinationId: _args.destination.id,
+        paymentId: paymentId,
+        paymentStatus: status,
+        amountHalalas: _args.amountHalalas,
+        currencyCode: _args.currencyCode,
+        providerPayload: {
+          'id': paymentId,
+          'status': status,
+          'channel': 'web_apple_pay',
+        },
+      );
+      await _ticketWalletViewModel.saveTicketDisplayOverride(
+        ticketId: ticketId,
+        title: _args.destination.title,
+        imageUrl: _args.destination.imageUrl,
+      );
+      await _ticketWalletViewModel.refreshData(bypassDebounce: true);
+      _successMessage = _message('payment.success');
+      setSuccess();
+      return true;
+    } catch (_) {
+      setError(_message('ticket.creationFailed'));
+      return false;
+    }
+  }
+
+  /// Surfaces a failure reported by the web Apple Pay form before any payment
+  /// was created.
+  void handleWebPaymentFailure(String message) {
+    final trimmed = message.trim();
+    setError(trimmed.isNotEmpty ? trimmed : _message('payment.failed'));
+  }
+
   String _extractMessage(dynamic result) {
     try {
       final dynamic sourceMessage = result?.source?.message;
