@@ -1160,34 +1160,10 @@
       }
     ],
     "social": [
-      {
-        "id": "instagram",
-        "platform": "Instagram",
-        "handle": "visitsharqia",
-        "followers": "90.3 ألف متابع",
-        "icon": "camera"
-      },
-      {
-        "id": "x",
-        "platform": "X",
-        "handle": "visitsharqia",
-        "followers": "72.1 ألف متابع",
-        "icon": "email"
-      },
-      {
-        "id": "tiktok",
-        "platform": "TikTok",
-        "handle": "visitsharqia",
-        "followers": "180.8 ألف متابع",
-        "icon": "video"
-      },
-      {
-        "id": "snapchat",
-        "platform": "Snapchat",
-        "handle": "visitsharqia",
-        "followers": "23.4 ألف متابع",
-        "icon": "chat"
-      }
+      {"id": "instagram", "platform": "Instagram", "handle": "@visit_sharqia", "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr", "icon": "camera"},
+      {"id": "x", "platform": "X", "handle": "@Visit_Sharqia", "url": "https://x.com/Visit_Sharqia", "icon": "email"},
+      {"id": "tiktok", "platform": "TikTok", "handle": "@visit_sharqia", "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7", "icon": "video"},
+      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "url": "https://snapchat.com/t/8zHpZYwL", "icon": "chat"}
     ],
     "footer": {
       "poweredBy": "visitapp.sa © 2026",

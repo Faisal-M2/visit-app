@@ -818,10 +818,10 @@
       {"id": "launching-bayfront", "title": "Launching BayFront", "description": "A perfect waterfront destination where stunning sea views meet excitement, dining, and family moments.", "linkLabel": "Learn more"}
     ],
     "social": [
-      {"id": "instagram", "platform": "Instagram", "handle": "visitsharqia", "followers": "90.3K followers", "icon": "camera"},
-      {"id": "x", "platform": "X", "handle": "visitsharqia", "followers": "72.1K followers", "icon": "email"},
-      {"id": "tiktok", "platform": "TikTok", "handle": "visitsharqia", "followers": "180.8K followers", "icon": "video"},
-      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "followers": "23.4K followers", "icon": "chat"}
+      {"id": "instagram", "platform": "Instagram", "handle": "@visit_sharqia", "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr", "icon": "camera"},
+      {"id": "x", "platform": "X", "handle": "@Visit_Sharqia", "url": "https://x.com/Visit_Sharqia", "icon": "email"},
+      {"id": "tiktok", "platform": "TikTok", "handle": "@visit_sharqia", "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7", "icon": "video"},
+      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "url": "https://snapchat.com/t/8zHpZYwL", "icon": "chat"}
     ],
     "footer": {
       "poweredBy": "Powered by visitapp.sa",

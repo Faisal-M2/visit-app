@@ -189,7 +189,7 @@ class MockHomeContentRepository implements HomeContentRepository {
       id: _string(item, 'id'),
       platform: _string(item, 'platform'),
       handle: _string(item, 'handle'),
-      followers: _string(item, 'followers'),
+      url: _string(item, 'url'),
       icon: _icon(_string(item, 'icon')),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
@@ -1159,7 +1160,7 @@ class SocialFollowSection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${item.handle}, ${item.followers}',
+                            item.handle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1171,7 +1172,13 @@ class SocialFollowSection extends StatelessWidget {
                       ),
                     ),
                     OutlinedButton(
-                      onPressed: () {},
+                      onPressed: () async {
+                        final uri = Uri.parse(item.url);
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.fuchsia,
                         side: const BorderSide(color: AppColors.fuchsia),

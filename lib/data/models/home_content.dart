@@ -371,14 +371,14 @@ class HomeSocialLink {
     required this.id,
     required this.platform,
     required this.handle,
-    required this.followers,
+    required this.url,
     required this.icon,
   });
 
   final String id;
   final String platform;
   final String handle;
-  final String followers;
+  final String url;
   final IconData icon;
 }
 
