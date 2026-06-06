@@ -867,13 +867,21 @@ class _PlaceDetailSheet extends StatelessWidget {
 
   // Opens Uber with the dropoff pre-set to this place. The universal link
   // opens the app if installed, otherwise the Uber web flow.
+  //
+  // Uber only populates the dropoff if `dropoff[formatted_address]` is present
+  // alongside the coordinates — with lat/lng + nickname only, it opens the app
+  // but leaves the destination empty.
   Future<void> _openUber(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final address = place.address != null && place.address!.trim().isNotEmpty
+        ? place.address!
+        : '${place.name}, ${formatRegionLabel(place.region)}';
     final uri = Uri.parse(
       'https://m.uber.com/ul/?action=setPickup&pickup=my_location'
       '&dropoff[latitude]=${place.latitude}'
       '&dropoff[longitude]=${place.longitude}'
-      '&dropoff[nickname]=${Uri.encodeComponent(place.name)}',
+      '&dropoff[nickname]=${Uri.encodeComponent(place.name)}'
+      '&dropoff[formatted_address]=${Uri.encodeComponent(address)}',
     );
     await _launchExternal(messenger, uri);
   }
