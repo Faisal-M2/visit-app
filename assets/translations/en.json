@@ -54,6 +54,101 @@
     "tabTrip": "Trip ({count})",
     "tripEmpty": "No places in your trip yet. Tap a place and add it."
   },
+  "trip": {
+    "openBuilder": "Build a trip",
+    "home": {
+      "title": "Plan your perfect trip",
+      "subtitle": "Answer a few questions and get a trip made just for you"
+    },
+    "intro": {
+      "title": "Let's build your perfect day in Sharqia",
+      "subtitle": "Answer a few quick questions and we'll put together trips made just for you — from real places on the map.",
+      "start": "Start"
+    },
+    "quiz": {
+      "title": "Build your trip",
+      "continue": "Continue",
+      "seeResults": "See my trips"
+    },
+    "q": {
+      "companions": {
+        "title": "Who's coming along?",
+        "subtitle": "We'll tune the vibe to your group."
+      },
+      "vibes": {
+        "title": "What's the vibe?",
+        "subtitle": "Pick everything that sounds fun — choose as many as you like."
+      },
+      "regions": {
+        "title": "Which areas?",
+        "subtitle": "Leave it empty and we'll look across all of Sharqia."
+      },
+      "budget": {
+        "title": "What's your budget?",
+        "subtitle": "Roughly, per person — we'll stay within it."
+      },
+      "duration": {
+        "title": "How long is the trip?",
+        "subtitle": "We'll pack the right number of stops."
+      },
+      "timing": {
+        "title": "When are you going?",
+        "subtitle": "Helps us match events happening then."
+      }
+    },
+    "companions": {
+      "solo": "Just me",
+      "couple": "Couple",
+      "family": "Family",
+      "friends": "Friends"
+    },
+    "vibes": {
+      "foodie": "Foodie",
+      "adventure": "Adventure",
+      "relax": "Relax",
+      "culture": "Culture",
+      "nightlife": "Nightlife",
+      "nature": "Nature"
+    },
+    "budget": {
+      "free": "Free / very cheap",
+      "low": "Up to 200 SAR",
+      "mid": "200–500 SAR",
+      "high": "500 SAR +"
+    },
+    "duration": {
+      "fewHours": "A few hours",
+      "halfDay": "Half a day",
+      "fullDay": "A full day",
+      "weekend": "A weekend"
+    },
+    "timing": {
+      "now": "Right now",
+      "today": "Today",
+      "weekend": "This weekend",
+      "anytime": "Anytime"
+    },
+    "titlePattern": "{region} · {vibe}",
+    "variant": {
+      "bestMatch": "Best match",
+      "budgetFriendly": "Budget-friendly",
+      "hiddenGems": "Hidden gems"
+    },
+    "variantDesc": {
+      "bestMatch": "The closest fit to everything you picked.",
+      "budgetFriendly": "The same vibe for less.",
+      "hiddenGems": "Highly rated spots you may not know yet."
+    },
+    "results": {
+      "title": "Trips that fit you ✨",
+      "subtitle": "Based on your answers, here are your best options right now.",
+      "edit": "Edit answers",
+      "stops": "{count} stops",
+      "viewOnMap": "View on map",
+      "emptyTitle": "No trips matched",
+      "emptyBody": "Try widening your budget or picking more areas or vibes."
+    }
+  },
   "brand": {
     "word": "Visit"
   },

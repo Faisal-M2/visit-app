@@ -6,6 +6,7 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
+import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
 /// A draggable list of places — like the results list Google Maps shows when
 /// you tap a category. Has two tabs: all current results, or just the places
@@ -49,8 +50,9 @@ class _MapPlacesListSheetState extends State<MapPlacesListSheet> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MapViewModel>();
+    final trip = context.watch<TripViewModel>();
     final places = _showSelected
-        ? viewModel.selectedPlaces
+        ? trip.selectedPlaces
         : viewModel.filteredPlaces;
 
     return DraggableScrollableSheet(
@@ -89,9 +91,10 @@ class _MapPlacesListSheetState extends State<MapPlacesListSheet> {
                           ),
                           const SizedBox(width: 8),
                           _Tab(
-                            label: context.t('map.tabTrip', namedArgs: {
-                              'count': '${viewModel.selectedCount}',
-                            }),
+                            label: context.t(
+                              'map.tabTrip',
+                              namedArgs: {'count': '${trip.selectedCount}'},
+                            ),
                             selected: _showSelected,
                             onTap: () => setState(() => _showSelected = true),
                           ),
@@ -125,9 +128,8 @@ class _MapPlacesListSheetState extends State<MapPlacesListSheet> {
                           final place = places[index];
                           return _PlaceRow(
                             place: place,
-                            selected: viewModel.isSelected(place),
-                            onToggleSelect: () =>
-                                viewModel.toggleSelected(place),
+                            selected: trip.isSelected(place),
+                            onToggleSelect: () => trip.toggleSelected(place),
                             onTap: () {
                               Navigator.of(context).pop();
                               widget.onPlaceTap(place);
@@ -200,7 +202,8 @@ class _PlaceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(place.category);
-    final hasImage = place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
+    final hasImage =
+        place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
 
     return InkWell(
       onTap: onTap,
@@ -292,10 +295,13 @@ class _PlaceRow extends StatelessWidget {
                 Text(
                   place.priceFrom <= 0
                       ? context.t('map.free')
-                      : context.t('map.price', namedArgs: {
-                          'price': place.priceFrom.toStringAsFixed(0),
-                          'currency': place.currencyCode,
-                        }),
+                      : context.t(
+                          'map.price',
+                          namedArgs: {
+                            'price': place.priceFrom.toStringAsFixed(0),
+                            'currency': place.currencyCode,
+                          },
+                        ),
                   style: const TextStyle(
                     color: AppColors.primaryText,
                     fontSize: 13,
@@ -328,7 +334,6 @@ class _PlaceRow extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _EmptyState extends StatelessWidget {
@@ -345,9 +350,7 @@ class _EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              showSelected
-                  ? Icons.luggage_outlined
-                  : Icons.search_off_rounded,
+              showSelected ? Icons.luggage_outlined : Icons.search_off_rounded,
               size: 44,
               color: AppColors.mutedText,
             ),

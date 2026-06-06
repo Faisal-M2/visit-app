@@ -15,6 +15,7 @@ import 'package:visit_app/features/destination_detail/view/destination_detail_vi
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
+import 'package:visit_app/features/trip/view/trip_builder_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -41,8 +42,7 @@ class HomeView extends StatelessWidget {
       return const _HomeSkeleton();
     }
     final selectedQuickAccess = viewModel.selectedQuickAccessItem;
-    final isDesktop =
-        MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
+    final isDesktop = MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
 
     final scroll = RefreshIndicator(
       color: AppColors.fuchsia,
@@ -79,6 +79,12 @@ class HomeView extends StatelessWidget {
               onFavoriteTap: viewModel.toggleHomeCardFavorite,
             ),
           ),
+          // Trip Builder entry — a headline feature, surfaced near the top of
+          // Home so it's discoverable without first opening the map.
+          _desktopConstrained(
+            isDesktop,
+            _TripBuilderBanner(onTap: () => TripBuilderView.push(context)),
+          ),
           if (!isAuthenticated)
             _desktopConstrained(
               isDesktop,
@@ -101,11 +107,8 @@ class HomeView extends StatelessWidget {
               title: content.labels.discoverMoreTitle,
               items: content.discoverCards,
               isDesktop: isDesktop,
-              onItemTap: (item) => _openContentList(
-                context,
-                title: item.title,
-                items: [],
-              ),
+              onItemTap: (item) =>
+                  _openContentList(context, title: item.title, items: []),
             ),
           ),
           _desktopConstrained(
@@ -114,11 +117,8 @@ class HomeView extends StatelessWidget {
               title: content.labels.categoriesTitle,
               items: content.categoryItems,
               isDesktop: isDesktop,
-              onItemTap: (item) => _openContentList(
-                context,
-                title: item.label,
-                items: [],
-              ),
+              onItemTap: (item) =>
+                  _openContentList(context, title: item.label, items: []),
             ),
           ),
           _desktopConstrained(
@@ -189,11 +189,8 @@ class HomeView extends StatelessWidget {
               title: content.labels.findExperienceTitle,
               items: content.experiences,
               isDesktop: isDesktop,
-              onItemTap: (item) => _openContentList(
-                context,
-                title: item.title,
-                items: [],
-              ),
+              onItemTap: (item) =>
+                  _openContentList(context, title: item.title, items: []),
             ),
           ),
           _desktopConstrained(
@@ -208,12 +205,14 @@ class HomeView extends StatelessWidget {
                 context,
                 title: content.labels.visitStoreTitle,
                 items: content.products
-                    .map((p) => ContentListItem(
-                          id: p.title,
-                          title: p.title,
-                          imageUrl: p.imageUrl,
-                          priceLabel: p.priceLabel,
-                        ))
+                    .map(
+                      (p) => ContentListItem(
+                        id: p.title,
+                        title: p.title,
+                        imageUrl: p.imageUrl,
+                        priceLabel: p.priceLabel,
+                      ),
+                    )
                     .toList(),
               ),
             ),
@@ -320,9 +319,9 @@ class HomeView extends StatelessWidget {
   }
 
   void _openDeals(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const DealsView()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const DealsView()));
   }
 
   void _showPreparedAction(BuildContext context, String message) {
@@ -339,66 +338,79 @@ class HomeView extends StatelessWidget {
   }) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ContentListView(
-          title: title,
-          subtitle: subtitle,
-          items: items,
-        ),
+        builder: (_) =>
+            ContentListView(title: title, subtitle: subtitle, items: items),
       ),
     );
   }
 
-  void _openEventsPage(BuildContext context, String title, List<HomeEventCard> items) {
+  void _openEventsPage(
+    BuildContext context,
+    String title,
+    List<HomeEventCard> items,
+  ) {
     _openContentList(
       context,
       title: title,
       items: items
-          .map((e) => ContentListItem(
-                id: e.id,
-                title: e.title,
-                subtitle: e.description,
-                badge: e.tags.isNotEmpty ? e.tags.first : null,
-                imageUrl: e.imageUrl,
-                priceLabel: e.priceLabel.isNotEmpty ? e.priceLabel : null,
-              ))
+          .map(
+            (e) => ContentListItem(
+              id: e.id,
+              title: e.title,
+              subtitle: e.description,
+              badge: e.tags.isNotEmpty ? e.tags.first : null,
+              imageUrl: e.imageUrl,
+              priceLabel: e.priceLabel.isNotEmpty ? e.priceLabel : null,
+            ),
+          )
           .toList(),
     );
   }
 
-  void _openOffersPage(BuildContext context, String title, List<HomeOfferCard> items) {
+  void _openOffersPage(
+    BuildContext context,
+    String title,
+    List<HomeOfferCard> items,
+  ) {
     _openContentList(
       context,
       title: title,
       items: items
-          .map((e) => ContentListItem(
-                id: e.id,
-                title: e.title,
-                subtitle: e.description,
-                badge: e.category,
-                imageUrl: e.imageUrl,
-                priceLabel: e.priceLabel,
-              ))
+          .map(
+            (e) => ContentListItem(
+              id: e.id,
+              title: e.title,
+              subtitle: e.description,
+              badge: e.category,
+              imageUrl: e.imageUrl,
+              priceLabel: e.priceLabel,
+            ),
+          )
           .toList(),
     );
   }
 
   void _openAttractionsPage(
-      BuildContext context, String title, List<HomeAttractionCard> items) {
+    BuildContext context,
+    String title,
+    List<HomeAttractionCard> items,
+  ) {
     _openContentList(
       context,
       title: title,
       items: items
-          .map((e) => ContentListItem(
-                id: e.id,
-                title: e.title,
-                subtitle: e.description,
-                badge: e.category,
-                imageUrl: e.imageUrl,
-              ))
+          .map(
+            (e) => ContentListItem(
+              id: e.id,
+              title: e.title,
+              subtitle: e.description,
+              badge: e.category,
+              imageUrl: e.imageUrl,
+            ),
+          )
           .toList(),
     );
   }
-
 
   String _homeGreeting(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
@@ -418,6 +430,84 @@ SliverToBoxAdapter _homeSection(Widget child, {double bottom = 24}) {
       child: child,
     ),
   );
+}
+
+/// Full-width gradient call-to-action that opens the guided Trip Builder.
+class _TripBuilderBanner extends StatelessWidget {
+  const _TripBuilderBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.fuchsia, AppColors.fuchsiaDark],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.t('trip.home.title'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          context.t('trip.home.subtitle'),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 13,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Desktop hero: full viewport height (minus header), matching visit-website style.
@@ -442,8 +532,9 @@ class _DesktopHeroSection extends StatelessWidget {
       );
     }
 
-    final selectedCity =
-        context.t(context.watch<MainTabsViewModel>().selectedRegion.translationKey);
+    final selectedCity = context.t(
+      context.watch<MainTabsViewModel>().selectedRegion.translationKey,
+    );
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
     // Giant split headline that scales with viewport width.
@@ -457,96 +548,99 @@ class _DesktopHeroSection extends StatelessWidget {
         SizedBox(
           height: heroHeight,
           width: double.infinity,
-          child: Builder(builder: (context) {
-            final locale = context.watch<HomeViewModel>().locale;
-            final isRtl = locale == 'ar';
+          child: Builder(
+            builder: (context) {
+              final locale = context.watch<HomeViewModel>().locale;
+              final isRtl = locale == 'ar';
 
-            // Split the title so one word sits at each bottom edge.
-            final words = content.title.trim().toUpperCase().split(
-              RegExp(r'\s+'),
-            );
-            final leftWord = words.isNotEmpty
-                ? words.first
-                : content.title.toUpperCase();
-            final rightWord = words.length > 1 ? words.sublist(1).join(' ') : '';
-            final featured = content.featured.take(3).toList();
+              // Split the title so one word sits at each bottom edge.
+              final words = content.title.trim().toUpperCase().split(
+                RegExp(r'\s+'),
+              );
+              final leftWord = words.isNotEmpty
+                  ? words.first
+                  : content.title.toUpperCase();
+              final rightWord = words.length > 1
+                  ? words.sublist(1).join(' ')
+                  : '';
+              final featured = content.featured.take(3).toList();
 
-            final displayStyle = TextStyle(
-              color: Colors.white,
-              fontSize: headingSize,
-              fontWeight: FontWeight.w900,
-              height: 0.9,
-              letterSpacing: -2,
-              fontStyle: isRtl ? FontStyle.normal : FontStyle.italic,
-            );
-            Widget bigWord(String w) => Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(w, maxLines: 1, style: displayStyle),
-              ),
-            );
+              final displayStyle = TextStyle(
+                color: Colors.white,
+                fontSize: headingSize,
+                fontWeight: FontWeight.w900,
+                height: 0.9,
+                letterSpacing: -2,
+                fontStyle: isRtl ? FontStyle.normal : FontStyle.italic,
+              );
+              Widget bigWord(String w) => Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(w, maxLines: 1, style: displayStyle),
+                ),
+              );
 
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                // Transparent — the page-wide plasma wallpaper shows through.
-                // Just a bottom darkening for headline legibility.
-                const IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0.45, 1.0],
-                        colors: [Color(0x00000000), Color(0x99000000)],
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Transparent — the page-wide plasma wallpaper shows through.
+                  // Just a bottom darkening for headline legibility.
+                  const IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.45, 1.0],
+                          colors: [Color(0x00000000), Color(0x99000000)],
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // Center: small founded-style label
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: heroHeight * 0.40 + 132,
-                  child: Center(
-                    child: Text(
-                      'VISIT · ${selectedCity.toUpperCase()}',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.75),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Right: numbered list of featured items
-                if (featured.isNotEmpty)
+                  // Center: small founded-style label
                   Positioned(
+                    left: 0,
+                    right: 0,
+                    top: heroHeight * 0.40 + 132,
+                    child: Center(
+                      child: Text(
+                        'VISIT · ${selectedCity.toUpperCase()}',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.75),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Right: numbered list of featured items
+                  if (featured.isNotEmpty)
+                    Positioned(
+                      right: 40,
+                      top: heroHeight * 0.44,
+                      child: _HeroIndexList(items: featured, onTap: onItemTap),
+                    ),
+
+                  // Giant split headline near the bottom edge
+                  Positioned(
+                    left: 40,
                     right: 40,
-                    top: heroHeight * 0.44,
-                    child: _HeroIndexList(items: featured, onTap: onItemTap),
+                    bottom: 34,
+                    child: Row(
+                      children: [
+                        bigWord(leftWord),
+                        const Spacer(),
+                        if (rightWord.isNotEmpty) bigWord(rightWord),
+                      ],
+                    ),
                   ),
-
-                // Giant split headline near the bottom edge
-                Positioned(
-                  left: 40,
-                  right: 40,
-                  bottom: 34,
-                  child: Row(
-                    children: [
-                      bigWord(leftWord),
-                      const Spacer(),
-                      if (rightWord.isNotEmpty) bigWord(rightWord),
-                    ],
-                  ),
-                ),
-
-              ],
-            );
-          }),
+                ],
+              );
+            },
+          ),
         ),
         // Featured destinations grid below hero (3 columns)
         if (content.featured.length > 1)
@@ -589,11 +683,11 @@ class _DesktopHeroSection extends StatelessWidget {
                             : content.featured.length,
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 20,
-                          mainAxisSpacing: 20,
-                          childAspectRatio: 0.85,
-                        ),
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 20,
+                              mainAxisSpacing: 20,
+                              childAspectRatio: 0.85,
+                            ),
                         itemBuilder: (context, index) {
                           final item = content.featured[index];
                           return _DesktopFeaturedCard(
@@ -658,8 +752,9 @@ class _DesktopFeaturedCardState extends State<_DesktopFeaturedCard> {
               Expanded(
                 flex: 3,
                 child: ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -722,7 +817,6 @@ class _DesktopFeaturedCardState extends State<_DesktopFeaturedCard> {
   }
 }
 
-
 /// Wraps a section so it fades + slides up when it scrolls into view.
 /// Slivers build lazily as they enter the viewport cache, so animating on
 /// first build gives a scroll-reveal effect between sections.
@@ -745,13 +839,10 @@ class _SectionRevealState extends State<_SectionReveal>
     parent: _controller,
     curve: Curves.easeOut,
   );
-  late final Animation<Offset> _offset =
-      Tween<Offset>(
-        begin: const Offset(0, 0.05),
-        end: Offset.zero,
-      ).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-      );
+  late final Animation<Offset> _offset = Tween<Offset>(
+    begin: const Offset(0, 0.05),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
   @override
   void initState() {
@@ -820,7 +911,9 @@ class _HeroIndexRowState extends State<_HeroIndexRow> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _hovered ? Colors.white : Colors.white.withValues(alpha: 0.8);
+    final accent = _hovered
+        ? Colors.white
+        : Colors.white.withValues(alpha: 0.8);
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -866,11 +959,7 @@ class _HeroIndexRowState extends State<_HeroIndexRow> {
               AnimatedSlide(
                 duration: const Duration(milliseconds: 180),
                 offset: Offset(_hovered ? 0.25 : 0, 0),
-                child: Icon(
-                  Icons.arrow_forward,
-                  size: 16,
-                  color: accent,
-                ),
+                child: Icon(Icons.arrow_forward, size: 16, color: accent),
               ),
             ],
           ),

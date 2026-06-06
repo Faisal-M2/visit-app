@@ -14,6 +14,8 @@ import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/map/widgets/map_filter_sheet.dart';
 import 'package:visit_app/features/map/widgets/map_heatmap_layer.dart';
 import 'package:visit_app/features/map/widgets/map_places_list_sheet.dart';
+import 'package:visit_app/features/trip/view/trip_builder_view.dart';
+import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
 /// Interactive map of the Eastern Province showing cafes, restaurants,
 /// events and attractions, with category / area / budget / time filters.
@@ -71,6 +73,7 @@ class _MapViewState extends State<MapView> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MapViewModel>();
+    final trip = context.watch<TripViewModel>();
 
     if (viewModel.hasError && viewModel.isEmpty) {
       return CustomErrorWidget(
@@ -149,7 +152,7 @@ class _MapViewState extends State<MapView> {
             // Self-culls to the viewport so hundreds of dots stay fast.
             _PlaceDotsLayer(
               places: places,
-              selectedIds: viewModel.selectedPlaceIds,
+              selectedIds: trip.selectedPlaceIds,
               onTap: (place) => _showPlaceSheet(context, place),
             ),
             if (viewModel.userLocation != null)
@@ -175,10 +178,19 @@ class _MapViewState extends State<MapView> {
           ),
         ),
 
+        // Build-a-trip entry (top-right) — opens the guided Trip Builder quiz.
+        Positioned(
+          right: 12,
+          top: 12,
+          child: SafeArea(
+            child: _BuildTripPill(onTap: () => TripBuilderView.push(context)),
+          ),
+        ),
+
         // Action buttons (bottom-right): fit to results, locate me, filters.
         Positioned(
           right: 16,
-          bottom: viewModel.hasSelection ? 96 : 24,
+          bottom: trip.hasSelection ? 96 : 24,
           child: SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -216,18 +228,19 @@ class _MapViewState extends State<MapView> {
 
         // Trip estimate bar — based on the places the user selected, not the
         // filtered results. Tap to review the trip; X to clear it.
-        if (viewModel.hasSelection)
+        if (trip.hasSelection)
           Positioned(
             left: 12,
             right: 12,
             bottom: 16,
             child: SafeArea(
               child: _EstimateBar(
-                count: viewModel.selectedCount,
-                budget: viewModel.tripBudget,
-                minutes: viewModel.tripMinutes,
+                count: trip.selectedCount,
+                budget: trip.tripBudget,
+                minutes: trip.tripMinutes,
+                title: trip.title,
                 onTap: () => _openPlacesList(showSelected: true),
-                onClear: viewModel.clearSelection,
+                onClear: trip.clearSelection,
               ),
             ),
           ),
@@ -242,9 +255,9 @@ class _MapViewState extends State<MapView> {
     if (location != null) {
       _controller.move(location, 13);
     } else if (viewModel.locationError != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(viewModel.locationError!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(viewModel.locationError!)));
     }
   }
 
@@ -378,7 +391,8 @@ class _PlaceMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(place.category);
-    final hasImage = place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
+    final hasImage =
+        place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
     return GestureDetector(
       onTap: onTap,
       child: Stack(
@@ -414,11 +428,7 @@ class _PlaceMarker extends StatelessWidget {
             ),
           ),
           if (selected)
-            const Positioned(
-              right: -2,
-              top: -2,
-              child: _SelectedBadge(),
-            ),
+            const Positioned(right: -2, top: -2, child: _SelectedBadge()),
         ],
       ),
     );
@@ -517,6 +527,59 @@ class _CountPill extends StatelessWidget {
                 Icons.expand_more_rounded,
                 size: 18,
                 color: AppColors.secondaryText,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Branded "Build a trip" entry that opens the guided quiz. Sits opposite the
+/// count pill so the two trip entry points (manual list vs. guided) are both
+/// reachable from the map's top edge.
+class _BuildTripPill extends StatelessWidget {
+  const _BuildTripPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.fuchsia,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                context.t('trip.openBuilder'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ],
           ),
@@ -640,6 +703,7 @@ class _EstimateBar extends StatelessWidget {
     required this.minutes,
     required this.onTap,
     required this.onClear,
+    this.title,
   });
 
   final int count;
@@ -648,8 +712,13 @@ class _EstimateBar extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onClear;
 
+  /// Set when the trip came from the quiz or AI agent — shown as a header so
+  /// the user knows this is "Khobar Foodie Evening", not an ad-hoc selection.
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
+    final hasTitle = title != null && title!.trim().isNotEmpty;
     return Material(
       color: AppColors.surface.withValues(alpha: 0.96),
       borderRadius: BorderRadius.circular(18),
@@ -669,33 +738,70 @@ class _EstimateBar extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _EstimateItem(
-                icon: Icons.place_rounded,
-                label: context.t('map.myTrip'),
-                value: '$count',
-              ),
-              _divider(),
-              _EstimateItem(
-                icon: Icons.payments_outlined,
-                label: context.t('map.estBudget'),
-                value: count == 0 ? '—' : '~${budget.toStringAsFixed(0)} SAR',
-              ),
-              _divider(),
-              _EstimateItem(
-                icon: Icons.schedule_rounded,
-                label: context.t('map.estTime'),
-                value: count == 0 ? '—' : formatVisitDuration(context, minutes),
-              ),
-              IconButton(
-                onPressed: onClear,
-                tooltip: context.t('map.clear'),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.secondaryText,
-                  size: 20,
+              if (hasTitle) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 2, bottom: 8, right: 8),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 14,
+                        color: AppColors.gold,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          title!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.primaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+              ],
+              Row(
+                children: [
+                  _EstimateItem(
+                    icon: Icons.place_rounded,
+                    label: context.t('map.myTrip'),
+                    value: '$count',
+                  ),
+                  _divider(),
+                  _EstimateItem(
+                    icon: Icons.payments_outlined,
+                    label: context.t('map.estBudget'),
+                    value: count == 0
+                        ? '—'
+                        : '~${budget.toStringAsFixed(0)} SAR',
+                  ),
+                  _divider(),
+                  _EstimateItem(
+                    icon: Icons.schedule_rounded,
+                    label: context.t('map.estTime'),
+                    value: count == 0
+                        ? '—'
+                        : formatVisitDuration(context, minutes),
+                  ),
+                  IconButton(
+                    onPressed: onClear,
+                    tooltip: context.t('map.clear'),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.secondaryText,
+                      size: 20,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -770,7 +876,7 @@ class _PlaceDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(place.category);
-    final selected = context.watch<MapViewModel>().isSelected(place);
+    final selected = context.watch<TripViewModel>().isSelected(place);
     return SafeArea(
       top: false,
       child: ConstrainedBox(
@@ -886,10 +992,13 @@ class _PlaceDetailSheet extends StatelessWidget {
                       icon: Icons.payments_outlined,
                       label: place.priceFrom <= 0
                           ? context.t('map.free')
-                          : context.t('map.priceFrom', namedArgs: {
-                              'price': place.priceFrom.toStringAsFixed(0),
-                              'currency': place.currencyCode,
-                            }),
+                          : context.t(
+                              'map.priceFrom',
+                              namedArgs: {
+                                'price': place.priceFrom.toStringAsFixed(0),
+                                'currency': place.currencyCode,
+                              },
+                            ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -910,7 +1019,7 @@ class _PlaceDetailSheet extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   onPressed: () =>
-                      context.read<MapViewModel>().toggleSelected(place),
+                      context.read<TripViewModel>().toggleSelected(place),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: selected
                         ? AppColors.gold
