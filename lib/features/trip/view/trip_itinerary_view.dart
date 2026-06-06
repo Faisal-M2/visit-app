@@ -6,6 +6,7 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/trip/service/calendar_service.dart';
+import 'package:visit_app/features/trip/view/trip_map_view.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
 /// Full-screen itinerary for the user's current trip.
@@ -165,7 +166,8 @@ class _TripItineraryViewState extends State<TripItineraryView> {
                     )
                   : _EmptyState(),
             ),
-            _ViewOnMapButton(onTap: () => Navigator.of(context).pop()),
+            if (trip.hasSelection)
+              _ViewOnMapButton(onTap: () => TripMapView.push(context)),
           ],
         ),
       ),

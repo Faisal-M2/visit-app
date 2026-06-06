@@ -155,7 +155,9 @@
       "addToCalendar": "أضِف إلى التقويم",
       "addedToCalendar": "تمت الإضافة إلى التقويم",
       "viewOnMap": "اعرض على الخريطة",
-      "remove": "إزالة"
+      "remove": "إزالة",
+      "openInMaps": "افتح في خرائط جوجل",
+      "noLocations": "هذي المحطات ما لها مواقع على الخريطة بعد."
     },
     "addedToTrip": "تمت الإضافة إلى رحلتك",
     "removedFromTrip": "تمت الإزالة من رحلتك"

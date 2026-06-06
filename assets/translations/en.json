@@ -155,7 +155,9 @@
       "addToCalendar": "Add to calendar",
       "addedToCalendar": "Added to calendar",
       "viewOnMap": "View on map",
-      "remove": "Remove"
+      "remove": "Remove",
+      "openInMaps": "Open in Google Maps",
+      "noLocations": "These stops don't have map locations yet."
     },
     "addedToTrip": "Added to trip",
     "removedFromTrip": "Removed from trip"
