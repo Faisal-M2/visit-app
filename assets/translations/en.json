@@ -2,6 +2,51 @@
   "app": {
     "name": "Visit Sharqia"
   },
+  "map": {
+    "loadError": "Could not load the map.",
+    "places": "{count} places",
+    "fitToResults": "Fit to results",
+    "myLocation": "My location",
+    "crowdHeatmap": "Crowd heatmap",
+    "showPins": "Show pins",
+    "filters": "Filters",
+    "openError": "Could not open the app.",
+    "getThere": "Get there",
+    "uber": "Uber",
+    "directions": "Directions",
+    "free": "Free",
+    "priceFrom": "from {price} {currency}",
+    "price": "{price} {currency}",
+    "estPlaces": "Places",
+    "estBudget": "Est. budget",
+    "estTime": "Est. time",
+    "durationMinApprox": "~{value} min",
+    "durationHourApprox": "~{value} h",
+    "durationMin": "{value} min",
+    "durationHour": "{value} h",
+    "categories": {
+      "cafe": "Cafe",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel",
+      "event": "Event",
+      "attraction": "Attraction",
+      "place": "Place"
+    },
+    "filter": {
+      "title": "Filter the map",
+      "reset": "Reset",
+      "category": "What are you looking for?",
+      "area": "Area",
+      "allAreas": "All areas",
+      "budget": "Budget per place",
+      "time": "Time per place",
+      "any": "Any",
+      "upTo": "up to {value}",
+      "show": "Show {count} places",
+      "noMatch": "No places match"
+    },
+    "listNoMatch": "No places match your filters."
+  },
   "brand": {
     "word": "Visit"
   },

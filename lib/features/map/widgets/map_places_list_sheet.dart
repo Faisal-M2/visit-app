@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
@@ -64,8 +65,9 @@ class MapPlacesListSheet extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${places.length} '
-                      '${places.length == 1 ? 'place' : 'places'}',
+                      context.t('map.places', namedArgs: {
+                        'count': '${places.length}',
+                      }),
                       style: const TextStyle(
                         color: AppColors.primaryText,
                         fontSize: 18,
@@ -174,12 +176,17 @@ class _PlaceRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      Text(
-                        '${style.label} · ${formatRegionLabel(place.region)}',
-                        style: const TextStyle(
-                          color: AppColors.secondaryText,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          '${context.t(style.labelKey)} · '
+                          '${regionLabel(context, place.region)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.secondaryText,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       if (place.rating > 0) ...[
@@ -211,8 +218,11 @@ class _PlaceRow extends StatelessWidget {
               children: [
                 Text(
                   place.priceFrom <= 0
-                      ? 'Free'
-                      : '${place.priceFrom.toStringAsFixed(0)} ${place.currencyCode}',
+                      ? context.t('map.free')
+                      : context.t('map.price', namedArgs: {
+                          'price': place.priceFrom.toStringAsFixed(0),
+                          'currency': place.currencyCode,
+                        }),
                   style: const TextStyle(
                     color: AppColors.primaryText,
                     fontSize: 13,
@@ -221,7 +231,7 @@ class _PlaceRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  _formatMinutes(place.avgVisitMinutes),
+                  formatVisitDuration(context, place.avgVisitMinutes),
                   style: const TextStyle(
                     color: AppColors.secondaryText,
                     fontSize: 12,
@@ -236,14 +246,6 @@ class _PlaceRow extends StatelessWidget {
     );
   }
 
-  static String _formatMinutes(int minutes) {
-    if (minutes < 60) return '~$minutes min';
-    final hours = minutes / 60;
-    final rounded = hours == hours.roundToDouble()
-        ? hours.toStringAsFixed(0)
-        : hours.toStringAsFixed(1);
-    return '~$rounded h';
-  }
 }
 
 class _EmptyState extends StatelessWidget {
@@ -251,17 +253,21 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off_rounded, size: 44, color: AppColors.mutedText),
-            SizedBox(height: 12),
+            const Icon(
+              Icons.search_off_rounded,
+              size: 44,
+              color: AppColors.mutedText,
+            ),
+            const SizedBox(height: 12),
             Text(
-              'No places match your filters.',
-              style: TextStyle(
+              context.t('map.listNoMatch'),
+              style: const TextStyle(
                 color: AppColors.secondaryText,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

@@ -2,6 +2,51 @@
   "app": {
     "name": "روح الشرقية"
   },
+  "map": {
+    "loadError": "تعذّر تحميل الخريطة.",
+    "places": "{count} مكان",
+    "fitToResults": "عرض كل النتائج",
+    "myLocation": "موقعي",
+    "crowdHeatmap": "خريطة الازدحام",
+    "showPins": "عرض الأماكن",
+    "filters": "تصفية",
+    "openError": "تعذّر فتح التطبيق.",
+    "getThere": "كيفية الوصول",
+    "uber": "أوبر",
+    "directions": "الاتجاهات",
+    "free": "مجاني",
+    "priceFrom": "من {price} {currency}",
+    "price": "{price} {currency}",
+    "estPlaces": "الأماكن",
+    "estBudget": "الميزانية التقديرية",
+    "estTime": "الوقت التقديري",
+    "durationMinApprox": "~{value} دقيقة",
+    "durationHourApprox": "~{value} ساعة",
+    "durationMin": "{value} دقيقة",
+    "durationHour": "{value} ساعة",
+    "categories": {
+      "cafe": "مقهى",
+      "restaurant": "مطعم",
+      "hotel": "فندق",
+      "event": "فعالية",
+      "attraction": "معلم",
+      "place": "مكان"
+    },
+    "filter": {
+      "title": "تصفية الخريطة",
+      "reset": "إعادة تعيين",
+      "category": "عن ماذا تبحث؟",
+      "area": "المنطقة",
+      "allAreas": "كل المناطق",
+      "budget": "الميزانية لكل مكان",
+      "time": "الوقت لكل مكان",
+      "any": "الكل",
+      "upTo": "حتى {value}",
+      "show": "عرض {count} مكان",
+      "noMatch": "لا توجد أماكن مطابقة"
+    },
+    "listNoMatch": "لا توجد أماكن مطابقة لبحثك."
+  },
   "brand": {
     "word": "Visit"
   },

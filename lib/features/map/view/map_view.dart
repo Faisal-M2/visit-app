@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/map_place.dart';
@@ -75,7 +76,7 @@ class _MapViewState extends State<MapView> {
       return CustomErrorWidget(
         message: viewModel.errorMessage?.isNotEmpty == true
             ? viewModel.errorMessage!
-            : 'Could not load the map.',
+            : context.t('map.loadError'),
         onRetry: viewModel.loadPlaces,
       );
     }
@@ -183,20 +184,22 @@ class _MapViewState extends State<MapView> {
               children: [
                 _MapActionButton(
                   icon: Icons.local_fire_department_rounded,
-                  tooltip: _showHeatmap ? 'Show pins' : 'Crowd heatmap',
+                  tooltip: _showHeatmap
+                      ? context.t('map.showPins')
+                      : context.t('map.crowdHeatmap'),
                   active: _showHeatmap,
                   onTap: () => setState(() => _showHeatmap = !_showHeatmap),
                 ),
                 const SizedBox(height: 12),
                 _MapActionButton(
                   icon: Icons.fit_screen_rounded,
-                  tooltip: 'Fit to results',
+                  tooltip: context.t('map.fitToResults'),
                   onTap: () => _fitTo(places),
                 ),
                 const SizedBox(height: 12),
                 _MapActionButton(
                   icon: Icons.my_location_rounded,
-                  tooltip: 'My location',
+                  tooltip: context.t('map.myLocation'),
                   busy: viewModel.isLocating,
                   onTap: _onLocate,
                 ),
@@ -445,7 +448,7 @@ class _CountPill extends StatelessWidget {
               const Icon(Icons.place_rounded, size: 18, color: AppColors.gold),
               const SizedBox(width: 8),
               Text(
-                '$count ${count == 1 ? 'place' : 'places'}',
+                context.t('map.places', namedArgs: {'count': '$count'}),
                 style: const TextStyle(
                   color: AppColors.primaryText,
                   fontSize: 13,
@@ -536,9 +539,9 @@ class _FilterButton extends StatelessWidget {
             children: [
               const Icon(Icons.tune_rounded, color: Colors.white, size: 20),
               const SizedBox(width: 8),
-              const Text(
-                'Filters',
-                style: TextStyle(
+              Text(
+                context.t('map.filters'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -604,20 +607,22 @@ class _EstimateBar extends StatelessWidget {
         children: [
           _EstimateItem(
             icon: Icons.place_rounded,
-            label: 'Places',
+            label: context.t('map.estPlaces'),
             value: '$count',
           ),
           _divider(),
           _EstimateItem(
             icon: Icons.payments_outlined,
-            label: 'Est. budget',
+            label: context.t('map.estBudget'),
             value: count == 0 ? '—' : '~${budget.toStringAsFixed(0)} SAR',
           ),
           _divider(),
           _EstimateItem(
             icon: Icons.schedule_rounded,
-            label: 'Est. time',
-            value: count == 0 ? '—' : '~${_formatMinutes(minutes)}',
+            label: context.t('map.estTime'),
+            value: count == 0
+                ? '—'
+                : formatVisitDuration(context, minutes),
           ),
         ],
       ),
@@ -630,15 +635,6 @@ class _EstimateBar extends StatelessWidget {
     margin: const EdgeInsets.symmetric(horizontal: 12),
     color: AppColors.border,
   );
-
-  static String _formatMinutes(int minutes) {
-    if (minutes < 60) return '$minutes min';
-    final hours = minutes / 60;
-    final rounded = hours == hours.roundToDouble()
-        ? hours.toStringAsFixed(0)
-        : hours.toStringAsFixed(1);
-    return '$rounded h';
-  }
 }
 
 class _EstimateItem extends StatelessWidget {
@@ -763,7 +759,8 @@ class _PlaceDetailSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${style.label} · ${formatRegionLabel(place.region)}',
+                          '${context.t(style.labelKey)} · '
+                          '${regionLabel(context, place.region)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -812,23 +809,29 @@ class _PlaceDetailSheet extends StatelessWidget {
                     child: _InfoChip(
                       icon: Icons.payments_outlined,
                       label: place.priceFrom <= 0
-                          ? 'Free'
-                          : 'from ${place.priceFrom.toStringAsFixed(0)} ${place.currencyCode}',
+                          ? context.t('map.free')
+                          : context.t('map.priceFrom', namedArgs: {
+                              'price': place.priceFrom.toStringAsFixed(0),
+                              'currency': place.currencyCode,
+                            }),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Flexible(
                     child: _InfoChip(
                       icon: Icons.schedule_rounded,
-                      label: _formatDuration(place.avgVisitMinutes),
+                      label: formatVisitDuration(
+                        context,
+                        place.avgVisitMinutes,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Get there',
-                style: TextStyle(
+              Text(
+                context.t('map.getThere'),
+                style: const TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -839,7 +842,7 @@ class _PlaceDetailSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _RideButton(
-                      label: 'Uber',
+                      label: context.t('map.uber'),
                       icon: Icons.local_taxi_rounded,
                       background: const Color(0xFF000000),
                       foreground: Colors.white,
@@ -849,7 +852,7 @@ class _PlaceDetailSheet extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _RideButton(
-                      label: 'Directions',
+                      label: context.t('map.directions'),
                       icon: Icons.directions_rounded,
                       background: AppColors.blue,
                       foreground: Colors.white,
@@ -875,7 +878,7 @@ class _PlaceDetailSheet extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final address = place.address != null && place.address!.trim().isNotEmpty
         ? place.address!
-        : '${place.name}, ${formatRegionLabel(place.region)}';
+        : '${place.name}, ${regionLabel(context, place.region)}';
     final uri = Uri.parse(
       'https://m.uber.com/ul/?action=setPickup&pickup=my_location'
       '&dropoff[latitude]=${place.latitude}'
@@ -883,7 +886,7 @@ class _PlaceDetailSheet extends StatelessWidget {
       '&dropoff[nickname]=${Uri.encodeComponent(place.name)}'
       '&dropoff[formatted_address]=${Uri.encodeComponent(address)}',
     );
-    await _launchExternal(messenger, uri);
+    await _launchExternal(messenger, uri, context.t('map.openError'));
   }
 
   // Opens Google Maps with directions to this place (uses the device's
@@ -894,31 +897,22 @@ class _PlaceDetailSheet extends StatelessWidget {
       'https://www.google.com/maps/dir/?api=1'
       '&destination=${place.latitude},${place.longitude}',
     );
-    await _launchExternal(messenger, uri);
+    await _launchExternal(messenger, uri, context.t('map.openError'));
   }
 
-  Future<void> _launchExternal(ScaffoldMessengerState messenger, Uri uri) async {
+  Future<void> _launchExternal(
+    ScaffoldMessengerState messenger,
+    Uri uri,
+    String errorMessage,
+  ) async {
     try {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!ok) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Could not open the app.')),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
       }
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not open the app.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
     }
-  }
-
-  String _formatDuration(int minutes) {
-    if (minutes < 60) return '~$minutes min';
-    final hours = minutes / 60;
-    final rounded = hours == hours.roundToDouble()
-        ? hours.toStringAsFixed(0)
-        : hours.toStringAsFixed(1);
-    return '~$rounded h';
   }
 }
 
