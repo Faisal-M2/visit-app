@@ -15,6 +15,7 @@ import 'package:visit_app/features/destination_detail/view/destination_detail_vi
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
+import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
 import 'package:visit_app/features/trip/view/trip_builder_view.dart';
 
 class HomeView extends StatelessWidget {
@@ -84,6 +85,11 @@ class HomeView extends StatelessWidget {
           _desktopConstrained(
             isDesktop,
             _TripBuilderBanner(onTap: () => TripBuilderView.push(context)),
+          ),
+          // AI Trip Agent entry — plan a trip by chatting with the assistant.
+          _desktopConstrained(
+            isDesktop,
+            _AiTripBanner(onTap: () => AiTripView.push(context)),
           ),
           if (!isAuthenticated)
             _desktopConstrained(
@@ -489,6 +495,84 @@ class _TripBuilderBanner extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           context.t('trip.home.subtitle'),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 13,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-width gradient call-to-action that opens the AI Trip Agent.
+class _AiTripBanner extends StatelessWidget {
+  const _AiTripBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1765C8), Color(0xFF0F3F80)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.smart_toy_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.t('aiTrip.homeTitle'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          context.t('aiTrip.homeSubtitle'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.9),
                             fontSize: 13,

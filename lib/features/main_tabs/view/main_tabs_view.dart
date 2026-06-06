@@ -28,6 +28,7 @@ import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+import 'package:visit_app/features/trip/widgets/my_trip_fab.dart';
 
 class MainTabsView extends StatefulWidget {
   const MainTabsView({super.key});
@@ -78,6 +79,14 @@ class _MainTabsViewState extends State<MainTabsView>
   bool _isDesktop(BuildContext context) =>
       MediaQuery.of(context).size.width >= _desktopBreakpoint;
 
+  /// Returns true when the currently active tab is the map tab, so the
+  /// floating "My trip" button can be suppressed there (the map already
+  /// shows its own trip estimate bar at the bottom).
+  bool _isMapTabActive(List<NavigationItem> navItems, int currentIndex) {
+    if (currentIndex < 0 || currentIndex >= navItems.length) return false;
+    return navItems[currentIndex].routeKey.toLowerCase() == 'map';
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<MainTabsViewModel>();
@@ -116,6 +125,8 @@ class _MainTabsViewState extends State<MainTabsView>
     final navItems = _buildNavItems(context, viewModel, authViewModel);
     final isDesktop = _isDesktop(context);
 
+    final isMapTab = _isMapTabActive(navItems, viewModel.currentIndex);
+
     if (isDesktop) {
       return Scaffold(
         body: Stack(
@@ -142,6 +153,12 @@ class _MainTabsViewState extends State<MainTabsView>
                 onTap: viewModel.onTabTap,
               ),
             ),
+            if (!isMapTab)
+              PositionedDirectional(
+                end: 24,
+                bottom: 24,
+                child: SafeArea(child: const MyTripFab()),
+              ),
           ],
         ),
       );
@@ -153,11 +170,21 @@ class _MainTabsViewState extends State<MainTabsView>
         locationName: viewModel.text('location.default'),
         selectedRegion: viewModel.selectedRegion,
       ),
-      body: PageView(
-        controller: viewModel.pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        onPageChanged: viewModel.onPageChanged,
-        children: _buildPages(navItems),
+      body: Stack(
+        children: [
+          PageView(
+            controller: viewModel.pageController,
+            physics: const NeverScrollableScrollPhysics(),
+            onPageChanged: viewModel.onPageChanged,
+            children: _buildPages(navItems),
+          ),
+          if (!isMapTab)
+            PositionedDirectional(
+              end: 16,
+              bottom: 16,
+              child: SafeArea(child: const MyTripFab()),
+            ),
+        ],
       ),
       bottomNavigationBar: AppBottomNavigationBar(
         currentIndex: viewModel.currentIndex,
@@ -167,11 +194,7 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
-  static const _hiddenRouteKeys = {
-    'ai_concierge',
-    'ai-concierge',
-    'concierge',
-  };
+  static const _hiddenRouteKeys = {'ai_concierge', 'ai-concierge', 'concierge'};
 
   NavigationItem _profileItem(BuildContext context) => NavigationItem(
     icon: Icons.person_outline_rounded,
@@ -372,74 +395,76 @@ class _DesktopNavBar extends StatelessWidget {
             ),
           ),
           child: Row(
-        children: [
-          // Left: Logo + city picker button
-          BrandMark(brandWord: brandWord),
-          const SizedBox(width: 12),
-          Builder(builder: (ctx) {
-            final label = selectedRegion != null
-                ? ctx.t(selectedRegion!.translationKey)
-                : locationName;
-            return _DesktopCityButton(label: label);
-          }),
-          const SizedBox(width: 48),
-          // Center: Navigation links
-          ...List.generate(navItems.length, (index) {
-            final item = navItems[index];
-            final isActive = currentIndex == index;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: _DesktopNavItem(
-                label: item.label,
-                icon: item.icon,
-                isActive: isActive,
-                onTap: () => onTap(index),
+            children: [
+              // Left: Logo + city picker button
+              BrandMark(brandWord: brandWord),
+              const SizedBox(width: 12),
+              Builder(
+                builder: (ctx) {
+                  final label = selectedRegion != null
+                      ? ctx.t(selectedRegion!.translationKey)
+                      : locationName;
+                  return _DesktopCityButton(label: label);
+                },
               ),
-            );
-          }),
-          const Spacer(),
-          // Right: Action buttons
-          _NavActionButton(
-            icon: Icons.auto_awesome_outlined,
-            tooltip: 'AI Concierge',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ChangeNotifierProvider.value(
-                  value: context.read<AiConciergeViewModel>(),
-                  child: Scaffold(
-                    backgroundColor: AppColors.background,
-                    body: SafeArea(child: const AiConciergeView()),
+              const SizedBox(width: 48),
+              // Center: Navigation links
+              ...List.generate(navItems.length, (index) {
+                final item = navItems[index];
+                final isActive = currentIndex == index;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _DesktopNavItem(
+                    label: item.label,
+                    icon: item.icon,
+                    isActive: isActive,
+                    onTap: () => onTap(index),
+                  ),
+                );
+              }),
+              const Spacer(),
+              // Right: Action buttons
+              _NavActionButton(
+                icon: Icons.auto_awesome_outlined,
+                tooltip: 'AI Concierge',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChangeNotifierProvider.value(
+                      value: context.read<AiConciergeViewModel>(),
+                      child: Scaffold(
+                        backgroundColor: AppColors.background,
+                        body: SafeArea(child: const AiConciergeView()),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-          _NavActionButton(
-            icon: Icons.confirmation_number_outlined,
-            tooltip: 'Tickets',
-            onPressed: () {
-              final ticketIndex = navItems.indexWhere(
-                (item) =>
-                    item.routeKey.toLowerCase() == 'tickets' ||
-                    item.routeKey.toLowerCase() == 'ticket',
-              );
-              if (ticketIndex >= 0) onTap(ticketIndex);
-            },
-          ),
-          _NavActionButton(
-            icon: Icons.search_rounded,
-            tooltip: 'Search',
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const SearchView())),
-          ),
-          _NavActionButton(
-            icon: Icons.language_rounded,
-            tooltip: 'Language',
-            onPressed: () => _showLanguagePicker(context),
-          ),
-          const SizedBox(width: 8),
-          _DesktopProfileButton(),
+              _NavActionButton(
+                icon: Icons.confirmation_number_outlined,
+                tooltip: 'Tickets',
+                onPressed: () {
+                  final ticketIndex = navItems.indexWhere(
+                    (item) =>
+                        item.routeKey.toLowerCase() == 'tickets' ||
+                        item.routeKey.toLowerCase() == 'ticket',
+                  );
+                  if (ticketIndex >= 0) onTap(ticketIndex);
+                },
+              ),
+              _NavActionButton(
+                icon: Icons.search_rounded,
+                tooltip: 'Search',
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const SearchView())),
+              ),
+              _NavActionButton(
+                icon: Icons.language_rounded,
+                tooltip: 'Language',
+                onPressed: () => _showLanguagePicker(context),
+              ),
+              const SizedBox(width: 8),
+              _DesktopProfileButton(),
             ],
           ),
         ),
@@ -534,11 +559,7 @@ class _DesktopCityButtonState extends State<_DesktopCityButton> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.place_outlined,
-                size: 15,
-                color: AppColors.gold,
-              ),
+              const Icon(Icons.place_outlined, size: 15, color: AppColors.gold),
               const SizedBox(width: 6),
               Text(
                 widget.label,

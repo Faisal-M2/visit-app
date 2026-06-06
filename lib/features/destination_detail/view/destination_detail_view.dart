@@ -21,6 +21,8 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/payments/view/moyasar_checkout_view.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+import 'package:visit_app/features/trip/model/trip_cart_adapter.dart';
+import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
 class DestinationDetailView extends StatefulWidget {
   const DestinationDetailView({
@@ -60,10 +62,15 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     }
   }
 
+  /// Lazily computed once per widget lifecycle.
+  late final _tripPlace = destinationToMapPlace(widget.destination);
+
   @override
   Widget build(BuildContext context) {
     final favViewModel = context.watch<FavoritesViewModel>();
     final isFav = favViewModel.isFavorite(widget.destination.id);
+    final tripViewModel = context.watch<TripViewModel>();
+    final inTrip = tripViewModel.containsId(widget.destination.id);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -189,7 +196,13 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                         onGettingThere: () => _showGettingThereSheet(context),
                         onVisitWebsite: () => _launchWebsite(context),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 10),
+                      _AddToTripPill(
+                        inTrip: inTrip,
+                        onTap: () =>
+                            _toggleTrip(context, tripViewModel, inTrip),
+                      ),
+                      const SizedBox(height: 16),
                       Text(
                         widget.destination.description,
                         style: const TextStyle(
@@ -232,6 +245,32 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
         ],
       ),
     );
+  }
+
+  void _toggleTrip(
+    BuildContext context,
+    TripViewModel tripViewModel,
+    bool inTrip,
+  ) {
+    if (inTrip) {
+      tripViewModel.removeById(widget.destination.id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('trip.removedFromTrip')),
+          backgroundColor: AppColors.surface,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } else {
+      tripViewModel.add(_tripPlace);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('trip.addedToTrip')),
+          backgroundColor: AppColors.surface,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _showGettingThereSheet(BuildContext context) {
@@ -529,5 +568,41 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final amount = destination.priceFrom;
     if (amount == null || amount <= 0) return 0;
     return (amount * 100).round();
+  }
+}
+
+// ── Add-to-trip pill ───────────────────────────────────────────────────────
+
+class _AddToTripPill extends StatelessWidget {
+  const _AddToTripPill({required this.inTrip, required this.onTap});
+
+  final bool inTrip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = inTrip
+        ? context.t('map.removeFromTrip')
+        : context.t('map.addToTrip');
+    final icon = inTrip ? Icons.luggage_rounded : Icons.luggage_outlined;
+    final color = AppColors.fuchsia;
+
+    return SizedBox(
+      height: 42,
+      child: OutlinedButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, size: 17),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: color,
+          side: BorderSide(color: color, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
   }
 }

@@ -97,6 +97,15 @@ class TripViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Reorders a stop following [ReorderableListView] conventions.
+  /// [_stopIds] is order-independent so it is left unchanged.
+  void reorder(int oldIndex, int newIndex) {
+    if (newIndex > oldIndex) newIndex -= 1;
+    final item = _stops.removeAt(oldIndex);
+    _stops.insert(newIndex, item);
+    notifyListeners();
+  }
+
   void clearSelection() {
     _stops.clear();
     _stopIds.clear();

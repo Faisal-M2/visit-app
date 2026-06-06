@@ -15,6 +15,7 @@ import 'package:visit_app/features/map/widgets/map_filter_sheet.dart';
 import 'package:visit_app/features/map/widgets/map_heatmap_layer.dart';
 import 'package:visit_app/features/map/widgets/map_places_list_sheet.dart';
 import 'package:visit_app/features/trip/view/trip_builder_view.dart';
+import 'package:visit_app/features/trip/view/trip_itinerary_view.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
 /// Interactive map of the Eastern Province showing cafes, restaurants,
@@ -239,7 +240,7 @@ class _MapViewState extends State<MapView> {
                 budget: trip.tripBudget,
                 minutes: trip.tripMinutes,
                 title: trip.title,
-                onTap: () => _openPlacesList(showSelected: true),
+                onTap: () => TripItineraryView.push(context),
                 onClear: trip.clearSelection,
               ),
             ),

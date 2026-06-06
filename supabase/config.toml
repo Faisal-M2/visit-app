@@ -414,6 +414,13 @@ import_map = "./functions/verify-moyasar-payment/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
 entrypoint = "./functions/verify-moyasar-payment/index.ts"
+
+# The AI trip agent reads only public place data and keeps the Gemini key
+# server-side, so it does not need a signed-in user. JWT verification is off so
+# guests (and the new publishable api key, which is not a JWT) can call it.
+[functions.ai-trip-agent]
+enabled = true
+verify_jwt = false
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/verify-moyasar-payment/*.html" ]

@@ -147,7 +147,18 @@
       "viewOnMap": "View on map",
       "emptyTitle": "No trips matched",
       "emptyBody": "Try widening your budget or picking more areas or vibes."
-    }
+    },
+    "itinerary": {
+      "title": "My trip",
+      "empty": "Your trip is empty. Add places from the map or the Trip Builder.",
+      "startTime": "Start time",
+      "addToCalendar": "Add to calendar",
+      "addedToCalendar": "Added to calendar",
+      "viewOnMap": "View on map",
+      "remove": "Remove"
+    },
+    "addedToTrip": "Added to trip",
+    "removedFromTrip": "Removed from trip"
   },
   "brand": {
     "word": "Visit"
@@ -665,6 +676,20 @@
         "summary": "On weekday visits (Sunday to Wednesday), book 2 tickets and the 3rd is free."
       }
     }
+  },
+  "aiTrip": {
+    "title": "Plan with AI",
+    "homeTitle": "Plan with AI",
+    "homeSubtitle": "Tell the assistant what you want and it builds a trip",
+    "areas": "Areas",
+    "budget": "Budget",
+    "interests": "Interests",
+    "useLocation": "Use my location",
+    "suggest": "Suggest trips",
+    "inputHint": "Refine your trip… (e.g. make it cheaper)",
+    "send": "Send",
+    "fallbackReply": "Here are some trips I put together for you.",
+    "emptyHint": "Fill in what you like, then tap Suggest trips."
   },
   "homeContent": {
     "title": "Visit Sharqia",
