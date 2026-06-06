@@ -692,7 +692,8 @@
     "send": "Send",
     "fallbackReply": "Here are some trips I put together for you.",
     "emptyHint": "Fill in what you like, then tap Suggest trips.",
-    "addToTrip": "Add to my trip"
+    "addToTrip": "Add to my trip",
+    "thinking": "Planning your trip…"
   },
   "homeContent": {
     "title": "Visit Sharqia",

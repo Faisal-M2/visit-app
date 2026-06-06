@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -120,6 +122,10 @@ class _AiTripBodyState extends State<_AiTripBody> {
                       loading: vm.isLoading,
                       onTap: vm.isLoading ? null : vm.suggestTrips,
                     ),
+                    if (vm.isLoading) ...[
+                      const SizedBox(height: 16),
+                      const _ThinkingIndicator(),
+                    ],
                     if (vm.locationError != null) ...[
                       const SizedBox(height: 12),
                       Text(
@@ -717,6 +723,93 @@ class _PrimaryButton extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// An animated "AI is thinking" bubble: a sparkle, a label, and three dots
+/// that bounce in sequence while a suggestion is being generated.
+class _ThinkingIndicator extends StatefulWidget {
+  const _ThinkingIndicator();
+
+  @override
+  State<_ThinkingIndicator> createState() => _ThinkingIndicatorState();
+}
+
+class _ThinkingIndicatorState extends State<_ThinkingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.fuchsia.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.fuchsia.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.auto_awesome_rounded,
+              size: 16,
+              color: AppColors.fuchsia,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              context.t('aiTrip.thinking'),
+              style: const TextStyle(
+                color: AppColors.primaryText,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 10),
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(3, (i) {
+                    // Each dot bounces with a staggered phase.
+                    final phase = (_controller.value + i * 0.18) % 1.0;
+                    final lift = math.sin(phase * math.pi).clamp(0.0, 1.0);
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Transform.translate(
+                        offset: Offset(0, -4 * lift),
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: AppColors.fuchsia.withValues(
+                              alpha: 0.5 + 0.5 * lift,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
