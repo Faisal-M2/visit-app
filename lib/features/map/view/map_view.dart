@@ -254,6 +254,7 @@ class _MapViewState extends State<MapView> {
   void _showPlaceSheet(BuildContext context, MapPlace place) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -698,72 +699,84 @@ class _PlaceDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(place.category);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (place.imageUrl != null && place.imageUrl!.trim().isNotEmpty) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: NetworkImageFill(url: place.imageUrl!),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          Row(
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        // Cap the height and scroll, so the action buttons are never pushed
+        // off-screen and content never overflows.
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: style.color.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(style.icon, color: style.color, size: 24),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      place.name,
-                      style: const TextStyle(
-                        color: AppColors.primaryText,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${style.label} · ${formatRegionLabel(place.region)}',
-                      style: const TextStyle(
-                        color: AppColors.secondaryText,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-              if (place.rating > 0)
-                Row(
-                  children: [
+              const SizedBox(height: 18),
+              if (place.imageUrl != null &&
+                  place.imageUrl!.trim().isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: NetworkImageFill(url: place.imageUrl!),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: style.color.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(style.icon, color: style.color, size: 24),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          place.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.primaryText,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${style.label} · ${formatRegionLabel(place.region)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.secondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (place.rating > 0) ...[
+                    const SizedBox(width: 8),
                     const Icon(
                       Icons.star_rounded,
                       size: 18,
@@ -779,68 +792,75 @@ class _PlaceDetailSheet extends StatelessWidget {
                       ),
                     ),
                   ],
+                ],
+              ),
+              if (place.description.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  place.description,
+                  style: const TextStyle(
+                    color: AppColors.secondaryText,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
                 ),
-            ],
-          ),
-          if (place.description.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(
-              place.description,
-              style: const TextStyle(
-                color: AppColors.secondaryText,
-                fontSize: 14,
-                height: 1.4,
+              ],
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Flexible(
+                    child: _InfoChip(
+                      icon: Icons.payments_outlined,
+                      label: place.priceFrom <= 0
+                          ? 'Free'
+                          : 'from ${place.priceFrom.toStringAsFixed(0)} ${place.currencyCode}',
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: _InfoChip(
+                      icon: Icons.schedule_rounded,
+                      label: _formatDuration(place.avgVisitMinutes),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              _InfoChip(
-                icon: Icons.payments_outlined,
-                label: place.priceFrom <= 0
-                    ? 'Free'
-                    : 'from ${place.priceFrom.toStringAsFixed(0)} ${place.currencyCode}',
-              ),
-              const SizedBox(width: 10),
-              _InfoChip(
-                icon: Icons.schedule_rounded,
-                label: _formatDuration(place.avgVisitMinutes),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Get a ride',
-            style: TextStyle(
-              color: AppColors.secondaryText,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _RideButton(
-                  label: 'Uber',
-                  background: const Color(0xFF000000),
-                  foreground: Colors.white,
-                  onTap: () => _openUber(context),
+              const SizedBox(height: 20),
+              const Text(
+                'Get there',
+                style: TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _RideButton(
-                  label: 'Careem',
-                  background: const Color(0xFF4BB543),
-                  foreground: Colors.white,
-                  onTap: () => _openCareem(context),
-                ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _RideButton(
+                      label: 'Uber',
+                      icon: Icons.local_taxi_rounded,
+                      background: const Color(0xFF000000),
+                      foreground: Colors.white,
+                      onTap: () => _openUber(context),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _RideButton(
+                      label: 'Directions',
+                      icon: Icons.directions_rounded,
+                      background: AppColors.blue,
+                      foreground: Colors.white,
+                      onTap: () => _openMaps(context),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -858,28 +878,15 @@ class _PlaceDetailSheet extends StatelessWidget {
     await _launchExternal(messenger, uri);
   }
 
-  // Opens Careem with the dropoff pre-set. Tries the app deep link first,
-  // then falls back to the Careem website.
-  Future<void> _openCareem(BuildContext context) async {
+  // Opens Google Maps with directions to this place (uses the device's
+  // current location as the start). Opens the app if installed, else web.
+  Future<void> _openMaps(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final appUri = Uri.parse(
-      'careem://app.careem.com/rides?dropoff_latitude=${place.latitude}'
-      '&dropoff_longitude=${place.longitude}'
-      '&dropoff_nickname=${Uri.encodeComponent(place.name)}',
+    final uri = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1'
+      '&destination=${place.latitude},${place.longitude}',
     );
-    final webUri = Uri.parse(
-      'https://www.careem.com/?dropoff_latitude=${place.latitude}'
-      '&dropoff_longitude=${place.longitude}',
-    );
-    try {
-      if (await canLaunchUrl(appUri)) {
-        await launchUrl(appUri, mode: LaunchMode.externalApplication);
-        return;
-      }
-    } catch (_) {
-      // fall through to web
-    }
-    await _launchExternal(messenger, webUri);
+    await _launchExternal(messenger, uri);
   }
 
   Future<void> _launchExternal(ScaffoldMessengerState messenger, Uri uri) async {
@@ -887,12 +894,12 @@ class _PlaceDetailSheet extends StatelessWidget {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!ok) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Could not open the ride app.')),
+          const SnackBar(content: Text('Could not open the app.')),
         );
       }
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not open the ride app.')),
+        const SnackBar(content: Text('Could not open the app.')),
       );
     }
   }
@@ -927,12 +934,16 @@ class _InfoChip extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: AppColors.secondaryText),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.primaryText,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -944,12 +955,14 @@ class _InfoChip extends StatelessWidget {
 class _RideButton extends StatelessWidget {
   const _RideButton({
     required this.label,
+    required this.icon,
     required this.background,
     required this.foreground,
     required this.onTap,
   });
 
   final String label;
+  final IconData icon;
   final Color background;
   final Color foreground;
   final VoidCallback onTap;
@@ -967,14 +980,18 @@ class _RideButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.local_taxi_rounded, size: 18, color: foreground),
+              Icon(icon, size: 18, color: foreground),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
