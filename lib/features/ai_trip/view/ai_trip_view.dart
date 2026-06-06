@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -48,18 +49,25 @@ class _AiTripBody extends StatefulWidget {
 
 class _AiTripBodyState extends State<_AiTripBody> {
   final TextEditingController _chatController = TextEditingController();
+  final AudioPlayer _player = AudioPlayer();
   int _seenRevision = 0;
 
-  /// Plays a short sound + haptic the moment a new suggestion appears, so the
+  /// Plays a short chime + haptic the moment a new suggestion appears, so the
   /// user notices the result changed (especially after a chat refinement).
-  void _notifyResultChanged() {
-    SystemSound.play(SystemSoundType.click);
+  Future<void> _notifyResultChanged() async {
     HapticFeedback.mediumImpact();
+    try {
+      await _player.stop();
+      await _player.play(AssetSource('sounds/result.wav'));
+    } catch (_) {
+      // Audio is best-effort; ignore platforms/devices that can't play it.
+    }
   }
 
   @override
   void dispose() {
     _chatController.dispose();
+    _player.dispose();
     super.dispose();
   }
 
@@ -127,26 +135,9 @@ class _AiTripBodyState extends State<_AiTripBody> {
                       const SizedBox(height: 24),
                       _SourceBadge(usedFallback: vm.usedFallback),
                       const SizedBox(height: 10),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 420),
-                        switchInCurve: Curves.easeOutBack,
-                        switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (child, animation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: Tween<double>(begin: 0.95, end: 1).animate(
-                                animation,
-                              ),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: _SuggestionCard(
-                          // New key per revision → AnimatedSwitcher transitions.
-                          key: ValueKey(vm.suggestionRevision),
-                          suggestion: vm.suggestion!,
-                        ),
+                      _AnimatedResult(
+                        revision: vm.suggestionRevision,
+                        child: _SuggestionCard(suggestion: vm.suggestion!),
                       ),
                     ] else if (!vm.isLoading &&
                         vm.messages.isEmpty &&
@@ -317,7 +308,7 @@ class _FormSection extends StatelessWidget {
 // ── Suggestion card ───────────────────────────────────────────────────────────
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({super.key, required this.suggestion});
+  const _SuggestionCard({required this.suggestion});
 
   final TripSuggestion suggestion;
 
@@ -726,6 +717,53 @@ class _PrimaryButton extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// Pops the result card in (fade + scale-with-overshoot) on first appearance
+/// and every time [revision] changes — so a refined result is visibly new.
+class _AnimatedResult extends StatefulWidget {
+  const _AnimatedResult({required this.revision, required this.child});
+
+  final int revision;
+  final Widget child;
+
+  @override
+  State<_AnimatedResult> createState() => _AnimatedResultState();
+}
+
+class _AnimatedResultState extends State<_AnimatedResult>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 460),
+  )..forward();
+
+  @override
+  void didUpdateWidget(covariant _AnimatedResult oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.revision != widget.revision) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.85, end: 1).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+        ),
+        child: widget.child,
       ),
     );
   }
