@@ -93,3 +93,7 @@ ios/**/*.p12
 
 # Vercel Flutter SDK cache used by scripts/vercel_build.sh
 .vercel_flutter/
+
+# Temporary data-import artifacts — may embed API keys, never commit
+tools/_*.json
+tools/places_data.json
