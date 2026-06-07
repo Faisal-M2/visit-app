@@ -70,10 +70,10 @@ class AuthScreen extends StatelessWidget {
       final mainTabs = context.read<MainTabsViewModel>();
       // Celebrate the fresh sign-in over the auth screen, then close it.
       await WelcomeDialog.show(context);
-      navigator.pop(true);
-      // Land the freshly signed-in user on Home — not the tab (e.g. Profile)
-      // they opened sign-in from. Home is the first tab (the nav is reversed
-      // so Home sits at index 0).
+      // Pop the auth screen AND any pages it was opened over (e.g. the pushed
+      // Account page) back to the main tabs, then land on Home. Home is the
+      // first tab (the nav is reversed so Home sits at index 0).
+      navigator.popUntil((route) => route.isFirst);
       mainTabs.onTabTap(0);
     }
   }
