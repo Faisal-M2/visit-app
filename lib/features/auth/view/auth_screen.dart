@@ -603,7 +603,7 @@ class _SocialButtons extends StatelessWidget {
 
   final VoidCallback onSuccess;
 
-  bool get _showApple => !kIsWeb && Platform.isIOS;
+  bool get _showApple => kIsWeb || Platform.isIOS;
 
   @override
   Widget build(BuildContext context) {

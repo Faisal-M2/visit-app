@@ -14,7 +14,13 @@
       "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('google enabled:', d['external']['google']\\); print\\('email enabled:', d['external']['email']\\); print\\('signups disabled:', d['disable_signup']\\)\")",
       "Read(//c/Users/feees/AppData/Local/Pub/Cache/hosted/pub.dev/supabase_flutter-2.12.4/lib/src/**)",
       "Bash(grep -ivE \"onReload|preload|reloadData|//|RepaintBoundary\")",
-      "Bash(flutter run *)"
+      "Bash(flutter run *)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\)['external']; print\\('apple:', d['apple']\\); print\\('google:', d['google']\\); print\\('email:', d['email']\\)\")",
+      "Bash(node \"C:/Users/feees/gen_apple_secret.js\")",
+      "Bash(echo \"---exit:$?---\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\feees"
     ]
   }
 }
