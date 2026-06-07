@@ -49,36 +49,34 @@ class SplashView extends StatefulWidget {
 
 class _SplashViewState extends State<SplashView>
     with TickerProviderStateMixin {
-  late final AnimationController _drawController;
-  late final AnimationController _glowController;
+  late final AnimationController _beatController;
+  late final AnimationController _fadeInController;
   late final AnimationController _wordmarkController;
-  late final AnimationController _haloController;
   late final AnimationController _fadeOutController;
 
   bool _didInit = false;
-  bool _logoFilled = false;
-  bool _drawVisible = true;
 
   @override
   void initState() {
     super.initState();
 
-    _drawController = AnimationController(
+    // Gentle breathing pulse
+    _beatController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
+      duration: const Duration(milliseconds: 1400),
     );
-    _glowController = AnimationController(
+
+    // Simple fade-in
+    _fadeInController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(milliseconds: 800),
     );
+
     _wordmarkController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1300),
+      duration: const Duration(milliseconds: 1000),
     );
-    _haloController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 60000),
-    );
+
     _fadeOutController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -95,27 +93,18 @@ class _SplashViewState extends State<SplashView>
   }
 
   Future<void> _startAnimation() async {
-    _drawController.forward();
-
-    await Future.delayed(const Duration(milliseconds: 2720));
-    if (!mounted) return;
-
-    setState(() {
-      _logoFilled = true;
-      _drawVisible = false;
-    });
-
-    await Future.delayed(const Duration(milliseconds: 850));
-    if (!mounted) return;
-
-    _glowController.forward();
-    _haloController.repeat();
-
-    await Future.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
+    // Both appear at the same time
+    _fadeInController.forward();
     _wordmarkController.forward();
 
-    await Future.delayed(const Duration(milliseconds: 2000));
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+
+    // Start breathing
+    _beatController.repeat();
+
+    // Hold for a bit then exit
+    await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
 
     await _fadeOutController.forward();
@@ -134,10 +123,9 @@ class _SplashViewState extends State<SplashView>
 
   @override
   void dispose() {
-    _drawController.dispose();
-    _glowController.dispose();
+    _beatController.dispose();
+    _fadeInController.dispose();
     _wordmarkController.dispose();
-    _haloController.dispose();
     _fadeOutController.dispose();
     super.dispose();
   }
@@ -148,10 +136,6 @@ class _SplashViewState extends State<SplashView>
         ? 'assets/logos/text-logo-ar.png'
         : 'assets/logos/text-logo-en.png';
 
-    // How far the logo center is from the top of the screen
-    // (used for the lead-in line length)
-    final screenH = MediaQuery.sizeOf(context).height;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: AnimatedBuilder(
@@ -160,128 +144,112 @@ class _SplashViewState extends State<SplashView>
           final v = Curves.easeIn.transform(_fadeOutController.value);
           return Opacity(opacity: 1.0 - v, child: child);
         },
-        child: Stack(
-          children: [
-            // Main content
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Loader cluster: halo + logo + pen (all in the same Stack)
-                  SizedBox(
+        child: Center(
+          child: SizedBox(
+            width: 260,
+            height: 360,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                // Logo + beating glow (fixed at top)
+                Positioned(
+                  top: 0,
+                  child: SizedBox(
                     width: 220,
                     height: 220,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none, // let pen line overflow to top
-                      children: [
-                        // Halo glow
-                        RepaintBoundary(
-                          child: AnimatedBuilder(
-                            animation: _haloController,
-                            builder: (context, _) {
-                              final glowV =
-                                  Curves.easeIn.transform(_glowController.value);
-                              if (glowV < 0.01) return const SizedBox.shrink();
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([
+                        _beatController,
+                        _fadeInController,
+                      ]),
+                      builder: (context, _) {
+                        final fadeIn = Curves.easeOut
+                            .transform(_fadeInController.value);
 
-                              final t = _haloController.value * 60;
-                              final morphValue =
-                                  (math.sin(t * math.pi / 3) + 1) / 2;
-                              final spinAngle = (t / 18) * 2 * math.pi;
-                              final breatheOpacity =
-                                  0.42 + 0.20 * math.sin(t * math.pi / 1.7);
+                        final beat = _heartbeatCurve(_beatController.value);
 
-                              return Opacity(
-                                opacity: glowV,
-                                child: Transform.rotate(
-                                  angle: spinAngle,
-                                  child: _HaloBlob(
-                                    morphValue: morphValue,
-                                    opacity: breatheOpacity,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                        final logoScale = 1.0 + 0.08 * beat;
+                        final glowScale = 1.0 + 0.14 * beat;
+                        final glowOpacity = (0.35 + 0.40 * beat) * fadeIn;
 
-                        // Logo fill + pen stroke — SAME 112×112 box
-                        SizedBox(
-                          width: 112,
-                          height: 112,
+                        return Opacity(
+                          opacity: fadeIn,
                           child: Stack(
-                            clipBehavior: Clip.none,
+                            alignment: Alignment.center,
                             children: [
-                              // Pen draw (visible first, hides after fill)
-                              if (_drawVisible)
-                                Positioned.fill(
-                                  child: RepaintBoundary(
-                                    child: AnimatedBuilder(
-                                      animation: _drawController,
-                                      builder: (context, _) => CustomPaint(
-                                        painter: _PenDrawPainter(
-                                          progress: _drawController.value,
-                                          distanceToTop: screenH / 2,
-                                        ),
-                                      ),
-                                    ),
+                              Transform.scale(
+                                scale: glowScale,
+                                child: CustomPaint(
+                                  size: const Size(175, 175),
+                                  painter: _GlowPainter(
+                                    opacity: glowOpacity,
                                   ),
                                 ),
-
-                              // Filled logo (fades in after pen finishes)
-                              Positioned.fill(
-                                child: AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 600),
-                                  opacity: _logoFilled ? 1.0 : 0.0,
-                                  child: const CustomPaint(
+                              ),
+                              Transform.scale(
+                                scale: logoScale,
+                                child: const SizedBox(
+                                  width: 112,
+                                  height: 112,
+                                  child: CustomPaint(
                                     painter: _LogoPainter(),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
+                ),
 
-                  const SizedBox(height: 54),
-
-                  // Wordmark
-                  AnimatedBuilder(
-                    animation: _wordmarkController,
+                // Wordmark (fixed below logo — no layout shift)
+                Positioned(
+                  top: 274,
+                  left: 0,
+                  right: 0,
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([
+                      _wordmarkController,
+                      _beatController,
+                    ]),
                     builder: (context, child) {
                       final fade =
                           Curves.easeOut.transform(_wordmarkController.value);
-                      final slide = Curves.easeOutCubic
-                          .transform(_wordmarkController.value);
+                      final beat = _heartbeatCurve(_beatController.value);
+                      final textScale = 1.0 + 0.04 * beat;
                       return Opacity(
                         opacity: fade,
-                        child: Transform.translate(
-                          offset: Offset(0, 14 * (1 - slide)),
+                        child: Transform.scale(
+                          scale: textScale,
                           child: child,
                         ),
                       );
                     },
-                    child: SizedBox(
-                      width: 260,
-                      child: Image.asset(
-                        textLogoAsset,
-                        fit: BoxFit.contain,
-                      ),
+                    child: Image.asset(
+                      textLogoAsset,
+                      fit: BoxFit.contain,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Fills the Visit logo shape (no background).
+/// Smooth sine breathing — like a jellyfish pulse.
+/// t in [0, 1], returns 0..1.
+double _heartbeatCurve(double t) {
+  return (math.sin(t * 2 * math.pi - math.pi / 2) + 1) / 2;
+}
+
+/// Fills the Visit logo shape.
 class _LogoPainter extends CustomPainter {
   const _LogoPainter();
 
@@ -297,154 +265,32 @@ class _LogoPainter extends CustomPainter {
   bool shouldRepaint(_LogoPainter oldDelegate) => false;
 }
 
-/// Morphing blob halo.
-class _HaloBlob extends StatelessWidget {
-  const _HaloBlob({required this.morphValue, required this.opacity});
+/// Radial glow behind the logo that pulses with the heartbeat.
+class _GlowPainter extends CustomPainter {
+  const _GlowPainter({required this.opacity});
 
-  final double morphValue;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(175, 175),
-      painter: _HaloPainter(morphValue: morphValue, opacity: opacity),
-    );
-  }
-}
-
-class _HaloPainter extends CustomPainter {
-  _HaloPainter({required this.morphValue, required this.opacity});
-
-  final double morphValue;
   final double opacity;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final rx = size.width / 2;
-    final ry = size.height / 2;
-
-    final path = Path();
-    const segments = 48;
-    for (int i = 0; i <= segments; i++) {
-      final t = i / segments;
-      final angle = t * 2 * math.pi;
-
-      final r1 = 1.0 +
-          0.08 * math.sin(angle * 3 + morphValue * math.pi * 2) +
-          0.05 * math.cos(angle * 5 - morphValue * math.pi);
-      final r2 = 1.0 +
-          0.06 * math.sin(angle * 4 - morphValue * math.pi) +
-          0.04 * math.cos(angle * 2 + morphValue * math.pi * 2);
-      final r = (r1 + r2) / 2;
-
-      final x = center.dx + rx * r * math.cos(angle);
-      final y = center.dy + ry * r * math.sin(angle);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-
     final paint = Paint()
       ..shader = ui.Gradient.radial(
-        Offset(center.dx, center.dy * 0.9),
+        center,
         size.width * 0.5,
         [
           _kBrandLite.withValues(alpha: opacity),
-          _kBrand.withValues(alpha: opacity * 0.8),
+          _kBrand.withValues(alpha: opacity * 0.7),
           const Color(0x00000000),
         ],
-        [0.0, 0.55, 1.0],
+        [0.0, 0.5, 1.0],
       )
-      ..imageFilter = ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22);
+      ..imageFilter = ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20);
 
-    canvas.drawPath(path, paint);
+    canvas.drawCircle(center, size.width * 0.5, paint);
   }
 
   @override
-  bool shouldRepaint(_HaloPainter oldDelegate) =>
-      oldDelegate.morphValue != morphValue || oldDelegate.opacity != opacity;
-}
-
-/// Draws the logo outline progressively inside the same 112×112 box as _LogoPainter.
-/// Both painters use _buildLogoPath(size) so they align pixel-perfectly.
-/// The lead-in line extends above the box (overflow allowed via Clip.none).
-class _PenDrawPainter extends CustomPainter {
-  _PenDrawPainter({
-    required this.progress,
-    required this.distanceToTop,
-  });
-
-  final double progress;
-  final double distanceToTop; // how far above to start the lead-in line
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (progress <= 0) return;
-
-    // The logo path drawn in local coordinates (same as _LogoPainter)
-    final logoPath = _buildLogoPath(size);
-
-    // First point of the logo: (221/512 * w, 31/512 * h)
-    final firstX = (221 / 512) * size.width;
-    final firstY = (31 / 512) * size.height;
-
-    // Lead-in line from far above down to the first point
-    final leadIn = Path()
-      ..moveTo(firstX, -distanceToTop) // way above the screen
-      ..lineTo(firstX, firstY);
-
-    // Combine: lead-in + logo outline
-    final fullPath = Path()
-      ..addPath(leadIn, Offset.zero)
-      ..addPath(logoPath, Offset.zero);
-
-    final metrics = fullPath.computeMetrics().toList();
-
-    double totalLength = 0;
-    for (final m in metrics) {
-      totalLength += m.length;
-    }
-    final drawLength = totalLength * progress;
-
-    final drawnPath = Path();
-    double drawn = 0;
-    for (final m in metrics) {
-      if (drawn >= drawLength) break;
-      final remaining = drawLength - drawn;
-      final segLen = math.min(remaining, m.length);
-      drawnPath.addPath(m.extractPath(0, segLen), Offset.zero);
-      drawn += m.length;
-    }
-
-    // Glow layer
-    canvas.drawPath(
-      drawnPath,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = _kBrandLite.withValues(alpha: 0.7)
-        ..strokeWidth = 5
-        ..strokeCap = StrokeCap.round
-        ..imageFilter = ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-    );
-
-    // Main stroke
-    canvas.drawPath(
-      drawnPath,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = _kBrandLite
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PenDrawPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+  bool shouldRepaint(_GlowPainter oldDelegate) =>
+      oldDelegate.opacity != opacity;
 }
