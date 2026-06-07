@@ -44,9 +44,16 @@ class _TicketScannerViewState extends State<TicketScannerView> {
 
     setState(() {
       _cameraController = MobileScannerController(
-        detectionSpeed: DetectionSpeed.normal,
+        // Process every frame (no 250ms throttle) so a QR locks instantly.
+        detectionSpeed: DetectionSpeed.noDuplicates,
         facing: CameraFacing.back,
         torchEnabled: false,
+        // Only look for QR codes — much faster and more reliable than scanning
+        // for every barcode symbology.
+        formats: const [BarcodeFormat.qrCode],
+        // A high-resolution preview gives the autofocus a sharp image to lock
+        // onto, so codes read from further away without precise framing.
+        cameraResolution: const Size(1920, 1080),
       );
       _isCameraActive = true;
     });
