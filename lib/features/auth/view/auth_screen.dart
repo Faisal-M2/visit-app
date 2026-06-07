@@ -72,8 +72,9 @@ class AuthScreen extends StatelessWidget {
       await WelcomeDialog.show(context);
       navigator.pop(true);
       // Land the freshly signed-in user on Home — not the tab (e.g. Profile)
-      // they opened sign-in from.
-      mainTabs.openRoute('home');
+      // they opened sign-in from. Home is the first tab (the nav is reversed
+      // so Home sits at index 0).
+      mainTabs.onTabTap(0);
     }
   }
 
