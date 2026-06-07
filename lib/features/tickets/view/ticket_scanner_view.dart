@@ -49,14 +49,27 @@ class _TicketScannerViewState extends State<TicketScannerView> {
         facing: CameraFacing.back,
         torchEnabled: false,
         // Only look for QR codes — much faster and more reliable than scanning
-        // for every barcode symbology.
+        // for every barcode symbology. Resolution is left to the plugin so the
+        // device picks a mode its autofocus handles well.
         formats: const [BarcodeFormat.qrCode],
-        // A high-resolution preview gives the autofocus a sharp image to lock
-        // onto, so codes read from further away without precise framing.
-        cameraResolution: const Size(1920, 1080),
       );
       _isCameraActive = true;
     });
+  }
+
+  /// Verifies a code typed in manually — the reliable fallback when the camera
+  /// can't lock onto the QR.
+  Future<void> _submitManualToken(
+    String token,
+    TicketScannerViewModel viewModel,
+  ) async {
+    final trimmed = token.trim();
+    if (trimmed.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    final result = await viewModel.scanToken(trimmed);
+    if (result != null && mounted) {
+      _showResultDialog(viewModel, result);
+    }
   }
 
   void _stopScanning() {
@@ -125,6 +138,7 @@ class _TicketScannerViewState extends State<TicketScannerView> {
               viewModel: viewModel,
               errorMessage: viewModel.errorMessage,
               onStart: _startScanning,
+              onManualSubmit: (token) => _submitManualToken(token, viewModel),
             ),
     );
   }
@@ -204,20 +218,69 @@ class _CameraPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
         MobileScanner(
           controller: controller,
           onDetect: onDetect,
+          fit: BoxFit.cover,
           errorBuilder: (context, error, child) {
             onError(error);
             return _CameraError(error: error, viewModel: viewModel);
           },
         ),
-        if (!hasCameraError)
-          CustomPaint(
-            painter: _ScanOverlayPainter(),
-            child: const SizedBox.expand(),
+        if (!hasCameraError) ...[
+          // A clean guide frame (no heavy dark mask) — the whole frame is still
+          // scanned, so the QR just needs to be roughly inside the box.
+          Center(
+            child: Container(
+              width: 250,
+              height: 250,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white, width: 3),
+                borderRadius: BorderRadius.circular(18),
+              ),
+            ),
           ),
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 120,
+            child: Text(
+              viewModel.text('ticket.scanHint').isNotEmpty
+                  ? viewModel.text('ticket.scanHint')
+                  : context.t('ticket.scanHint'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+              ),
+            ),
+          ),
+          // Torch toggle (top-right) — helps when scanning glossy screens.
+          Positioned(
+            top: 12,
+            right: 12,
+            child: ValueListenableBuilder<MobileScannerState>(
+              valueListenable: controller,
+              builder: (context, state, _) {
+                final on = state.torchState == TorchState.on;
+                return IconButton.filled(
+                  onPressed: () => controller.toggleTorch(),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black54,
+                    foregroundColor: on ? AppColors.gold : Colors.white,
+                  ),
+                  icon: Icon(
+                    on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
         Positioned(
           bottom: 48,
           left: 20,
@@ -225,8 +288,8 @@ class _CameraPreview extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: onCancel,
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primaryText,
-              side: const BorderSide(color: AppColors.border),
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white54),
               backgroundColor: Colors.black54,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
@@ -243,88 +306,156 @@ class _CameraPreview extends StatelessWidget {
   }
 }
 
-class _IdleState extends StatelessWidget {
+class _IdleState extends StatefulWidget {
   const _IdleState({
     required this.viewModel,
     required this.errorMessage,
     required this.onStart,
+    required this.onManualSubmit,
   });
 
   final TicketScannerViewModel viewModel;
   final String? errorMessage;
   final VoidCallback onStart;
+  final ValueChanged<String> onManualSubmit;
+
+  @override
+  State<_IdleState> createState() => _IdleStateState();
+}
+
+class _IdleStateState extends State<_IdleState> {
+  final TextEditingController _manualController = TextEditingController();
+
+  @override
+  void dispose() {
+    _manualController.dispose();
+    super.dispose();
+  }
+
+  String _t(String key) {
+    final value = widget.viewModel.text(key);
+    return value.isNotEmpty ? value : context.t(key);
+  }
+
+  void _submitManual() {
+    widget.onManualSubmit(_manualController.text);
+    _manualController.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 112,
-              height: 112,
-              decoration: BoxDecoration(
-                color: AppColors.blue.withValues(alpha: 0.12),
-                border: Border.all(
-                  color: AppColors.blue.withValues(alpha: 0.35),
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.qr_code_scanner_rounded,
-                size: 54,
-                color: AppColors.blue,
-              ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(30, 24, 30, 32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(
+              color: AppColors.blue.withValues(alpha: 0.12),
+              border: Border.all(color: AppColors.blue.withValues(alpha: 0.35)),
+              borderRadius: BorderRadius.circular(8),
             ),
-            const SizedBox(height: 28),
+            child: const Icon(
+              Icons.qr_code_scanner_rounded,
+              size: 54,
+              color: AppColors.blue,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            _t('ticket.scanTitle'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: AppColors.primaryText,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _t('ticket.scanSummary'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.secondaryText,
+              height: 1.45,
+            ),
+          ),
+          if (widget.errorMessage != null) ...[
+            const SizedBox(height: 18),
             Text(
-              viewModel.text('ticket.scanTitle').isNotEmpty
-                  ? viewModel.text('ticket.scanTitle')
-                  : context.t('ticket.scanTitle'),
+              widget.errorMessage!,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: AppColors.primaryText,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              viewModel.text('ticket.scanSummary').isNotEmpty
-                  ? viewModel.text('ticket.scanSummary')
-                  : context.t('ticket.scanSummary'),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.secondaryText,
-                height: 1.45,
-              ),
-            ),
-            if (errorMessage != null) ...[
-              const SizedBox(height: 18),
-              Text(
-                errorMessage!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.fuchsia),
-              ),
-            ],
-            const SizedBox(height: 28),
-            FilledButton.icon(
-              onPressed: onStart,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.blue,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-              ),
-              icon: const Icon(Icons.camera_alt_outlined),
-              label: Text(
-                viewModel.text('ticket.startScanning').isNotEmpty
-                    ? viewModel.text('ticket.startScanning')
-                    : context.t('ticket.startScanning'),
-              ),
+              style: const TextStyle(color: AppColors.fuchsia),
             ),
           ],
-        ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: widget.onStart,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.blue,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(52),
+            ),
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: Text(_t('ticket.startScanning')),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              const Expanded(child: Divider(color: AppColors.border)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  _t('ticket.or'),
+                  style: const TextStyle(color: AppColors.mutedText),
+                ),
+              ),
+              const Expanded(child: Divider(color: AppColors.border)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            _t('ticket.manualLabel'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _manualController,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submitManual(),
+            style: const TextStyle(color: AppColors.primaryText),
+            decoration: InputDecoration(
+              hintText: _t('ticket.manualPlaceholder'),
+              hintStyle: const TextStyle(color: AppColors.mutedText),
+              filled: true,
+              fillColor: AppColors.surface,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.blue),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _submitManual,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.blue,
+              side: const BorderSide(color: AppColors.blue),
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.check_rounded),
+            label: Text(_t('ticket.verify')),
+          ),
+        ],
       ),
     );
   }
@@ -390,76 +521,4 @@ class _CameraError extends StatelessWidget {
     final value = viewModel.text(key);
     return value.isNotEmpty ? value : key;
   }
-}
-
-class _ScanOverlayPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final overlayPaint = Paint()..color = Colors.black.withValues(alpha: 0.55);
-    final scanSize = size.width * 0.72;
-    final left = (size.width - scanSize) / 2;
-    final top = (size.height - scanSize) / 2;
-    final scanRect = Rect.fromLTWH(left, top, scanSize, scanSize);
-
-    canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height)),
-        Path()..addRRect(
-          RRect.fromRectAndRadius(scanRect, const Radius.circular(8)),
-        ),
-      ),
-      overlayPaint,
-    );
-
-    final cornerPaint = Paint()
-      ..color = AppColors.blue
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-
-    const cornerLength = 28.0;
-    canvas.drawLine(
-      Offset(left, top + cornerLength),
-      Offset(left, top),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left, top),
-      Offset(left + cornerLength, top),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left + scanSize, top + cornerLength),
-      Offset(left + scanSize, top),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left + scanSize, top),
-      Offset(left + scanSize - cornerLength, top),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left, top + scanSize - cornerLength),
-      Offset(left, top + scanSize),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left, top + scanSize),
-      Offset(left + cornerLength, top + scanSize),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left + scanSize, top + scanSize - cornerLength),
-      Offset(left + scanSize, top + scanSize),
-      cornerPaint,
-    );
-    canvas.drawLine(
-      Offset(left + scanSize, top + scanSize),
-      Offset(left + scanSize - cornerLength, top + scanSize),
-      cornerPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
