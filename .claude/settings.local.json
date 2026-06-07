@@ -20,7 +20,9 @@
       "Bash(echo \"---exit:$?---\")",
       "Bash(grep -ivE \"//|translation\")",
       "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/en.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/ar.json','utf8'\\)\\); console.log\\('both JSON files valid'\\)\")",
-      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/en.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/ar.json','utf8'\\)\\); console.log\\('JSON valid'\\)\")"
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/en.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/ar.json','utf8'\\)\\); console.log\\('JSON valid'\\)\")",
+      "Bash(git fetch *)",
+      "Bash(git merge *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\feees"
