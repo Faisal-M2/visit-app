@@ -1202,11 +1202,13 @@ class HomeFooterSection extends StatelessWidget {
     required this.footer,
     required this.selectedRating,
     required this.onRatingSelected,
+    required this.onAddBusiness,
   });
 
   final HomeFooterContent footer;
   final String? selectedRating;
   final ValueChanged<String> onRatingSelected;
+  final VoidCallback onAddBusiness;
 
   @override
   Widget build(BuildContext context) {
@@ -1239,44 +1241,48 @@ class HomeFooterSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.storefront_outlined, color: AppColors.gold),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        footer.addBusinessTitle,
-                        style: const TextStyle(
-                          color: AppColors.primaryText,
-                          fontWeight: FontWeight.w900,
+          GestureDetector(
+            onTap: onAddBusiness,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.storefront_outlined, color: AppColors.gold),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          footer.addBusinessTitle,
+                          style: const TextStyle(
+                            color: AppColors.primaryText,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
-                      Text(
-                        footer.addBusinessSubtitle,
-                        style: const TextStyle(
-                          color: AppColors.secondaryText,
-                          fontSize: 12,
+                        Text(
+                          footer.addBusinessSubtitle,
+                          style: const TextStyle(
+                            color: AppColors.secondaryText,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: AppColors.mutedText,
-                  size: 16,
-                ),
-              ],
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.mutedText,
+                    size: 16,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 14),

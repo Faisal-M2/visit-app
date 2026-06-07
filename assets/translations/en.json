@@ -457,6 +457,36 @@
     "continueWithGoogle": "Continue with Google",
     "continueWithApple": "Continue with Apple"
   },
+  "business": {
+    "title": "Add your business",
+    "subtitle": "Tell us about your business and our team will review it and get in touch.",
+    "commercialRegistrationId": "Commercial Registration ID",
+    "businessName": "Business name",
+    "category": "Category",
+    "contactName": "Contact name",
+    "phone": "Phone number",
+    "email": "Email address",
+    "city": "City",
+    "description": "Description (optional)",
+    "submit": "Submit",
+    "done": "Done",
+    "successTitle": "Submitted for review!",
+    "successBody": "Your business is now pending approval from the Visit Sharqiah team. We'll review it and get back to you soon.",
+    "pendingApproval": "Pending approval",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "duplicate": "This business is already registered (commercial registration ID already exists).",
+    "required": "This field is required",
+    "emailInvalid": "Enter a valid email",
+    "categories": {
+      "restaurant": "Restaurant",
+      "cafe": "Café",
+      "hotel": "Hotel / Stay",
+      "attraction": "Attraction",
+      "shop": "Shop",
+      "tour": "Tour / Activity",
+      "other": "Other"
+    }
+  },
   "account": {
     "title": "Account",
     "guestHeadline": "You're browsing as a guest",

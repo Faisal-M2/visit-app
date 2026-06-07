@@ -8,6 +8,7 @@ import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/business/view/add_business_screen.dart';
 import 'package:visit_app/features/content_list/view/content_list_view.dart';
 import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
@@ -22,6 +23,18 @@ class HomeView extends StatelessWidget {
 
   static const double _desktopBreakpoint = 900;
   static const double _desktopMaxWidth = 1280;
+
+  Future<void> _handleAddBusiness(BuildContext context) async {
+    final auth = context.read<AuthViewModel>();
+    if (!auth.isAuthenticated) {
+      final signedIn = await AuthScreen.push(context, isRequired: false);
+      if (signedIn != true) return;
+    }
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const AddBusinessScreen()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +267,7 @@ class HomeView extends StatelessWidget {
                   footer: content.footer,
                   selectedRating: viewModel.selectedRating,
                   onRatingSelected: viewModel.selectRating,
+                  onAddBusiness: () => _handleAddBusiness(context),
                 ),
               ),
             ),

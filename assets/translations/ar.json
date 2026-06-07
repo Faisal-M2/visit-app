@@ -538,6 +538,36 @@
     "continueWithGoogle": "المتابعة مع Google",
     "continueWithApple": "المتابعة مع Apple"
   },
+  "business": {
+    "title": "أضف نشاطك التجاري",
+    "subtitle": "أخبرنا عن نشاطك التجاري وسيقوم فريقنا بمراجعته والتواصل معك.",
+    "commercialRegistrationId": "رقم السجل التجاري",
+    "businessName": "اسم النشاط التجاري",
+    "category": "الفئة",
+    "contactName": "اسم جهة الاتصال",
+    "phone": "رقم الهاتف",
+    "email": "البريد الإلكتروني",
+    "city": "المدينة",
+    "description": "الوصف (اختياري)",
+    "submit": "إرسال",
+    "done": "تم",
+    "successTitle": "تم الإرسال للمراجعة!",
+    "successBody": "نشاطك التجاري الآن بانتظار موافقة فريق روح الشرقية. سنراجعه ونعود إليك قريباً.",
+    "pendingApproval": "بانتظار الموافقة",
+    "errorGeneric": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "duplicate": "هذا النشاط التجاري مسجّل بالفعل (رقم السجل التجاري موجود مسبقاً).",
+    "required": "هذا الحقل مطلوب",
+    "emailInvalid": "أدخل بريداً إلكترونياً صحيحاً",
+    "categories": {
+      "restaurant": "مطعم",
+      "cafe": "مقهى",
+      "hotel": "فندق / إقامة",
+      "attraction": "معلم سياحي",
+      "shop": "متجر",
+      "tour": "جولة / نشاط",
+      "other": "أخرى"
+    }
+  },
   "account": {
     "title": "الحساب",
     "guestHeadline": "تتصفح كضيف",
