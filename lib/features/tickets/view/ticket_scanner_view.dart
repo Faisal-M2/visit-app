@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
@@ -14,10 +15,14 @@ class TicketScannerView extends StatefulWidget {
 }
 
 class _TicketScannerViewState extends State<TicketScannerView> {
-  MobileScannerController? _cameraController;
-  bool _isCameraActive = false;
-  bool _hasCameraError = false;
+  // Controller used only to decode a QR from a still photo (no live preview).
+  final MobileScannerController _analyzer = MobileScannerController(
+    formats: const [BarcodeFormat.qrCode],
+    autoStart: false,
+  );
+  final ImagePicker _picker = ImagePicker();
   bool _isDialogOpen = false;
+  bool _noQrFound = false;
 
   @override
   void initState() {
@@ -32,33 +37,38 @@ class _TicketScannerViewState extends State<TicketScannerView> {
 
   @override
   void dispose() {
-    _cameraController?.dispose();
+    _analyzer.dispose();
     super.dispose();
   }
 
-  void _startScanning() {
-    final oldController = _cameraController;
-    _cameraController = null;
-    _hasCameraError = false;
-    oldController?.dispose();
+  /// Takes a photo with the native camera (great autofocus) and decodes the QR
+  /// from that still image — far more reliable than the live preview.
+  Future<void> _scanFromPhoto(TicketScannerViewModel viewModel) async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      preferredCameraDevice: CameraDevice.rear,
+    );
+    if (photo == null || !mounted) return;
 
-    setState(() {
-      _cameraController = MobileScannerController(
-        // Process every frame (no 250ms throttle) so a QR locks instantly.
-        detectionSpeed: DetectionSpeed.noDuplicates,
-        facing: CameraFacing.back,
-        torchEnabled: false,
-        // Only look for QR codes — much faster and more reliable than scanning
-        // for every barcode symbology. Resolution is left to the plugin so the
-        // device picks a mode its autofocus handles well.
-        formats: const [BarcodeFormat.qrCode],
-      );
-      _isCameraActive = true;
-    });
+    setState(() => _noQrFound = false);
+
+    final capture = await _analyzer.analyzeImage(
+      photo.path,
+      formats: const [BarcodeFormat.qrCode],
+    );
+    final token = capture?.barcodes.firstOrNull?.rawValue;
+    if (token == null || token.isEmpty) {
+      if (mounted) setState(() => _noQrFound = true);
+      return;
+    }
+
+    final result = await viewModel.scanToken(token);
+    if (result != null && mounted) {
+      _showResultDialog(viewModel, result);
+    }
   }
 
-  /// Verifies a code typed in manually — the reliable fallback when the camera
-  /// can't lock onto the QR.
+  /// Verifies a code typed in manually — the reliable fallback.
   Future<void> _submitManualToken(
     String token,
     TicketScannerViewModel viewModel,
@@ -66,29 +76,8 @@ class _TicketScannerViewState extends State<TicketScannerView> {
     final trimmed = token.trim();
     if (trimmed.isEmpty) return;
     FocusScope.of(context).unfocus();
+    setState(() => _noQrFound = false);
     final result = await viewModel.scanToken(trimmed);
-    if (result != null && mounted) {
-      _showResultDialog(viewModel, result);
-    }
-  }
-
-  void _stopScanning() {
-    _cameraController?.stop();
-    if (mounted) {
-      setState(() => _isCameraActive = false);
-    }
-  }
-
-  Future<void> _onDetect(
-    BarcodeCapture capture,
-    TicketScannerViewModel viewModel,
-  ) async {
-    final barcode = capture.barcodes.firstOrNull;
-    final token = barcode?.rawValue;
-    if (token == null || token.isEmpty) return;
-
-    _stopScanning();
-    final result = await viewModel.scanToken(token);
     if (result != null && mounted) {
       _showResultDialog(viewModel, result);
     }
@@ -119,25 +108,11 @@ class _TicketScannerViewState extends State<TicketScannerView> {
       ),
       body: viewModel.isLoading
           ? _ProcessingState(viewModel: viewModel)
-          : _isCameraActive && _cameraController != null
-          ? _CameraPreview(
-              controller: _cameraController!,
-              hasCameraError: _hasCameraError,
-              onCancel: _stopScanning,
-              onDetect: (capture) => _onDetect(capture, viewModel),
-              viewModel: viewModel,
-              onError: (error) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted && !_hasCameraError) {
-                    setState(() => _hasCameraError = true);
-                  }
-                });
-              },
-            )
           : _IdleState(
               viewModel: viewModel,
               errorMessage: viewModel.errorMessage,
-              onStart: _startScanning,
+              noQrFound: _noQrFound,
+              onScanPhoto: () => _scanFromPhoto(viewModel),
               onManualSubmit: (token) => _submitManualToken(token, viewModel),
             ),
     );
@@ -172,10 +147,7 @@ class _TicketScannerViewState extends State<TicketScannerView> {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                _startScanning();
-              },
+              onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(_text(viewModel, 'ticket.scanAgain')),
             ),
             FilledButton(
@@ -198,125 +170,19 @@ class _TicketScannerViewState extends State<TicketScannerView> {
   }
 }
 
-class _CameraPreview extends StatelessWidget {
-  const _CameraPreview({
-    required this.controller,
-    required this.hasCameraError,
-    required this.onCancel,
-    required this.onDetect,
-    required this.viewModel,
-    required this.onError,
-  });
-
-  final MobileScannerController controller;
-  final bool hasCameraError;
-  final VoidCallback onCancel;
-  final ValueChanged<BarcodeCapture> onDetect;
-  final TicketScannerViewModel viewModel;
-  final ValueChanged<MobileScannerException> onError;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        MobileScanner(
-          controller: controller,
-          onDetect: onDetect,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, child) {
-            onError(error);
-            return _CameraError(error: error, viewModel: viewModel);
-          },
-        ),
-        if (!hasCameraError) ...[
-          // A clean guide frame (no heavy dark mask) — the whole frame is still
-          // scanned, so the QR just needs to be roughly inside the box.
-          Center(
-            child: Container(
-              width: 250,
-              height: 250,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.white, width: 3),
-                borderRadius: BorderRadius.circular(18),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 120,
-            child: Text(
-              viewModel.text('ticket.scanHint').isNotEmpty
-                  ? viewModel.text('ticket.scanHint')
-                  : context.t('ticket.scanHint'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                shadows: [Shadow(color: Colors.black, blurRadius: 6)],
-              ),
-            ),
-          ),
-          // Torch toggle (top-right) — helps when scanning glossy screens.
-          Positioned(
-            top: 12,
-            right: 12,
-            child: ValueListenableBuilder<MobileScannerState>(
-              valueListenable: controller,
-              builder: (context, state, _) {
-                final on = state.torchState == TorchState.on;
-                return IconButton.filled(
-                  onPressed: () => controller.toggleTorch(),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black54,
-                    foregroundColor: on ? AppColors.gold : Colors.white,
-                  ),
-                  icon: Icon(
-                    on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-        Positioned(
-          bottom: 48,
-          left: 20,
-          right: 20,
-          child: OutlinedButton.icon(
-            onPressed: onCancel,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white54),
-              backgroundColor: Colors.black54,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-            icon: const Icon(Icons.close_rounded),
-            label: Text(
-              viewModel.text('ticket.cancel').isNotEmpty
-                  ? viewModel.text('ticket.cancel')
-                  : context.t('ticket.cancel'),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _IdleState extends StatefulWidget {
   const _IdleState({
     required this.viewModel,
     required this.errorMessage,
-    required this.onStart,
+    required this.noQrFound,
+    required this.onScanPhoto,
     required this.onManualSubmit,
   });
 
   final TicketScannerViewModel viewModel;
   final String? errorMessage;
-  final VoidCallback onStart;
+  final bool noQrFound;
+  final VoidCallback onScanPhoto;
   final ValueChanged<String> onManualSubmit;
 
   @override
@@ -381,6 +247,17 @@ class _IdleStateState extends State<_IdleState> {
               height: 1.45,
             ),
           ),
+          if (widget.noQrFound) ...[
+            const SizedBox(height: 18),
+            Text(
+              _t('ticket.noQrFound'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.fuchsia,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           if (widget.errorMessage != null) ...[
             const SizedBox(height: 18),
             Text(
@@ -391,14 +268,14 @@ class _IdleStateState extends State<_IdleState> {
           ],
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: widget.onStart,
+            onPressed: widget.onScanPhoto,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.blue,
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(52),
             ),
-            icon: const Icon(Icons.camera_alt_outlined),
-            label: Text(_t('ticket.startScanning')),
+            icon: const Icon(Icons.photo_camera_rounded),
+            label: Text(_t('ticket.scanPhoto')),
           ),
           const SizedBox(height: 24),
           Row(
@@ -418,10 +295,7 @@ class _IdleStateState extends State<_IdleState> {
           Text(
             _t('ticket.manualLabel'),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: AppColors.secondaryText, fontSize: 13),
           ),
           const SizedBox(height: 10),
           TextField(
@@ -486,39 +360,5 @@ class _ProcessingState extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class _CameraError extends StatelessWidget {
-  const _CameraError({required this.error, required this.viewModel});
-
-  final MobileScannerException error;
-  final TicketScannerViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final message = switch (error.errorCode) {
-      MobileScannerErrorCode.permissionDenied => _text(
-        'ticket.cameraPermissionDenied',
-      ),
-      MobileScannerErrorCode.unsupported => _text('ticket.scannerUnsupported'),
-      _ => _text('ticket.cameraStartFailed'),
-    };
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.secondaryText),
-        ),
-      ),
-    );
-  }
-
-  String _text(String key) {
-    final value = viewModel.text(key);
-    return value.isNotEmpty ? value : key;
   }
 }
