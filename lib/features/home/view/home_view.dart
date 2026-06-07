@@ -4,7 +4,6 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
-import 'package:visit_app/core/widgets/shader_wallpaper.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/data/models/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
