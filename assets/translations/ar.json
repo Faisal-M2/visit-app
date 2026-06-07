@@ -536,7 +536,16 @@
     "fallbackName": "مسافر",
     "orContinueWith": "أو المتابعة عبر",
     "continueWithGoogle": "المتابعة مع Google",
-    "continueWithApple": "المتابعة مع Apple"
+    "continueWithApple": "المتابعة مع Apple",
+    "businessHint": "قم بتسجيل الدخول أو إنشاء حساب جديد كشركة/مرشد سياحي.",
+    "accountType": "نوع الحساب",
+    "accountTypeUser": "مستخدم",
+    "accountTypeCompany": "شركة",
+    "accountTypeTourGuide": "مرشد سياحي",
+    "companyName": "اسم الشركة",
+    "permitNumber": "رقم التصريح",
+    "companyNameRequired": "اسم الشركة مطلوب",
+    "permitNumberRequired": "رقم التصريح مطلوب"
   },
   "business": {
     "title": "أضف نشاطك التجاري",

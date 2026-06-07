@@ -455,7 +455,16 @@
     "fallbackName": "Traveller",
     "orContinueWith": "or continue with",
     "continueWithGoogle": "Continue with Google",
-    "continueWithApple": "Continue with Apple"
+    "continueWithApple": "Continue with Apple",
+    "businessHint": "Sign in or create a new account as a company or tour guide.",
+    "accountType": "Account type",
+    "accountTypeUser": "User",
+    "accountTypeCompany": "Company",
+    "accountTypeTourGuide": "Tour guide",
+    "companyName": "Company name",
+    "permitNumber": "Permit number",
+    "companyNameRequired": "Company name is required",
+    "permitNumberRequired": "Permit number is required"
   },
   "business": {
     "title": "Add your business",

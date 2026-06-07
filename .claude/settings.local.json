@@ -22,10 +22,17 @@
       "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/en.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/ar.json','utf8'\\)\\); console.log\\('both JSON files valid'\\)\")",
       "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/en.json','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('assets/translations/ar.json','utf8'\\)\\); console.log\\('JSON valid'\\)\")",
       "Bash(git fetch *)",
-      "Bash(git merge *)"
+      "Bash(git merge *)",
+      "PowerShell(Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { try { Stop-Process -Id $_ -Force -ErrorAction Stop; \"Killed PID $_\" } catch {} })",
+      "Bash(Get-Content -Wait -Tail 0 \"C:\\\\Users\\\\feees\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-feees-visit-app\\\\e88515cf-b8d5-4882-8059-bbdbae8aa7bf\\\\tasks\\\\bsbatrjfu.output\")",
+      "Bash(Select-String -Pattern \"Flutter run key commands|exited unexpectedly|DartDevelopmentService|Failed to bind|Exception|Error:\")",
+      "Bash(printf 'R' > /dev/tty 2>/dev/null; echo \"sending hot restart\")",
+      "Bash(python -c ' *)",
+      "Bash(node -e ' *)"
     ],
     "additionalDirectories": [
-      "c:\\Users\\feees"
+      "c:\\Users\\feees",
+      "\\dev"
     ]
   }
 }

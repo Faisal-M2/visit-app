@@ -99,6 +99,9 @@ class AuthViewModel extends BaseViewModel {
     required String email,
     required String password,
     String? displayName,
+    String? accountType,
+    String? companyName,
+    String? permitNumber,
   }) async {
     if (isLoading) return false;
     setLoading();
@@ -107,6 +110,9 @@ class AuthViewModel extends BaseViewModel {
         email: email,
         password: password,
         displayName: displayName,
+        accountType: accountType,
+        companyName: companyName,
+        permitNumber: permitNumber,
       );
       _successMessage = tr('auth.accountCreated');
       setSuccess();

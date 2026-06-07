@@ -36,11 +36,20 @@ class AuthService {
     required String email,
     required String password,
     String? displayName,
+    String? accountType,
+    String? companyName,
+    String? permitNumber,
   }) async {
+    final data = <String, dynamic>{
+      if (displayName != null) 'display_name': displayName,
+      if (accountType != null) 'account_type': accountType,
+      if (companyName != null) 'company_name': companyName,
+      if (permitNumber != null) 'permit_number': permitNumber,
+    };
     await _supabaseService.requireClient().auth.signUp(
       email: email.trim(),
       password: password,
-      data: displayName != null ? {'display_name': displayName} : null,
+      data: data.isEmpty ? null : data,
     );
   }
 

@@ -174,6 +174,18 @@ class AuthScreen extends StatelessWidget {
                       ],
                       const SizedBox(height: 16),
                       Text(
+                        context.t('auth.businessHint'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: fontFamily,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                          height: 1.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
                         context.t('auth.legal'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -212,7 +224,12 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
+  final _companyNameCtrl = TextEditingController();
+  final _permitNumberCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  /// Selected account type for sign-up. Defaults to a normal user.
+  String _accountType = 'user';
 
   @override
   void initState() {
@@ -237,6 +254,8 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     _nameCtrl.dispose();
+    _companyNameCtrl.dispose();
+    _permitNumberCtrl.dispose();
     super.dispose();
   }
 
@@ -326,6 +345,33 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
                       icon: Icons.person_outline,
                     ),
                     const SizedBox(height: 14),
+                    _AccountTypeSelector(
+                      value: _accountType,
+                      onChanged: (v) => setState(() => _accountType = v),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_accountType == 'company') ...[
+                      _Field(
+                        controller: _companyNameCtrl,
+                        label: context.t('auth.companyName'),
+                        icon: Icons.apartment_rounded,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? context.t('auth.companyNameRequired')
+                            : null,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (_accountType == 'tour_guide') ...[
+                      _Field(
+                        controller: _permitNumberCtrl,
+                        label: context.t('auth.permitNumber'),
+                        icon: Icons.badge_outlined,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? context.t('auth.permitNumberRequired')
+                            : null,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                   ],
                   _Field(
                     controller: _emailCtrl,
@@ -446,6 +492,13 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
         displayName: _nameCtrl.text.trim().isNotEmpty ? _nameCtrl.text.trim() : null,
+        accountType: _accountType,
+        companyName: _accountType == 'company' && _companyNameCtrl.text.trim().isNotEmpty
+            ? _companyNameCtrl.text.trim()
+            : null,
+        permitNumber: _accountType == 'tour_guide' && _permitNumberCtrl.text.trim().isNotEmpty
+            ? _permitNumberCtrl.text.trim()
+            : null,
       );
       if (success && mounted) {
         _tabController.animateTo(0);
@@ -523,6 +576,114 @@ class _Field extends StatelessWidget {
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.fuchsia),
+        ),
+      ),
+    );
+  }
+}
+
+/// Segmented selector for the sign-up account type (user / company / guide).
+class _AccountTypeSelector extends StatelessWidget {
+  const _AccountTypeSelector({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final options = <(String, IconData, String)>[
+      ('user', Icons.person_outline, context.t('auth.accountTypeUser')),
+      ('company', Icons.apartment_rounded, context.t('auth.accountTypeCompany')),
+      ('tour_guide', Icons.badge_outlined, context.t('auth.accountTypeTourGuide')),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+          child: Text(
+            context.t('auth.accountType'),
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            for (var i = 0; i < options.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: _AccountTypeChip(
+                  icon: options[i].$2,
+                  label: options[i].$3,
+                  selected: value == options[i].$1,
+                  onTap: () => onChanged(options[i].$1),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AccountTypeChip extends StatelessWidget {
+  const _AccountTypeChip({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          gradient: selected
+              ? const LinearGradient(
+                  colors: [AppColors.fuchsia, AppColors.fuchsiaDark],
+                )
+              : null,
+          color: selected ? null : AppColors.background,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? Colors.transparent : AppColors.border,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: selected ? Colors.white : AppColors.secondaryText,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: selected ? Colors.white : AppColors.secondaryText,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );

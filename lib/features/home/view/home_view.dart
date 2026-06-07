@@ -14,7 +14,7 @@ import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
-import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
+import 'package:visit_app/features/home/widgets/marketing_hero.dart';
 import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
 
 class HomeView extends StatelessWidget {
@@ -541,116 +541,9 @@ class _DesktopHeroSection extends StatelessWidget {
       );
     }
 
-    final selectedCity = context.t(
-      context.watch<MainTabsViewModel>().selectedRegion.translationKey,
-    );
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // Giant split headline that scales with viewport width.
-    final headingSize = (screenWidth * 0.11).clamp(56.0, 150.0);
-    // Nav overlays the hero, so it fills the full viewport height.
-    final heroHeight = screenHeight.clamp(480.0, 940.0);
-
     return Column(
       children: [
-        // Full-bleed cinematic hero — "Statement" editorial style
-        SizedBox(
-          height: heroHeight,
-          width: double.infinity,
-          child: Builder(
-            builder: (context) {
-              final locale = context.watch<HomeViewModel>().locale;
-              final isRtl = locale == 'ar';
-
-              // Split the title so one word sits at each bottom edge.
-              final words = content.title.trim().toUpperCase().split(
-                RegExp(r'\s+'),
-              );
-              final leftWord = words.isNotEmpty
-                  ? words.first
-                  : content.title.toUpperCase();
-              final rightWord = words.length > 1
-                  ? words.sublist(1).join(' ')
-                  : '';
-              final featured = content.featured.take(3).toList();
-
-              final displayStyle = TextStyle(
-                color: Colors.white,
-                fontSize: headingSize,
-                fontWeight: FontWeight.w900,
-                height: 0.9,
-                letterSpacing: -2,
-                fontStyle: isRtl ? FontStyle.normal : FontStyle.italic,
-              );
-              Widget bigWord(String w) => Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(w, maxLines: 1, style: displayStyle),
-                ),
-              );
-
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Transparent — the page-wide plasma wallpaper shows through.
-                  // Just a bottom darkening for headline legibility.
-                  const IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: [0.45, 1.0],
-                          colors: [Color(0x00000000), Color(0x99000000)],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Center: small founded-style label
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: heroHeight * 0.40 + 132,
-                    child: Center(
-                      child: Text(
-                        'VISIT · ${selectedCity.toUpperCase()}',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.75),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Right: numbered list of featured items
-                  if (featured.isNotEmpty)
-                    Positioned(
-                      right: 40,
-                      top: heroHeight * 0.44,
-                      child: _HeroIndexList(items: featured, onTap: onItemTap),
-                    ),
-
-                  // Giant split headline near the bottom edge
-                  Positioned(
-                    left: 40,
-                    right: 40,
-                    bottom: 34,
-                    child: Row(
-                      children: [
-                        bigWord(leftWord),
-                        const Spacer(),
-                        if (rightWord.isNotEmpty) bigWord(rightWord),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+        MarketingHero(content: content, onItemTap: onItemTap),
         // Featured destinations grid below hero (3 columns)
         if (content.featured.length > 1)
           Container(
@@ -874,109 +767,6 @@ class _SectionRevealState extends State<_SectionReveal>
   }
 }
 
-/// Numbered list of featured items, right side of the hero.
-class _HeroIndexList extends StatelessWidget {
-  const _HeroIndexList({required this.items, required this.onTap});
-
-  final List<HomeFeatureCard> items;
-  final ValueChanged<HomeFeatureCard> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 320,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < items.length; i++)
-            _HeroIndexRow(
-              index: i + 1,
-              title: items[i].title,
-              onTap: () => onTap(items[i]),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroIndexRow extends StatefulWidget {
-  const _HeroIndexRow({
-    required this.index,
-    required this.title,
-    required this.onTap,
-  });
-
-  final int index;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  State<_HeroIndexRow> createState() => _HeroIndexRowState();
-}
-
-class _HeroIndexRowState extends State<_HeroIndexRow> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = _hovered
-        ? Colors.white
-        : Colors.white.withValues(alpha: 0.8);
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-            ),
-            color: _hovered ? Colors.white.withValues(alpha: 0.04) : null,
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 38,
-                child: Text(
-                  widget.index.toString().padLeft(2, '0'),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              AnimatedSlide(
-                duration: const Duration(milliseconds: 180),
-                offset: Offset(_hovered ? 0.25 : 0, 0),
-                child: Icon(Icons.arrow_forward, size: 16, color: accent),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton();
