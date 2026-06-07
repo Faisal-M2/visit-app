@@ -16,7 +16,6 @@ import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
-import 'package:visit_app/features/trip/view/trip_builder_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -73,7 +72,7 @@ class HomeView extends StatelessWidget {
               isDesktop: isDesktop,
               onItemTap: (item) => _openFeaturedDetails(context, item),
             ),
-            bottom: isDesktop ? 40 : 18,
+            bottom: isDesktop ? 40 : _kHomeGap,
           ),
           // Quick access
           _homeSection(
@@ -82,7 +81,7 @@ class HomeView extends StatelessWidget {
               selectedId: viewModel.selectedQuickAccessId,
               onItemTap: viewModel.selectQuickAccess,
             ),
-            bottom: 8,
+            bottom: _kHomeGap,
           ),
           _homeSection(
             RelatedQuickAccessSection(
@@ -92,13 +91,7 @@ class HomeView extends StatelessWidget {
               onFavoriteTap: viewModel.toggleHomeCardFavorite,
             ),
           ),
-          // Trip Builder entry — a headline feature, surfaced near the top of
-          // Home so it's discoverable without first opening the map.
-          _desktopConstrained(
-            isDesktop,
-            _TripBuilderBanner(onTap: () => TripBuilderView.push(context)),
-          ),
-          // AI Trip Agent entry — plan a trip by chatting with the assistant.
+          // Plan with AI — the headline trip-planning entry on Home.
           _desktopConstrained(
             isDesktop,
             _AiTripBanner(onTap: () => AiTripView.push(context)),
@@ -289,7 +282,7 @@ class HomeView extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _desktopMaxWidth),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: const EdgeInsets.only(bottom: _kHomeGap),
               child: child,
             ),
           ),
@@ -432,7 +425,12 @@ class HomeView extends StatelessWidget {
   }
 }
 
-SliverToBoxAdapter _homeSection(Widget child, {double bottom = 24}) {
+/// Shared Home spacing — keeps every section's side margin and the gap between
+/// sections identical.
+const double _kHomeMargin = 20;
+const double _kHomeGap = 20;
+
+SliverToBoxAdapter _homeSection(Widget child, {double bottom = _kHomeGap}) {
   return SliverToBoxAdapter(
     child: Padding(
       padding: EdgeInsets.only(bottom: bottom),
@@ -442,15 +440,17 @@ SliverToBoxAdapter _homeSection(Widget child, {double bottom = 24}) {
 }
 
 /// Full-width gradient call-to-action that opens the guided Trip Builder.
-class _TripBuilderBanner extends StatelessWidget {
-  const _TripBuilderBanner({required this.onTap});
+/// Full-width gradient call-to-action that opens the AI Trip Agent. Uses the
+/// fuchsia "perfect trip" styling now that it's the only planning banner.
+class _AiTripBanner extends StatelessWidget {
+  const _AiTripBanner({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: _kHomeMargin),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(20),
@@ -477,84 +477,6 @@ class _TripBuilderBanner extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.auto_awesome_rounded,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          context.t('trip.home.title'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          context.t('trip.home.subtitle'),
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 13,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Full-width gradient call-to-action that opens the AI Trip Agent.
-class _AiTripBanner extends StatelessWidget {
-  const _AiTripBanner({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF1765C8), Color(0xFF0F3F80)],
-              ),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.smart_toy_rounded,
                       color: Colors.white,
                       size: 28,
                     ),
