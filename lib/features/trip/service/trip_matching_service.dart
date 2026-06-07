@@ -12,6 +12,28 @@ import 'package:visit_app/features/trip/model/trip_suggestion.dart';
 class TripMatchingService {
   const TripMatchingService();
 
+  /// Returns the places that match the answers, ranked best-first — WITHOUT
+  /// assembling them into a trip. Used by the Smart Filter so the user can pick
+  /// which results to add to their trip individually.
+  List<MapPlace> filterPlaces(
+    QuizAnswers answers,
+    List<MapPlace> allPlaces, {
+    int limit = 30,
+  }) {
+    final pool = answers.regions.isEmpty
+        ? allPlaces
+        : allPlaces.where((p) => answers.regions.contains(p.region)).toList();
+    final timed = pool
+        .where((p) => _passesTiming(p, answers.timing))
+        .toList();
+    final scored = timed
+        .map((p) => _Scored(p, _score(p, answers)))
+        .where((s) => s.score > 0)
+        .toList()
+      ..sort((a, b) => b.score.compareTo(a.score));
+    return scored.take(limit).map((s) => s.place).toList();
+  }
+
   /// Builds up to three differentiated suggestions. Returns fewer (or none) if
   /// the catalogue is too thin to fill them.
   List<TripSuggestion> suggest(QuizAnswers answers, List<MapPlace> allPlaces) {

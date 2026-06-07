@@ -12,13 +12,18 @@ import 'package:visit_app/features/trip/viewmodel/trip_builder_viewmodel.dart';
 /// Entry point for the Trip Builder. Owns the quiz view model so the intro,
 /// the questions, and the results all share one state without re-pushing routes.
 class TripBuilderView extends StatelessWidget {
-  const TripBuilderView({super.key});
+  const TripBuilderView({super.key, this.startAtQuiz = false});
+
+  /// When true, skips the intro screen and starts directly at the questions.
+  final bool startAtQuiz;
 
   /// Pushes the Trip Builder onto the navigator.
-  static Future<void> push(BuildContext context) {
-    return Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const TripBuilderView()));
+  static Future<void> push(BuildContext context, {bool startAtQuiz = false}) {
+    return Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TripBuilderView(startAtQuiz: startAtQuiz),
+      ),
+    );
   }
 
   @override
@@ -29,7 +34,7 @@ class TripBuilderView extends StatelessWidget {
     final locale = context.locale.languageCode;
     return ChangeNotifierProvider(
       create: (_) => TripBuilderViewModel(locale: locale),
-      child: const _TripBuilderBody(),
+      child: _TripBuilderBody(startAtQuiz: startAtQuiz),
     );
   }
 }
@@ -37,14 +42,16 @@ class TripBuilderView extends StatelessWidget {
 enum _Phase { intro, quiz, results }
 
 class _TripBuilderBody extends StatefulWidget {
-  const _TripBuilderBody();
+  const _TripBuilderBody({this.startAtQuiz = false});
+
+  final bool startAtQuiz;
 
   @override
   State<_TripBuilderBody> createState() => _TripBuilderBodyState();
 }
 
 class _TripBuilderBodyState extends State<_TripBuilderBody> {
-  _Phase _phase = _Phase.intro;
+  late _Phase _phase = widget.startAtQuiz ? _Phase.quiz : _Phase.intro;
 
   Future<void> _finish() async {
     final vm = context.read<TripBuilderViewModel>();
@@ -69,7 +76,11 @@ class _TripBuilderBodyState extends State<_TripBuilderBody> {
             _Phase.quiz => _QuizScreen(
               key: const ValueKey('quiz'),
               onFinish: _finish,
-              onExit: () => setState(() => _phase = _Phase.intro),
+              // When we started straight at the quiz (from the chooser), there
+              // is no intro to go back to — pop to the chooser instead.
+              onExit: widget.startAtQuiz
+                  ? () => Navigator.of(context).maybePop()
+                  : () => setState(() => _phase = _Phase.intro),
             ),
             _Phase.results => TripResultsScreen(
               key: const ValueKey('results'),

@@ -5,22 +5,44 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
-import 'package:visit_app/features/trip/model/trip_suggestion.dart';
-import 'package:visit_app/features/trip/view/trip_l10n.dart';
+import 'package:visit_app/features/trip/view/trip_itinerary_view.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_builder_viewmodel.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
-/// The reveal: a few ready-made itineraries built from the user's answers.
-/// Choosing one drops it into the shared [TripViewModel] and returns to the
-/// map, where it shows as the active trip.
-class TripResultsScreen extends StatelessWidget {
+/// Smart Filter results: shows the matching places one by one. The user decides
+/// per place — "Add to my trip" (adds it to the shared trip) or "No" (skips) —
+/// instead of getting a whole pre-assembled trip dropped in.
+class TripResultsScreen extends StatefulWidget {
   const TripResultsScreen({super.key, required this.onEditAnswers});
 
   final VoidCallback onEditAnswers;
 
   @override
+  State<TripResultsScreen> createState() => _TripResultsScreenState();
+}
+
+class _TripResultsScreenState extends State<TripResultsScreen> {
+  /// Places the user has decided on (added or skipped) — removed from the list.
+  final Set<String> _decided = {};
+
+  void _add(MapPlace place) {
+    context.read<TripViewModel>().add(place);
+    setState(() => _decided.add(place.id));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.t('trip.addedToTrip')),
+        backgroundColor: AppColors.surface,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _skip(MapPlace place) => setState(() => _decided.add(place.id));
+
+  @override
   Widget build(BuildContext context) {
     final vm = context.watch<TripBuilderViewModel>();
+    final trip = context.watch<TripViewModel>();
 
     return Column(
       children: [
@@ -29,7 +51,7 @@ class TripResultsScreen extends StatelessWidget {
           child: Row(
             children: [
               IconButton(
-                onPressed: onEditAnswers,
+                onPressed: widget.onEditAnswers,
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.primaryText,
@@ -37,7 +59,7 @@ class TripResultsScreen extends StatelessWidget {
               ),
               const Spacer(),
               TextButton.icon(
-                onPressed: onEditAnswers,
+                onPressed: widget.onEditAnswers,
                 icon: const Icon(Icons.tune_rounded, size: 18),
                 label: Text(context.t('trip.results.edit')),
                 style: TextButton.styleFrom(
@@ -48,6 +70,11 @@ class TripResultsScreen extends StatelessWidget {
           ),
         ),
         Expanded(child: _body(context, vm)),
+        if (trip.hasSelection)
+          _ViewMyTripBar(
+            count: trip.selectedCount,
+            onTap: () => TripItineraryView.push(context),
+          ),
       ],
     );
   }
@@ -58,19 +85,27 @@ class TripResultsScreen extends StatelessWidget {
         child: CircularProgressIndicator(color: AppColors.fuchsia),
       );
     }
-    if (!vm.hasSuggestions) {
-      return _EmptyResults(onEditAnswers: onEditAnswers);
+    if (!vm.hasMatches) {
+      return _EmptyResults(onEditAnswers: widget.onEditAnswers);
+    }
+
+    final visible = vm.matches
+        .where((p) => !_decided.contains(p.id))
+        .toList();
+
+    if (visible.isEmpty) {
+      return _AllDone(onEditAnswers: widget.onEditAnswers);
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         Text(
           context.t('trip.results.title'),
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: AppColors.primaryText,
-            fontSize: 24,
+            fontSize: 22,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -84,147 +119,175 @@ class TripResultsScreen extends StatelessWidget {
             height: 1.5,
           ),
         ),
-        const SizedBox(height: 20),
-        for (final s in vm.suggestions) ...[
-          _SuggestionCard(suggestion: s, onChoose: () => _choose(context, s)),
-          const SizedBox(height: 16),
+        const SizedBox(height: 18),
+        for (final place in visible) ...[
+          _ResultCard(
+            place: place,
+            inTrip: context.watch<TripViewModel>().containsId(place.id),
+            onAdd: () => _add(place),
+            onSkip: () => _skip(place),
+          ),
+          const SizedBox(height: 14),
         ],
       ],
     );
   }
-
-  void _choose(BuildContext context, TripSuggestion s) {
-    context.read<TripViewModel>().applyTrip(suggestionToTrip(context, s));
-    // Leave the builder; the map now shows this trip (gold-ringed stops +
-    // the estimate bar with the trip's name).
-    Navigator.of(context).maybePop();
-  }
 }
 
-class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.suggestion, required this.onChoose});
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({
+    required this.place,
+    required this.inTrip,
+    required this.onAdd,
+    required this.onSkip,
+  });
 
-  final TripSuggestion suggestion;
-  final VoidCallback onChoose;
+  final MapPlace place;
+  final bool inTrip;
+  final VoidCallback onAdd;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
-    // Pick the first stop that has a non-empty image URL.
-    final heroStop = suggestion.stops.firstWhere(
-      (p) => p.imageUrl != null && p.imageUrl!.trim().isNotEmpty,
-      orElse: () => suggestion.stops.first,
-    );
-    final heroUrl =
-        (heroStop.imageUrl != null && heroStop.imageUrl!.trim().isNotEmpty)
-        ? heroStop.imageUrl!.trim()
-        : null;
+    final priceLabel = place.priceFrom <= 0
+        ? context.t('map.free')
+        : '${place.priceFrom.toStringAsFixed(0)} ${place.currencyCode}';
 
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero + variant badge.
-          Stack(
-            children: [
-              SizedBox(
-                height: 140,
-                width: double.infinity,
-                child: heroUrl != null
-                    ? Image.network(
-                        heroUrl,
-                        width: double.infinity,
-                        height: 140,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.low,
-                        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                        errorBuilder: (_, _, _) =>
-                            _HeroFallback(stop: heroStop),
-                      )
-                    : _HeroFallback(stop: heroStop),
-              ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: _VariantBadge(kind: suggestion.kind),
-              ),
-            ],
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.all(12),
+            child: Row(
               children: [
-                Text(
-                  suggestionTitle(context, suggestion),
-                  style: const TextStyle(
-                    color: AppColors.primaryText,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  variantSubtitle(context, suggestion.kind),
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                // Stop list.
-                for (final p in suggestion.stops) ...[
-                  _StopRow(
-                    name: p.name,
-                    category: mapCategoryLabel(context, p.category),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                const SizedBox(height: 6),
-                // Budget + time summary.
-                Row(
-                  children: [
-                    _MetaPill(
-                      icon: Icons.place_rounded,
-                      text: context.t(
-                        'trip.results.stops',
-                        namedArgs: {'count': '${suggestion.stops.length}'},
+                _Thumb(place: place),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        place.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.primaryText,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    _MetaPill(
-                      icon: Icons.payments_outlined,
-                      text: suggestion.budget <= 0
-                          ? context.t('map.free')
-                          : '~${suggestion.budget.toStringAsFixed(0)} SAR',
-                    ),
-                    const SizedBox(width: 8),
-                    _MetaPill(
-                      icon: Icons.schedule_rounded,
-                      text: formatVisitDuration(context, suggestion.minutes),
-                    ),
-                  ],
+                      const SizedBox(height: 3),
+                      Text(
+                        '${mapCategoryLabel(context, place.category)} · '
+                        '${regionLabel(context, place.region)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.secondaryText,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          if (place.rating > 0) ...[
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: AppColors.gold,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              place.rating.toStringAsFixed(1),
+                              style: const TextStyle(
+                                color: AppColors.primaryText,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                          Text(
+                            priceLabel,
+                            style: const TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: onChoose,
-                    icon: const Icon(Icons.map_rounded, size: 20),
-                    label: Text(context.t('trip.results.viewOnMap')),
-                    style: ElevatedButton.styleFrom(
+              ],
+            ),
+          ),
+          // Decision buttons.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: inTrip ? null : onAdd,
+                    style: FilledButton.styleFrom(
                       backgroundColor: AppColors.fuchsia,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      disabledBackgroundColor: AppColors.fuchsia.withValues(
+                        alpha: 0.4,
                       ),
+                      foregroundColor: Colors.white,
+                      disabledForegroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: Icon(
+                      inTrip
+                          ? Icons.check_circle_rounded
+                          : Icons.add_circle_outline_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      context.t(
+                        inTrip ? 'trip.results.added' : 'trip.results.add',
+                      ),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton(
+                  onPressed: onSkip,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.secondaryText,
+                    side: const BorderSide(color: AppColors.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    context.t('trip.results.skip'),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -237,137 +300,116 @@ class _SuggestionCard extends StatelessWidget {
   }
 }
 
-/// Branded gradient fallback shown when a hero image is absent or fails to load.
-class _HeroFallback extends StatelessWidget {
-  const _HeroFallback({required this.stop});
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.place});
 
-  final MapPlace stop;
+  final MapPlace place;
 
   @override
   Widget build(BuildContext context) {
-    final style = MapCategoryStyle.of(stop.category);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.fuchsia.withValues(alpha: 0.8),
-            AppColors.background,
+    final style = MapCategoryStyle.of(place.category);
+    final hasImage =
+        place.imageUrl != null && place.imageUrl!.trim().isNotEmpty;
+    Widget fallback() => Container(
+      color: style.color.withValues(alpha: 0.18),
+      child: Icon(style.icon, color: style.color, size: 24),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 60,
+        height: 60,
+        child: hasImage
+            ? Image.network(
+                place.imageUrl!.trim(),
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                errorBuilder: (_, _, _) => fallback(),
+              )
+            : fallback(),
+      ),
+    );
+  }
+}
+
+/// Bottom bar that appears once the trip has at least one place.
+class _ViewMyTripBar extends StatelessWidget {
+  const _ViewMyTripBar({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.fuchsia,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 15),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          icon: const Icon(Icons.luggage_rounded, size: 20),
+          label: Text(
+            context.t('trip.results.viewMyTrip', namedArgs: {'count': '$count'}),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown after the user has decided on every matched place.
+class _AllDone extends StatelessWidget {
+  const _AllDone({required this.onEditAnswers});
+
+  final VoidCallback onEditAnswers;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 56,
+              color: AppColors.fuchsia,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              context.t('trip.results.allDone'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.primaryText,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onEditAnswers,
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: Text(context.t('trip.results.edit')),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primaryText,
+                side: const BorderSide(color: AppColors.border),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+            ),
           ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          style.icon,
-          color: Colors.white.withValues(alpha: 0.7),
-          size: 40,
-        ),
-      ),
-    );
-  }
-}
-
-class _StopRow extends StatelessWidget {
-  const _StopRow({required this.name, required this.category});
-
-  final String name;
-  final String category;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(Icons.circle, size: 6, color: AppColors.gold),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: name,
-                  style: const TextStyle(
-                    color: AppColors.primaryText,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                TextSpan(
-                  text: '  ·  $category',
-                  style: const TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: AppColors.secondaryText),
-          const SizedBox(width: 5),
-          Text(
-            text,
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VariantBadge extends StatelessWidget {
-  const _VariantBadge({required this.kind});
-
-  final TripVariantKind kind;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (kind) {
-      TripVariantKind.bestMatch => AppColors.fuchsia,
-      TripVariantKind.budgetFriendly => AppColors.categoryGreen,
-      TripVariantKind.hiddenGems => AppColors.gold,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        variantLabel(context, kind),
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
         ),
       ),
     );
@@ -418,10 +460,7 @@ class _EmptyResults extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryText,
                 side: const BorderSide(color: AppColors.border),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
               child: Text(context.t('trip.results.edit')),
             ),

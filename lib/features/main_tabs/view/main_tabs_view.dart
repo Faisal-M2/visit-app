@@ -13,11 +13,10 @@ import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/core/widgets/visit_top_app_bar.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
 import 'package:visit_app/features/account/view/account_view.dart';
-import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
-import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
+import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
@@ -80,12 +79,12 @@ class _MainTabsViewState extends State<MainTabsView>
   bool _isDesktop(BuildContext context) =>
       MediaQuery.of(context).size.width >= _desktopBreakpoint;
 
-  /// Returns true when the currently active tab is the map tab, so the
-  /// floating "My trip" button can be suppressed there (the map already
-  /// shows its own trip estimate bar at the bottom).
-  bool _isMapTabActive(List<NavigationItem> navItems, int currentIndex) {
+  /// The trip FAB is hidden on tabs that have their own bottom UI: the map
+  /// (trip estimate bar) and the AI Trip page (chat input).
+  bool _hideTripFab(List<NavigationItem> navItems, int currentIndex) {
     if (currentIndex < 0 || currentIndex >= navItems.length) return false;
-    return navItems[currentIndex].routeKey.toLowerCase() == 'map';
+    final key = navItems[currentIndex].routeKey.toLowerCase();
+    return key == 'map' || key == 'ai_trip';
   }
 
   /// Reloads favorites whenever the Favorites tab becomes active, so the list
@@ -138,7 +137,7 @@ class _MainTabsViewState extends State<MainTabsView>
     final navItems = _buildNavItems(context, viewModel, authViewModel);
     final isDesktop = _isDesktop(context);
 
-    final isMapTab = _isMapTabActive(navItems, viewModel.currentIndex);
+    final hideTripFab = _hideTripFab(navItems, viewModel.currentIndex);
 
     if (isDesktop) {
       return Scaffold(
@@ -169,7 +168,7 @@ class _MainTabsViewState extends State<MainTabsView>
                 onTap: viewModel.onTabTap,
               ),
             ),
-            if (!isMapTab)
+            if (!hideTripFab)
               PositionedDirectional(
                 end: 24,
                 bottom: 24,
@@ -197,7 +196,7 @@ class _MainTabsViewState extends State<MainTabsView>
             },
             children: _buildPages(navItems),
           ),
-          if (!isMapTab)
+          if (!hideTripFab)
             PositionedDirectional(
               end: 16,
               bottom: 16,
@@ -213,7 +212,22 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
-  static const _hiddenRouteKeys = {'ai_concierge', 'ai-concierge', 'concierge'};
+  // Favorites moved to the top app bar, so it is hidden from the bottom nav.
+  static const _hiddenRouteKeys = {
+    'ai_concierge',
+    'ai-concierge',
+    'concierge',
+    'favorites',
+    'favourites',
+  };
+
+  NavigationItem _aiTripItem(BuildContext context) => NavigationItem(
+    icon: Icons.auto_awesome_rounded,
+    routeKey: 'ai_trip',
+    label: context.t('nav.aiTrip'),
+    title: context.t('nav.aiTrip'),
+    subtitle: '',
+  );
 
   NavigationItem _profileItem(BuildContext context) => NavigationItem(
     icon: Icons.person_outline_rounded,
@@ -255,6 +269,10 @@ class _MainTabsViewState extends State<MainTabsView>
         )
         .toList();
     final reversed = filtered.reversed.toList();
+    // AI Trip Builder lives in the bottom nav (replacing the old Favorites tab).
+    if (!reversed.any((item) => item.routeKey.toLowerCase() == 'ai_trip')) {
+      reversed.add(_aiTripItem(context));
+    }
     final alreadyHasTickets = reversed.any((item) {
       final key = item.routeKey.toLowerCase();
       return key == 'tickets' ||
@@ -288,6 +306,7 @@ class _MainTabsViewState extends State<MainTabsView>
       final page = switch (key) {
         'home' => const HomeView(),
         'map' => const MapView(),
+        'ai_trip' => const AiTripView(showBackButton: false),
         'favorites' || 'favourites' => const FavoritesView(),
         'scanner' => const TicketScannerRoleView(),
         'tickets' ||
@@ -444,16 +463,17 @@ class _DesktopNavBar extends StatelessWidget {
               const Spacer(),
               // Right: Action buttons
               _NavActionButton(
-                icon: Icons.auto_awesome_outlined,
-                tooltip: 'AI Concierge',
+                icon: Icons.favorite_border_rounded,
+                tooltip: 'Favorites',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => ChangeNotifierProvider.value(
-                      value: context.read<AiConciergeViewModel>(),
-                      child: Scaffold(
+                    builder: (_) => Scaffold(
+                      backgroundColor: AppColors.background,
+                      appBar: AppBar(
                         backgroundColor: AppColors.background,
-                        body: SafeArea(child: const AiConciergeView()),
+                        leading: const BackButton(color: AppColors.primaryText),
                       ),
+                      body: const SafeArea(child: FavoritesView()),
                     ),
                   ),
                 ),

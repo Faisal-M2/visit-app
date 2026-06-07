@@ -56,6 +56,14 @@
   },
   "trip": {
     "openBuilder": "Build a trip",
+    "start": {
+      "title": "Plan your trip",
+      "subtitle": "Choose how you'd like to plan your trip."
+    },
+    "smartFilter": {
+      "title": "Smart Filter",
+      "subtitle": "Answer a few quick questions and we'll filter the best places for you."
+    },
     "home": {
       "title": "Plan your perfect trip",
       "subtitle": "Answer a few questions and get a trip made just for you"
@@ -66,7 +74,7 @@
       "start": "Start"
     },
     "quiz": {
-      "title": "Build your trip",
+      "title": "Smart Filter",
       "continue": "Continue",
       "seeResults": "See my trips"
     },
@@ -140,12 +148,15 @@
       "hiddenGems": "Highly rated spots you may not know yet."
     },
     "results": {
-      "title": "Trips that fit you ✨",
-      "subtitle": "Based on your answers, here are your best options right now.",
+      "title": "Places that match you",
+      "subtitle": "Add the ones you like to your trip.",
+      "add": "Add to my trip",
+      "added": "Added",
+      "skip": "No",
+      "allDone": "That's all the matches! Edit your filters to see more.",
+      "viewMyTrip": "View my trip ({count})",
       "edit": "Edit answers",
-      "stops": "{count} stops",
-      "viewOnMap": "View on map",
-      "emptyTitle": "No trips matched",
+      "emptyTitle": "No matches",
       "emptyBody": "Try widening your budget or picking more areas or vibes."
     },
     "itinerary": {
@@ -154,6 +165,8 @@
       "startTime": "Start time",
       "addToCalendar": "Add to calendar",
       "addedToCalendar": "Added to calendar",
+      "addAllToCalendar": "Add all to calendar",
+      "addedAllToCalendar": "All stops sent to your calendar",
       "viewOnMap": "View on map",
       "remove": "Remove",
       "openInMaps": "Open in Google Maps",
@@ -401,7 +414,8 @@
     "scanner": "Scanner",
     "profile": "Profile",
     "favorites": "Favorites",
-    "essentials": "Essentials"
+    "essentials": "Essentials",
+    "aiTrip": "Plan with AI"
   },
   "errors": {
     "generic": "Something went wrong.",

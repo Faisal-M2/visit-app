@@ -14,7 +14,7 @@ import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/map/widgets/map_filter_sheet.dart';
 import 'package:visit_app/features/map/widgets/map_heatmap_layer.dart';
 import 'package:visit_app/features/map/widgets/map_places_list_sheet.dart';
-import 'package:visit_app/features/trip/view/trip_builder_view.dart';
+import 'package:visit_app/features/trip/view/trip_start_view.dart';
 import 'package:visit_app/features/trip/view/trip_itinerary_view.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 
@@ -184,7 +184,7 @@ class _MapViewState extends State<MapView> {
           right: 12,
           top: 12,
           child: SafeArea(
-            child: _BuildTripPill(onTap: () => TripBuilderView.push(context)),
+            child: _BuildTripPill(onTap: () => TripStartView.push(context)),
           ),
         ),
 

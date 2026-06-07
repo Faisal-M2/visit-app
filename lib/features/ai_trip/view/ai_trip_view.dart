@@ -23,7 +23,11 @@ import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
 /// Provides a guided form (areas, budget, interests, location) and a
 /// chat-to-refine interface below the results cards.
 class AiTripView extends StatelessWidget {
-  const AiTripView({super.key});
+  const AiTripView({super.key, this.showBackButton = true});
+
+  /// Whether to show the back arrow in the header. False when embedded as a
+  /// bottom-nav tab (there's nothing to pop), true when pushed as a page.
+  final bool showBackButton;
 
   /// Pushes the AI Trip page onto the navigator.
   static Future<void> push(BuildContext context) {
@@ -36,14 +40,16 @@ class AiTripView extends StatelessWidget {
   Widget build(BuildContext context) {
     // The view model is a GLOBAL provider (registered in app.dart) so the chat
     // and current suggestion persist when the user navigates away and back.
-    return const _AiTripBody();
+    return _AiTripBody(showBackButton: showBackButton);
   }
 }
 
 // ── Body ──────────────────────────────────────────────────────────────────────
 
 class _AiTripBody extends StatefulWidget {
-  const _AiTripBody();
+  const _AiTripBody({required this.showBackButton});
+
+  final bool showBackButton;
 
   @override
   State<_AiTripBody> createState() => _AiTripBodyState();
@@ -51,8 +57,22 @@ class _AiTripBody extends StatefulWidget {
 
 class _AiTripBodyState extends State<_AiTripBody> {
   final TextEditingController _chatController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   final AudioPlayer _player = AudioPlayer();
   int _seenRevision = 0;
+
+  /// Scrolls to the bottom so the latest message + the thinking indicator are
+  /// always in view (the indicator otherwise sits above the fold during chat).
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   /// Plays a short chime + haptic the moment a new suggestion appears, so the
   /// user notices the result changed (especially after a chat refinement).
@@ -69,6 +89,7 @@ class _AiTripBodyState extends State<_AiTripBody> {
   @override
   void dispose() {
     _chatController.dispose();
+    _scrollController.dispose();
     _player.dispose();
     super.dispose();
   }
@@ -91,7 +112,7 @@ class _AiTripBodyState extends State<_AiTripBody> {
   Widget build(BuildContext context) {
     final vm = context.watch<AiTripViewModel>();
 
-    // Fire feedback once per new result.
+    // Fire feedback once per new result, and scroll it into view.
     if (vm.suggestionRevision != _seenRevision) {
       _seenRevision = vm.suggestionRevision;
       if (vm.suggestion != null) {
@@ -99,6 +120,7 @@ class _AiTripBodyState extends State<_AiTripBody> {
           if (mounted) _notifyResultChanged();
         });
       }
+      _scrollToBottom();
     }
 
     return Scaffold(
@@ -107,10 +129,11 @@ class _AiTripBodyState extends State<_AiTripBody> {
         child: Column(
           children: [
             // Header
-            _Header(),
+            _Header(showBackButton: widget.showBackButton),
             // Main scrollable content
             Expanded(
               child: SingleChildScrollView(
+                controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,10 +145,6 @@ class _AiTripBodyState extends State<_AiTripBody> {
                       loading: vm.isLoading,
                       onTap: vm.isLoading ? null : vm.suggestTrips,
                     ),
-                    if (vm.isLoading) ...[
-                      const SizedBox(height: 16),
-                      const _ThinkingIndicator(),
-                    ],
                     if (vm.locationError != null) ...[
                       const SizedBox(height: 12),
                       Text(
@@ -155,6 +174,15 @@ class _AiTripBodyState extends State<_AiTripBody> {
                       const SizedBox(height: 24),
                       _ChatHistory(messages: vm.messages),
                     ],
+                    // Thinking indicator sits at the bottom (where the chat is)
+                    // so it's visible on every request, not just the first.
+                    if (vm.isLoading) ...[
+                      const SizedBox(height: 16),
+                      const Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _ThinkingIndicator(),
+                      ),
+                    ],
                     // Extra bottom padding so the chat input isn't hidden.
                     const SizedBox(height: 80),
                   ],
@@ -170,6 +198,7 @@ class _AiTripBodyState extends State<_AiTripBody> {
                 if (text.isEmpty) return;
                 _chatController.clear();
                 context.read<AiTripViewModel>().sendMessage(text);
+                _scrollToBottom();
               },
             ),
           ],
@@ -182,19 +211,26 @@ class _AiTripBodyState extends State<_AiTripBody> {
 // ── Header ────────────────────────────────────────────────────────────────────
 
 class _Header extends StatelessWidget {
+  const _Header({this.showBackButton = true});
+
+  final bool showBackButton;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.primaryText,
-            ),
-          ),
+          if (showBackButton)
+            IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: AppColors.primaryText,
+              ),
+            )
+          else
+            const SizedBox(width: 16),
           const SizedBox(width: 4),
           Text(
             context.t('aiTrip.title'),

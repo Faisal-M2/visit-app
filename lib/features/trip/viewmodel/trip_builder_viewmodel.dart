@@ -1,7 +1,7 @@
 import 'package:visit_app/core/base/base_view_model.dart';
+import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/data/services/map_places_service.dart';
 import 'package:visit_app/features/trip/model/quiz.dart';
-import 'package:visit_app/features/trip/model/trip_suggestion.dart';
 import 'package:visit_app/features/trip/service/trip_matching_service.dart';
 
 /// Drives the Trip Builder quiz wizard: holds the answers, tracks the current
@@ -45,9 +45,9 @@ class TripBuilderViewModel extends BaseViewModel {
       answers.duration != null &&
       answers.timing != null;
 
-  List<TripSuggestion> _suggestions = const [];
-  List<TripSuggestion> get suggestions => _suggestions;
-  bool get hasSuggestions => _suggestions.isNotEmpty;
+  List<MapPlace> _matches = const [];
+  List<MapPlace> get matches => _matches;
+  bool get hasMatches => _matches.isNotEmpty;
 
   /// Advances to the next step. Returns true if it moved; false if already on
   /// the last step (the view then triggers [generate]).
@@ -102,9 +102,8 @@ class TripBuilderViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  /// Runs the matcher against the cached catalogue and exposes suggestions.
-  /// Cache-first keeps the reveal instant; we refresh from network only if the
-  /// cache is empty (cold start).
+  /// Runs the matcher against the cached catalogue and exposes the ranked
+  /// matching places. Cache-first; refreshes from network only on a cold cache.
   Future<void> generate() async {
     setLoading();
     try {
@@ -112,7 +111,7 @@ class TripBuilderViewModel extends BaseViewModel {
       if (places.isEmpty) {
         places = await _placesService.getPlaces(locale: _locale);
       }
-      _suggestions = _matcher.suggest(answers, places);
+      _matches = _matcher.filterPlaces(answers, places);
       setSuccess();
     } catch (e) {
       setError(e.toString());

@@ -9,9 +9,9 @@ import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/brand_mark.dart';
 import 'package:visit_app/features/account/view/account_view.dart';
-import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
 import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
+import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/city_about/view/city_about_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -67,15 +67,16 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () => _showLanguagePicker(context),
         ),
         AppBarIcon(
-          icon: Icons.headset_mic_outlined,
+          icon: Icons.favorite_border_rounded,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => ChangeNotifierProvider.value(
-                value: context.read<AiConciergeViewModel>(),
-                child: Scaffold(
+              builder: (_) => Scaffold(
+                backgroundColor: AppColors.background,
+                appBar: AppBar(
                   backgroundColor: AppColors.background,
-                  body: SafeArea(child: const AiConciergeView()),
+                  leading: const BackButton(color: AppColors.primaryText),
                 ),
+                body: const SafeArea(child: FavoritesView()),
               ),
             ),
           ),

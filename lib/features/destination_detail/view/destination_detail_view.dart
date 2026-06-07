@@ -9,11 +9,8 @@ import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
-import 'package:visit_app/features/ai_concierge/view/ai_concierge_view.dart';
-import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/destination_detail/widgets/action_pill_row.dart';
-import 'package:visit_app/features/destination_detail/widgets/ai_concierge_hint.dart';
 import 'package:visit_app/features/destination_detail/widgets/booking_sticky_bar.dart';
 import 'package:visit_app/features/destination_detail/widgets/destination_info_section.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
@@ -93,10 +90,6 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const SearchView())),
-          ),
-          AppBarIcon(
-            icon: Icons.headset_mic_outlined,
-            onPressed: () => _openAiConcierge(context),
           ),
           const SizedBox(width: 8),
         ],
@@ -215,15 +208,6 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                       DestinationInfoSection(
                         items: _infoItems,
                         onAction: _openInfoAction,
-                      ),
-                      const SizedBox(height: 24),
-                      GestureDetector(
-                        onTap: () => _openAiConcierge(context),
-                        child: AiConciergeHint(
-                          text: text('detail.aiHint').isNotEmpty
-                              ? text('detail.aiHint')
-                              : context.t('detail.aiHint'),
-                        ),
                       ),
                     ],
                   ),
@@ -470,20 +454,6 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final query = item.actionQuery?.trim();
     if (query == null || query.isEmpty) return;
     _launchGoogleMapsQuery(query);
-  }
-
-  void _openAiConcierge(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: context.read<AiConciergeViewModel>(),
-          child: Scaffold(
-            backgroundColor: AppColors.background,
-            body: SafeArea(child: const AiConciergeView()),
-          ),
-        ),
-      ),
-    );
   }
 
   Future<void> _bookTicket(BuildContext context) async {

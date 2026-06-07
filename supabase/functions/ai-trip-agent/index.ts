@@ -197,6 +197,10 @@ Deno.serve(async (req) => {
       "stops with lower price_from; to add or remove a kind of place, change the stops accordingly; " +
       "to focus on a different area or vibe, swap in different candidates. Never return the same set " +
       "of stops as before when the user asked for a change. " +
+      "TONE: write the `reply` like a real person texting a friend — warm, casual, and SHORT " +
+      "(1–2 sentences, ~30 words max). Do NOT list or recap the stops (the app shows them as cards), " +
+      "no bullet points, no headings, no robotic phrasing like 'Here is your itinerary'. Just a quick, " +
+      "natural note — maybe mention one highlight or the vibe. " +
       "Reply in the user's locale language (" + locale + ").";
 
     const prompt = [
@@ -235,8 +239,10 @@ Deno.serve(async (req) => {
                 reply: {
                   type: "string",
                   description:
-                    "A short, friendly message to the user in their locale " +
-                    "explaining the trip.",
+                    "A short, casual, human reply in the user's locale (1–2 " +
+                    "sentences, ~30 words max). Conversational like texting a " +
+                    "friend — do NOT list the stops or recap details; the app " +
+                    "shows them as cards.",
                 },
                 title: {
                   type: "string",

@@ -10,8 +10,23 @@ import 'package:visit_app/features/destination_detail/view/destination_detail_vi
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 
-class FavoritesView extends StatelessWidget {
+class FavoritesView extends StatefulWidget {
   const FavoritesView({super.key});
+
+  @override
+  State<FavoritesView> createState() => _FavoritesViewState();
+}
+
+class _FavoritesViewState extends State<FavoritesView> {
+  @override
+  void initState() {
+    super.initState();
+    // Refresh whenever the page is opened so it reflects the latest favorites
+    // (it's opened from the top app bar rather than kept alive as a tab).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<FavoritesViewModel>().refresh();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
