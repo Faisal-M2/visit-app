@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
@@ -15,14 +14,15 @@ class TicketScannerView extends StatefulWidget {
 }
 
 class _TicketScannerViewState extends State<TicketScannerView> {
-  // Controller used only to decode a QR from a still photo (no live preview).
-  final MobileScannerController _analyzer = MobileScannerController(
+  final MobileScannerController _controller = MobileScannerController(
+    // Process every frame (no throttle) so a code locks the instant it's sharp.
+    detectionSpeed: DetectionSpeed.noDuplicates,
     formats: const [BarcodeFormat.qrCode],
-    autoStart: false,
+    // Auto-zoom pulls the QR in when it's small/far — big reliability win.
+    autoZoom: true,
   );
-  final ImagePicker _picker = ImagePicker();
+  bool _handling = false;
   bool _isDialogOpen = false;
-  bool _noQrFound = false;
 
   @override
   void initState() {
@@ -37,50 +37,39 @@ class _TicketScannerViewState extends State<TicketScannerView> {
 
   @override
   void dispose() {
-    _analyzer.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  /// Takes a photo with the native camera (great autofocus) and decodes the QR
-  /// from that still image — far more reliable than the live preview.
-  Future<void> _scanFromPhoto(TicketScannerViewModel viewModel) async {
-    final XFile? photo = await _picker.pickImage(
-      source: ImageSource.camera,
-      preferredCameraDevice: CameraDevice.rear,
-    );
-    if (photo == null || !mounted) return;
+  Future<void> _onDetect(
+    BarcodeCapture capture,
+    TicketScannerViewModel viewModel,
+  ) async {
+    if (_handling) return;
+    final token = capture.barcodes.firstOrNull?.rawValue;
+    if (token == null || token.isEmpty) return;
 
-    setState(() => _noQrFound = false);
+    _handling = true;
+    await _controller.stop();
+    await _verify(token, viewModel);
+  }
 
-    final capture = await _analyzer.analyzeImage(
-      photo.path,
-      formats: const [BarcodeFormat.qrCode],
-    );
-    final token = capture?.barcodes.firstOrNull?.rawValue;
-    if (token == null || token.isEmpty) {
-      if (mounted) setState(() => _noQrFound = true);
-      return;
-    }
-
-    final result = await viewModel.scanToken(token);
+  Future<void> _verify(String token, TicketScannerViewModel viewModel) async {
+    final result = await viewModel.scanToken(token.trim());
     if (result != null && mounted) {
       _showResultDialog(viewModel, result);
+    } else {
+      // No result (network/parse issue) — let them try again.
+      _handling = false;
+      _controller.start();
     }
   }
 
-  /// Verifies a code typed in manually — the reliable fallback.
-  Future<void> _submitManualToken(
-    String token,
-    TicketScannerViewModel viewModel,
-  ) async {
-    final trimmed = token.trim();
-    if (trimmed.isEmpty) return;
-    FocusScope.of(context).unfocus();
-    setState(() => _noQrFound = false);
-    final result = await viewModel.scanToken(trimmed);
-    if (result != null && mounted) {
-      _showResultDialog(viewModel, result);
-    }
+  Future<void> _resumeScanning() async {
+    _handling = false;
+    try {
+      await _controller.start();
+    } catch (_) {}
   }
 
   @override
@@ -88,34 +77,194 @@ class _TicketScannerViewState extends State<TicketScannerView> {
     final viewModel = context.watch<TicketScannerViewModel>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primaryText),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          viewModel.text('ticket.scanTitle').isNotEmpty
-              ? viewModel.text('ticket.scanTitle')
-              : context.t('ticket.scanTitle'),
+          _text(viewModel, 'ticket.scanTitle'),
           style: const TextStyle(
-            color: AppColors.primaryText,
+            color: Colors.white,
             fontWeight: FontWeight.w800,
           ),
         ),
       ),
-      body: viewModel.isLoading
-          ? _ProcessingState(viewModel: viewModel)
-          : _IdleState(
-              viewModel: viewModel,
-              errorMessage: viewModel.errorMessage,
-              noQrFound: _noQrFound,
-              onScanPhoto: () => _scanFromPhoto(viewModel),
-              onManualSubmit: (token) => _submitManualToken(token, viewModel),
+      extendBodyBehindAppBar: true,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(
+            controller: _controller,
+            fit: BoxFit.cover,
+            tapToFocus: true,
+            onDetect: (capture) => _onDetect(capture, viewModel),
+            errorBuilder: (context, error) =>
+                _CameraError(error: error, viewModel: viewModel),
+          ),
+          // Guide frame — the whole frame is scanned, so framing is forgiving.
+          IgnorePointer(
+            child: Center(
+              child: Container(
+                width: 250,
+                height: 250,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white, width: 3),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
             ),
+          ),
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 150,
+            child: IgnorePointer(
+              child: Text(
+                _text(viewModel, 'ticket.scanHint'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  shadows: [Shadow(color: Colors.black, blurRadius: 6)],
+                ),
+              ),
+            ),
+          ),
+          // Torch toggle (top-right).
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 8,
+            right: 12,
+            child: ValueListenableBuilder<MobileScannerState>(
+              valueListenable: _controller,
+              builder: (context, state, _) {
+                final on = state.torchState == TorchState.on;
+                return IconButton.filled(
+                  onPressed: () => _controller.toggleTorch(),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black54,
+                    foregroundColor: on ? AppColors.gold : Colors.white,
+                  ),
+                  icon: Icon(
+                    on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                  ),
+                );
+              },
+            ),
+          ),
+          // Manual entry fallback.
+          Positioned(
+            left: 20,
+            right: 20,
+            bottom: 40,
+            child: OutlinedButton.icon(
+              onPressed: () => _showManualEntry(viewModel),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white54),
+                backgroundColor: Colors.black54,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.keyboard_rounded),
+              label: Text(_text(viewModel, 'ticket.enterCode')),
+            ),
+          ),
+          // Verifying overlay.
+          if (viewModel.isLoading)
+            Container(
+              color: Colors.black.withValues(alpha: 0.72),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(color: Colors.white),
+                    const SizedBox(height: 18),
+                    Text(
+                      _text(viewModel, 'ticket.verifying'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
+  }
+
+  void _showManualEntry(TicketScannerViewModel viewModel) {
+    final controller = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: Text(
+            _text(viewModel, 'ticket.manualLabel'),
+            style: const TextStyle(
+              color: AppColors.primaryText,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            style: const TextStyle(color: AppColors.primaryText),
+            decoration: InputDecoration(
+              hintText: _text(viewModel, 'ticket.manualPlaceholder'),
+              hintStyle: const TextStyle(color: AppColors.mutedText),
+              enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.blue),
+              ),
+            ),
+            onSubmitted: (_) {
+              Navigator.of(dialogContext).pop();
+              _verifyManual(controller.text, viewModel);
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(_text(viewModel, 'ticket.cancel')),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _verifyManual(controller.text, viewModel);
+              },
+              style: FilledButton.styleFrom(backgroundColor: AppColors.blue),
+              child: Text(_text(viewModel, 'ticket.verify')),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _verifyManual(
+    String token,
+    TicketScannerViewModel viewModel,
+  ) async {
+    final trimmed = token.trim();
+    if (trimmed.isEmpty) return;
+    _handling = true;
+    await _controller.stop();
+    await _verify(trimmed, viewModel);
   }
 
   void _showResultDialog(
@@ -147,7 +296,10 @@ class _TicketScannerViewState extends State<TicketScannerView> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _resumeScanning();
+              },
               child: Text(_text(viewModel, 'ticket.scanAgain')),
             ),
             FilledButton(
@@ -166,199 +318,43 @@ class _TicketScannerViewState extends State<TicketScannerView> {
 
   String _text(TicketScannerViewModel viewModel, String key) {
     final value = viewModel.text(key);
-    return value.isNotEmpty ? value : key;
-  }
-}
-
-class _IdleState extends StatefulWidget {
-  const _IdleState({
-    required this.viewModel,
-    required this.errorMessage,
-    required this.noQrFound,
-    required this.onScanPhoto,
-    required this.onManualSubmit,
-  });
-
-  final TicketScannerViewModel viewModel;
-  final String? errorMessage;
-  final bool noQrFound;
-  final VoidCallback onScanPhoto;
-  final ValueChanged<String> onManualSubmit;
-
-  @override
-  State<_IdleState> createState() => _IdleStateState();
-}
-
-class _IdleStateState extends State<_IdleState> {
-  final TextEditingController _manualController = TextEditingController();
-
-  @override
-  void dispose() {
-    _manualController.dispose();
-    super.dispose();
-  }
-
-  String _t(String key) {
-    final value = widget.viewModel.text(key);
     return value.isNotEmpty ? value : context.t(key);
   }
-
-  void _submitManual() {
-    widget.onManualSubmit(_manualController.text);
-    _manualController.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(30, 24, 30, 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 112,
-            height: 112,
-            decoration: BoxDecoration(
-              color: AppColors.blue.withValues(alpha: 0.12),
-              border: Border.all(color: AppColors.blue.withValues(alpha: 0.35)),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.qr_code_scanner_rounded,
-              size: 54,
-              color: AppColors.blue,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            _t('ticket.scanTitle'),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: AppColors.primaryText,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            _t('ticket.scanSummary'),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.secondaryText,
-              height: 1.45,
-            ),
-          ),
-          if (widget.noQrFound) ...[
-            const SizedBox(height: 18),
-            Text(
-              _t('ticket.noQrFound'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.fuchsia,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-          if (widget.errorMessage != null) ...[
-            const SizedBox(height: 18),
-            Text(
-              widget.errorMessage!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.fuchsia),
-            ),
-          ],
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: widget.onScanPhoto,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.blue,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(52),
-            ),
-            icon: const Icon(Icons.photo_camera_rounded),
-            label: Text(_t('ticket.scanPhoto')),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              const Expanded(child: Divider(color: AppColors.border)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  _t('ticket.or'),
-                  style: const TextStyle(color: AppColors.mutedText),
-                ),
-              ),
-              const Expanded(child: Divider(color: AppColors.border)),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Text(
-            _t('ticket.manualLabel'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.secondaryText, fontSize: 13),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _manualController,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submitManual(),
-            style: const TextStyle(color: AppColors.primaryText),
-            decoration: InputDecoration(
-              hintText: _t('ticket.manualPlaceholder'),
-              hintStyle: const TextStyle(color: AppColors.mutedText),
-              filled: true,
-              fillColor: AppColors.surface,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.blue),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _submitManual,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.blue,
-              side: const BorderSide(color: AppColors.blue),
-              minimumSize: const Size.fromHeight(48),
-            ),
-            icon: const Icon(Icons.check_rounded),
-            label: Text(_t('ticket.verify')),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-class _ProcessingState extends StatelessWidget {
-  const _ProcessingState({required this.viewModel});
+class _CameraError extends StatelessWidget {
+  const _CameraError({required this.error, required this.viewModel});
 
+  final MobileScannerException error;
   final TicketScannerViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(color: AppColors.blue),
-          const SizedBox(height: 18),
-          Text(
-            viewModel.text('ticket.verifying').isNotEmpty
-                ? viewModel.text('ticket.verifying')
-                : context.t('ticket.verifying'),
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontWeight: FontWeight.w700,
-            ),
+    final message = switch (error.errorCode) {
+      MobileScannerErrorCode.permissionDenied => _text(
+        'ticket.cameraPermissionDenied',
+      ),
+      MobileScannerErrorCode.unsupported => _text('ticket.scannerUnsupported'),
+      _ => _text('ticket.cameraStartFailed'),
+    };
+
+    return ColoredBox(
+      color: Colors.black,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white),
           ),
-        ],
+        ),
       ),
     );
+  }
+
+  String _text(String key) {
+    final value = viewModel.text(key);
+    return value.isNotEmpty ? value : key;
   }
 }
