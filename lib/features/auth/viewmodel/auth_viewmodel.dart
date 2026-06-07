@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 
@@ -116,6 +117,44 @@ class AuthViewModel extends BaseViewModel {
     }
   }
 
+  Future<bool> signInWithGoogle() async {
+    if (isLoading) return false;
+    setLoading();
+    try {
+      await _authService.signInWithGoogle();
+      setSuccess();
+      return true;
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('cancelled') || msg.contains('canceled')) {
+        setIdle();
+        return false;
+      }
+      setError(_friendlyError(e));
+      return false;
+    }
+  }
+
+  Future<bool> signInWithApple() async {
+    if (isLoading) return false;
+    setLoading();
+    try {
+      await _authService.signInWithApple();
+      setSuccess();
+      return true;
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('cancelled') ||
+          msg.contains('canceled') ||
+          msg.contains('authorizationerror 1001')) {
+        setIdle();
+        return false;
+      }
+      setError(_friendlyError(e));
+      return false;
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _authService.signOut();
@@ -153,6 +192,9 @@ class AuthViewModel extends BaseViewModel {
   }
 
   String _friendlyError(Object e) {
+    // Surface the real error to the terminal/console; users only see the
+    // friendly message returned below.
+    debugPrint('Auth error: $e');
     final msg = e.toString().toLowerCase();
     if (msg.contains('invalid login credentials') ||
         msg.contains('invalid_credentials')) {

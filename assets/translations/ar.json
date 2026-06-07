@@ -519,7 +519,10 @@
     "passwordResetSent": "تم إرسال رابط إعادة تعيين كلمة المرور. تحقق من بريدك الإلكتروني.",
     "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مرة أخرى.",
     "emailExists": "يوجد حساب مسجل بهذا البريد الإلكتروني.",
-    "fallbackName": "مسافر"
+    "fallbackName": "مسافر",
+    "orContinueWith": "أو المتابعة عبر",
+    "continueWithGoogle": "المتابعة مع Google",
+    "continueWithApple": "المتابعة مع Apple"
   },
   "account": {
     "title": "الحساب",

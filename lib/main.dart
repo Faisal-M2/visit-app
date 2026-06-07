@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -26,7 +27,14 @@ void main() async {
   await Supabase.initialize(
     url: supabaseUrl,
     anonKey: supabaseAnonKey,
-    authOptions: const FlutterAuthClientOptions(autoRefreshToken: true),
+    authOptions: const FlutterAuthClientOptions(
+      autoRefreshToken: true,
+      // On web, use the implicit flow so OAuth redirects return the tokens
+      // directly in the URL fragment. The PKCE flow relies on a code verifier
+      // that can fail to persist across the full-page redirect on web, leaving
+      // the user stuck on `?code=` and signed out. Mobile keeps PKCE.
+      authFlowType: kIsWeb ? AuthFlowType.implicit : AuthFlowType.pkce,
+    ),
   );
   SupabaseService.isSupabaseInitialized = true;
   await SupabaseService.instance.refreshExpiredSession();

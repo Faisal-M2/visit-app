@@ -2,13 +2,12 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/features/main_tabs/view/main_tabs_view.dart';
 
 /// Colors from the HTML design.
 const _kBrand = Color(0xFF97268B);
 const _kBrandLite = Color(0xFFC44FB8);
-const _kInk0 = Color(0xFF0E0A14);
-const _kInk1 = Color(0xFF221A2B);
 
 /// Builds the Visit logo path (purple cross with curved corners)
 /// in a box of [size] at offset [offset].
@@ -154,7 +153,7 @@ class _SplashViewState extends State<SplashView>
     final screenH = MediaQuery.sizeOf(context).height;
 
     return Scaffold(
-      backgroundColor: _kInk0,
+      backgroundColor: AppColors.background,
       body: AnimatedBuilder(
         animation: _fadeOutController,
         builder: (context, child) {
@@ -163,46 +162,6 @@ class _SplashViewState extends State<SplashView>
         },
         child: Stack(
           children: [
-            // Background radial gradient
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0, -0.16),
-                    radius: 1.2,
-                    colors: [_kInk1, _kInk0],
-                    stops: [0.0, 0.68],
-                  ),
-                ),
-              ),
-            ),
-
-            // Ambient room light
-            AnimatedBuilder(
-              animation: _glowController,
-              builder: (context, child) {
-                final v = Curves.easeIn.transform(_glowController.value);
-                return v < 0.01
-                    ? const SizedBox.shrink()
-                    : Positioned.fill(
-                        child: Opacity(opacity: v, child: child!),
-                      );
-              },
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0, -0.16),
-                    radius: 0.58,
-                    colors: [
-                      Color(0x3897268B),
-                      Colors.transparent,
-                    ],
-                    stops: [0.0, 0.7],
-                  ),
-                ),
-              ),
-            ),
-
             // Main content
             Center(
               child: Column(
