@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:screen_brightness/screen_brightness.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
@@ -409,141 +410,190 @@ void _showTicketQrSheet(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (sheetContext) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(999),
+      return _BrightnessBoost(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ticket.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: AppColors.primaryText,
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          context.t('ticket.status.${ticket.status}'),
-                          style: TextStyle(
-                            color: _statusColor(ticket.status),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        if (ticket.validUntil != null) ...[
-                          const SizedBox(height: 6),
+                const SizedBox(height: 22),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            '$validUntilLabel ${_formatDate(ticket.validUntil!)}',
-                            style: const TextStyle(
-                              color: AppColors.secondaryText,
-                              fontSize: 13,
+                            ticket.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: AppColors.primaryText,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            context.t('ticket.status.${ticket.status}'),
+                            style: TextStyle(
+                              color: _statusColor(ticket.status),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          if (ticket.validUntil != null) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              '$validUntilLabel ${_formatDate(ticket.validUntil!)}',
+                              style: const TextStyle(
+                                color: AppColors.secondaryText,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                      color: AppColors.primaryText,
+                      tooltip: context.t('common.close'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: Container(
+                    width: 236,
+                    height: 236,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      // Fuchsia frame around a high-contrast black-on-white QR so
+                      // scanners read it reliably (white-on-colour does not scan).
+                      color: AppColors.fuchsia,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          QrImageView(
+                            data: ticket.qrToken,
+                            backgroundColor: Colors.white,
+                            padding: EdgeInsets.zero,
+                            version: QrVersions.auto,
+                            errorCorrectionLevel: QrErrorCorrectLevel.H,
+                            eyeStyle: const QrEyeStyle(
+                              eyeShape: QrEyeShape.square,
+                              color: Colors.black,
+                            ),
+                            dataModuleStyle: const QrDataModuleStyle(
+                              dataModuleShape: QrDataModuleShape.square,
+                              color: Colors.black,
+                            ),
+                          ),
+                          // Logo badge in the middle of the QR.
+                          Container(
+                            width: 52,
+                            height: 52,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.all(11),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Image.asset(
+                              'assets/logos/512-visitlogo-transparent.png',
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.of(sheetContext).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    color: AppColors.primaryText,
-                    tooltip: context.t('common.close'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Center(
-                child: Container(
-                  width: 236,
-                  height: 236,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.fuchsia,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      QrImageView(
-                        data: ticket.qrToken,
-                        backgroundColor: AppColors.fuchsia,
-                        padding: EdgeInsets.zero,
-                        version: QrVersions.auto,
-                        errorCorrectionLevel: QrErrorCorrectLevel.H,
-                        eyeStyle: const QrEyeStyle(
-                          eyeShape: QrEyeShape.square,
-                          color: Colors.white,
-                        ),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: Colors.white,
-                        ),
-                      ),
-                      // Logo badge in the middle of the QR.
-                      Container(
-                        width: 52,
-                        height: 52,
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.all(11),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Image.asset(
-                          'assets/logos/512-visitlogo-transparent.png',
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      onRefresh();
+                      Navigator.of(sheetContext).pop();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.fuchsia,
+                      side: const BorderSide(color: AppColors.fuchsia),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: Text(refreshLabel),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    onRefresh();
-                    Navigator.of(sheetContext).pop();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.fuchsia,
-                    side: const BorderSide(color: AppColors.fuchsia),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: Text(refreshLabel),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     },
   );
+}
+
+/// Forces the screen to maximum brightness while its [child] is on screen
+/// (the ticket QR sheet) so scanners can read the code, then restores the
+/// previous brightness when the sheet is dismissed.
+class _BrightnessBoost extends StatefulWidget {
+  const _BrightnessBoost({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BrightnessBoost> createState() => _BrightnessBoostState();
+}
+
+class _BrightnessBoostState extends State<_BrightnessBoost> {
+  @override
+  void initState() {
+    super.initState();
+    _boost();
+  }
+
+  Future<void> _boost() async {
+    try {
+      await ScreenBrightness().setApplicationScreenBrightness(1.0);
+    } catch (_) {
+      // Best-effort — some platforms/devices don't allow brightness control.
+    }
+  }
+
+  @override
+  void dispose() {
+    // Restore the previous (system) brightness when the QR sheet closes.
+    ScreenBrightness().resetApplicationScreenBrightness().ignore();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 Color _statusColor(String status) {
