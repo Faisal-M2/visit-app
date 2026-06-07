@@ -263,19 +263,9 @@ class HomeView extends StatelessWidget {
       ),
     );
 
-    if (!isDesktop) return scroll;
-
-    // Interactive plasma wallpaper behind every section (desktop only).
-    // The scroll content is the wallpaper's child so pointer tracking happens
-    // above it — the wallpaper stays mouse-reactive and content stays usable.
-    return ShaderWallpaper(
-      variant: 0,
-      colorA: AppColors.fuchsia,
-      colorB: AppColors.blue,
-      colorC: AppColors.gold,
-      background: AppColors.background,
-      child: scroll,
-    );
+    // Sections sit on the solid app background (same as phone); the plasma
+    // wallpaper lives only in the hero.
+    return scroll;
   }
 
   SliverToBoxAdapter _desktopConstrained(bool isDesktop, Widget child) {

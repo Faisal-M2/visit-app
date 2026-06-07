@@ -452,7 +452,10 @@
     "passwordResetSent": "Password reset email sent. Please check your inbox.",
     "invalidCredentials": "Invalid email or password. Please try again.",
     "emailExists": "An account with this email already exists.",
-    "fallbackName": "Traveller"
+    "fallbackName": "Traveller",
+    "orContinueWith": "or continue with",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple"
   },
   "account": {
     "title": "Account",

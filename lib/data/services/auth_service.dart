@@ -1,3 +1,11 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:visit_app/data/services/supabase_service.dart';
 
@@ -34,6 +42,95 @@ class AuthService {
       password: password,
       data: displayName != null ? {'display_name': displayName} : null,
     );
+  }
+
+  /// Sign in with Google.
+  ///
+  /// Web uses Supabase's OAuth redirect flow (the native `google_sign_in`
+  /// `signIn()` is unsupported on web). Mobile uses the native Google Sign-In
+  /// SDK + Supabase id-token flow.
+  Future<void> signInWithGoogle() async {
+    if (kIsWeb) {
+      // Redirects the page to Google, then back to this origin once Supabase
+      // has processed the callback. supabase_flutter restores the session
+      // from the returned URL automatically.
+      await _supabaseService.requireClient().auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: Uri.base.origin,
+      );
+      return;
+    }
+
+    final webClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'] ?? '';
+
+    final googleSignIn = GoogleSignIn(
+      serverClientId: webClientId.isNotEmpty ? webClientId : null,
+    );
+
+    final googleUser = await googleSignIn.signIn();
+    if (googleUser == null) {
+      throw Exception('Google sign-in cancelled');
+    }
+
+    final googleAuth = await googleUser.authentication;
+    final idToken = googleAuth.idToken;
+    final accessToken = googleAuth.accessToken;
+
+    if (idToken == null) {
+      throw Exception('No ID token from Google');
+    }
+
+    await _supabaseService.requireClient().auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: idToken,
+      accessToken: accessToken,
+    );
+  }
+
+  /// Sign in with Apple.
+  ///
+  /// Web uses Supabase's OAuth redirect flow; mobile/desktop use the native
+  /// Sign In with Apple credential + Supabase id-token flow.
+  Future<void> signInWithApple() async {
+    if (kIsWeb) {
+      await _supabaseService.requireClient().auth.signInWithOAuth(
+        OAuthProvider.apple,
+        redirectTo: Uri.base.origin,
+      );
+      return;
+    }
+
+    // Generate a random nonce for security.
+    final rawNonce = _generateNonce();
+    final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+
+    final credential = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+      nonce: hashedNonce,
+    );
+
+    final idToken = credential.identityToken;
+    if (idToken == null) {
+      throw Exception('No ID token from Apple');
+    }
+
+    await _supabaseService.requireClient().auth.signInWithIdToken(
+      provider: OAuthProvider.apple,
+      idToken: idToken,
+      nonce: rawNonce,
+    );
+  }
+
+  /// Generates a cryptographically-secure random nonce.
+  String _generateNonce([int length = 32]) {
+    const charset =
+        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final random = Random.secure();
+    return List.generate(length, (_) => charset[random.nextInt(charset.length)])
+        .join();
   }
 
   Future<void> signOut() async {
