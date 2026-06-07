@@ -545,7 +545,10 @@
     "companyName": "اسم الشركة",
     "permitNumber": "رقم التصريح",
     "companyNameRequired": "اسم الشركة مطلوب",
-    "permitNumberRequired": "رقم التصريح مطلوب"
+    "permitNumberRequired": "رقم التصريح مطلوب",
+    "welcomePopTitle": "يا هلا بريحة البحر ونسيم الساحل! 🌊✨",
+    "welcomePopBody": "أنت جزء من هالروح. مستعد نكتشف الشرقية سوا؟",
+    "welcomePopCta": "يلا نكتشف"
   },
   "business": {
     "title": "أضف نشاطك التجاري",

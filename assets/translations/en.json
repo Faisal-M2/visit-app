@@ -464,7 +464,10 @@
     "companyName": "Company name",
     "permitNumber": "Permit number",
     "companyNameRequired": "Company name is required",
-    "permitNumberRequired": "Permit number is required"
+    "permitNumberRequired": "Permit number is required",
+    "welcomePopTitle": "Welcome — to the sea breeze and coastal air! 🌊✨",
+    "welcomePopBody": "You're part of this spirit. Ready to explore Sharqia together?",
+    "welcomePopCta": "Let's explore"
   },
   "business": {
     "title": "Add your business",

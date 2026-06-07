@@ -7,7 +7,9 @@ import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
+import 'package:visit_app/features/auth/view/welcome_dialog.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 
 /// Full-screen authentication landing page.
 /// Pass [onGuestContinue] if the caller allows guest browsing.
@@ -64,7 +66,14 @@ class AuthScreen extends StatelessWidget {
       ),
     );
     if (result == true) {
+      if (!context.mounted) return;
+      final mainTabs = context.read<MainTabsViewModel>();
+      // Celebrate the fresh sign-in over the auth screen, then close it.
+      await WelcomeDialog.show(context);
       navigator.pop(true);
+      // Land the freshly signed-in user on Home — not the tab (e.g. Profile)
+      // they opened sign-in from.
+      mainTabs.openRoute('home');
     }
   }
 
