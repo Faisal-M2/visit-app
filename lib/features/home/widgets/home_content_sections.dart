@@ -1287,6 +1287,7 @@ class HomeFooterSection extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: AppColors.surface,
@@ -1313,7 +1314,6 @@ class HomeFooterSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: List.generate(5, (index) {
                     final starValue = (index + 1).toString();
                     final filled =
