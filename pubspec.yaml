@@ -99,6 +99,7 @@ flutter:
   assets:
     - .env
     - assets/images/
+    - assets/images/patterns/
     - assets/icons/
     - assets/logos/
     - assets/translations/

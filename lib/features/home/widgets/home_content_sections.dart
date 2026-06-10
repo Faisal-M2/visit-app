@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
+import 'package:visit_app/core/widgets/brand_pattern_divider.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/perspective_hover_card.dart';
 import 'package:visit_app/core/widgets/section_title.dart';
@@ -529,6 +530,19 @@ class SharqiaPromoBanner extends StatelessWidget {
                   decoration: const BoxDecoration(
                     color: AppColors.background,
                     shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              // Brand rosette ornament on the opposite side
+              Positioned(
+                left: isRtl ? null : 8,
+                right: isRtl ? 8 : null,
+                top: -32,
+                child: Opacity(
+                  opacity: 0.35,
+                  child: RosetteOrnament.outlined(
+                    size: 80,
+                    color: AppColors.brandLightBlue,
                   ),
                 ),
               ),
@@ -1217,6 +1231,13 @@ class HomeFooterSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Brand arch ornament above footer content
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: SharqiaArchOrnament(size: 72, color: AppColors.brandYellow),
+            ),
+          ),
           Text(
             footer.poweredBy,
             style: const TextStyle(
