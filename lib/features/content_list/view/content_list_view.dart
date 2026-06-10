@@ -9,11 +9,15 @@ class ContentListView extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.items,
+    this.onItemTap,
   });
 
   final String title;
   final String? subtitle;
   final List<ContentListItem> items;
+
+  /// Optional tap handler. When provided, cards become tappable.
+  final ValueChanged<ContentListItem>? onItemTap;
 
   @override
   Widget build(BuildContext context) {
@@ -57,8 +61,10 @@ class ContentListView extends StatelessWidget {
                       childAspectRatio: 0.72,
                     ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) =>
-                          _ContentCard(item: items[index]),
+                      (context, index) => _ContentCard(
+                        item: items[index],
+                        onTap: onItemTap,
+                      ),
                       childCount: items.length,
                     ),
                   ),
@@ -89,13 +95,14 @@ class ContentListItem {
 }
 
 class _ContentCard extends StatelessWidget {
-  const _ContentCard({required this.item});
+  const _ContentCard({required this.item, this.onTap});
 
   final ContentListItem item;
+  final ValueChanged<ContentListItem>? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -187,6 +194,13 @@ class _ContentCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    if (onTap == null) return card;
+    return GestureDetector(
+      onTap: () => onTap!(item),
+      behavior: HitTestBehavior.opaque,
+      child: card,
     );
   }
 }

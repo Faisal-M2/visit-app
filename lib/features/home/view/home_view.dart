@@ -128,8 +128,7 @@ class HomeView extends StatelessWidget {
               title: content.labels.categoriesTitle,
               items: content.categoryItems,
               isDesktop: isDesktop,
-              onItemTap: (item) =>
-                  _openContentList(context, title: item.label, items: []),
+              onItemTap: (item) => _openCategoryDestinations(context, item.label),
             ),
           ),
           _desktopConstrained(
@@ -324,6 +323,54 @@ class HomeView extends StatelessWidget {
     Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => const DealsView()));
+  }
+
+  /// Opens a tappable list of destinations for a category. Tapping a card
+  /// opens its bookable detail screen. (Destinations carry no category field,
+  /// so every category currently lists all destinations.)
+  void _openCategoryDestinations(BuildContext context, String title) {
+    final viewModel = context.read<HomeViewModel>();
+    final destinations = viewModel.destinations;
+    if (destinations.isEmpty) {
+      _showPreparedAction(
+        context,
+        viewModel.homeContent?.labels.preparedActionMessage ?? '',
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ContentListView(
+          title: title,
+          items: destinations
+              .map(
+                (destination) => ContentListItem(
+                  id: destination.id,
+                  title: destination.title,
+                  subtitle: destination.summary,
+                  imageUrl: destination.imageUrl,
+                  priceLabel:
+                      destination.price.isNotEmpty ? destination.price : null,
+                ),
+              )
+              .toList(),
+          onItemTap: (item) {
+            final destination = destinations.firstWhere(
+              (candidate) => candidate.id == item.id,
+            );
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => DestinationDetailView(
+                  destination: destination,
+                  copy: viewModel.copy,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   void _showPreparedAction(BuildContext context, String message) {

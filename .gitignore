@@ -99,3 +99,7 @@ ios/**/*.p12
 # Temporary data-import artifacts — may embed API keys, never commit
 tools/_*.json
 tools/places_data.json
+
+# Load-test artifacts — credential pool + run output, never commit
+loadtest/k6/users.json
+loadtest/**/run*.json
