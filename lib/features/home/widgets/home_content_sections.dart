@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
-import 'package:visit_app/core/widgets/brand_pattern_divider.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/perspective_hover_card.dart';
 import 'package:visit_app/core/widgets/section_title.dart';
@@ -335,30 +335,43 @@ class SharqiaSignInCard extends StatelessWidget {
     bottomRight: _radius,
   );
 
+  // SVG rendered with fitWidth so all battlements are visible (~23px at 360px wide).
+  // We fix the box to 26px and offset the card below it, with 4px overlap at the
+  // card top to hide the border seam.
+  static const double _svgDisplayHeight = 26;
+  static const double _cardTopOffset = 22;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: _bottomRadius,
-          border: Border.all(color: AppColors.brandLightBlue),
-        ),
-        clipBehavior: Clip.hardEdge,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BrandPatternDivider.teal(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: _cardTopOffset),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: _bottomRadius,
+                border: Border.all(color: AppColors.brandLightBlue),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  18,
+                  _svgDisplayHeight - _cardTopOffset + 14,
+                  18,
+                  18,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                   Text(
                     greeting ?? cta.greeting,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: AppColors.fuchsia,
+                      color: AppColors.brandLightBlue,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                     ),
@@ -366,8 +379,9 @@ class SharqiaSignInCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     cta.title,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: AppColors.primaryText,
+                      color: AppColors.gold,
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -375,6 +389,7 @@ class SharqiaSignInCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     cta.summary,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.secondaryText,
                       fontSize: 13,
@@ -405,10 +420,24 @@ class SharqiaSignInCard extends StatelessWidget {
                 ],
               ),
             ),
-          ],
+          ),
         ),
-      ),
-    );
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SizedBox(
+            height: _svgDisplayHeight,
+            width: double.infinity,
+            child: SvgPicture.asset(
+              'assets/images/patterns/path2.svg',
+              fit: BoxFit.fitWidth,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
   }
 }
 
@@ -422,133 +451,121 @@ class SharqiaPromoBanner extends StatelessWidget {
   final HomePromoBanner banner;
   final VoidCallback onPressed;
 
+  // Deep indigo navy of the Card Photo backdrop — the merlons and scrim share
+  // it so the strip reads as the card's crenellated top edge.
+  static const Color _photoNavy = Color(0xFF20266A);
+  // Muted sage-teal CTA from the brand artwork.
+  static const Color _ctaTeal = Color(0xFF5E8C8C);
+
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Crenellated top edge — merlons in the card navy, the notches reveal
+          // the page background behind for the castle-wall silhouette.
           SizedBox(
-            height: 242,
-            child: Stack(
-              fit: StackFit.expand,
-              clipBehavior: Clip.hardEdge,
-              children: [
-                const ColoredBox(color: AppColors.background),
-                ClipRect(
-                  child: Transform.scale(
-                    scale: 1.08,
-                    child: NetworkImageFill(url: banner.imageUrl),
+            height: 28,
+            child: SvgPicture.asset(
+              'assets/images/patterns/path3.svg',
+              fit: BoxFit.fitWidth,
+              colorFilter: const ColorFilter.mode(_photoNavy, BlendMode.srcIn),
+            ),
+          ),
+          // Card body.
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(24),
+            ),
+            child: AspectRatio(
+              aspectRatio: 0.95,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Hero artwork (hand + card + floral ornament baked in).
+                  const ColoredBox(color: _photoNavy),
+                  Image.asset(
+                    'assets/images/Card Photo.jpg.jpeg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
                   ),
-                ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0x44000000),
-                        Color(0x00000000),
-                        Color(0x55000000),
+                  // Gentle bottom scrim keeps the copy legible.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.center,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x0020266A), Color(0xCC20266A)],
+                      ),
+                    ),
+                  ),
+                  // Copy + CTA pinned to the lower area.
+                  Positioned(
+                    left: 22,
+                    right: 22,
+                    bottom: 22,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          banner.title,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            height: 1.25,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          banner.summary,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFC9D2E8),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: onPressed,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _ctaTeal,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 40,
+                              vertical: 13,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            banner.buttonLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                ),
-                Align(
-                  alignment: const Alignment(0, 0.72),
-                  child: FilledButton(
-                    onPressed: onPressed,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.fuchsia,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(156, 44),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
-                        vertical: 11,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: Text(
-                      banner.buttonLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.visible,
-                      softWrap: false,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 118, 16),
-                color: const Color(0xFF3C79D0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      banner.title,
-                      maxLines: 2,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      banner.summary,
-                      maxLines: 3,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: isRtl ? -48 : null,
-                right: isRtl ? null : -48,
-                top: -74,
-                child: Container(
-                  width: 144,
-                  height: 144,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF3C79D0),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: isRtl ? -88 : null,
-                right: isRtl ? null : -88,
-                top: -2,
-                child: Container(
-                  width: 176,
-                  height: 176,
-                  decoration: const BoxDecoration(
-                    color: AppColors.background,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -1233,13 +1250,6 @@ class HomeFooterSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Brand arch ornament above footer content
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: SharqiaArchOrnament(size: 72, color: AppColors.brandYellow),
-            ),
-          ),
           Text(
             footer.poweredBy,
             style: const TextStyle(
@@ -1276,33 +1286,58 @@ class HomeFooterSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.storefront_outlined, color: AppColors.gold),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           footer.addBusinessTitle,
                           style: const TextStyle(
-                            color: AppColors.primaryText,
+                            color: AppColors.gold,
+                            fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        Text(
-                          footer.addBusinessSubtitle,
-                          style: const TextStyle(
-                            color: AppColors.secondaryText,
-                            fontSize: 12,
-                          ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                footer.addBusinessSubtitle,
+                                style: const TextStyle(
+                                  color: AppColors.secondaryText,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Directionality.of(context) == TextDirection.rtl
+                                  ? Icons.arrow_back_ios_new_rounded
+                                  : Icons.arrow_forward_ios_rounded,
+                              color: AppColors.secondaryText,
+                              size: 13,
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: AppColors.mutedText,
-                    size: 16,
+                  const SizedBox(width: 14),
+                  // Brand floral ornament in a navy tile.
+                  Container(
+                    width: 64,
+                    height: 64,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.fuchsia,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: SvgPicture.asset(
+                      'assets/images/patterns/path6.svg',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ],
               ),

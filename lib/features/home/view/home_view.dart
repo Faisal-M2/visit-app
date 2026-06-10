@@ -12,7 +12,6 @@ import 'package:visit_app/features/business/view/add_business_screen.dart';
 import 'package:visit_app/features/content_list/view/content_list_view.dart';
 import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
-import 'package:visit_app/core/widgets/brand_pattern_divider.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
 import 'package:visit_app/features/home/widgets/marketing_hero.dart';
@@ -73,10 +72,8 @@ class HomeView extends StatelessWidget {
               isDesktop: isDesktop,
               onItemTap: (item) => _openFeaturedDetails(context, item),
             ),
-            bottom: 0,
+            bottom: _kHomeGap,
           ),
-          // Brand crenellation strip — transitions hero into content
-          SliverToBoxAdapter(child: BrandPatternDivider.band()),
           // Quick access
           _homeSection(
             QuickAccessSection(
@@ -243,8 +240,6 @@ class HomeView extends StatelessWidget {
               isDesktop: isDesktop,
             ),
           ),
-          // Full composition strip above social section
-          SliverToBoxAdapter(child: BrandPatternDivider.full()),
           _desktopConstrained(
             isDesktop,
             SocialFollowSection(

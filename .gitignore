@@ -61,6 +61,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
+/android/.kotlin/
 
 # Android local state / signing
 android/local.properties
