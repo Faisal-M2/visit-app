@@ -329,65 +329,82 @@ class SharqiaSignInCard extends StatelessWidget {
   final VoidCallback onPressed;
   final String? greeting;
 
+  static const _radius = Radius.circular(24);
+  static const _bottomRadius = BorderRadius.only(
+    bottomLeft: _radius,
+    bottomRight: _radius,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Container(
-        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.border),
+          borderRadius: _bottomRadius,
+          border: Border.all(color: AppColors.brandLightBlue),
         ),
+        // Clip so the SVG strip respects the square top corners
+        clipBehavior: Clip.hardEdge,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              greeting ?? cta.greeting,
-              style: const TextStyle(
-                color: AppColors.fuchsia,
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              cta.title,
-              style: const TextStyle(
-                color: AppColors.primaryText,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              cta.summary,
-              style: const TextStyle(
-                color: AppColors.secondaryText,
-                fontSize: 13,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 14),
-            FilledButton(
-              onPressed: onPressed,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.fuchsia,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 13,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
-                ),
-              ),
-              child: Text(
-                cta.buttonLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+            // Teal crenellation strip flush with the top edge
+            BrandPatternDivider.teal(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    greeting ?? cta.greeting,
+                    style: const TextStyle(
+                      color: AppColors.fuchsia,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    cta.title,
+                    style: const TextStyle(
+                      color: AppColors.primaryText,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    cta.summary,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: onPressed,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.fuchsia,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                    ),
+                    child: Text(
+                      cta.buttonLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -530,19 +547,6 @@ class SharqiaPromoBanner extends StatelessWidget {
                   decoration: const BoxDecoration(
                     color: AppColors.background,
                     shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              // Brand rosette ornament on the opposite side
-              Positioned(
-                left: isRtl ? null : 8,
-                right: isRtl ? 8 : null,
-                top: -32,
-                child: Opacity(
-                  opacity: 0.35,
-                  child: RosetteOrnament.outlined(
-                    size: 80,
-                    color: AppColors.brandLightBlue,
                   ),
                 ),
               ),

@@ -108,8 +108,6 @@ class HomeView extends StatelessWidget {
                 onPressed: () => AuthScreen.push(context),
               ),
             ),
-          // Teal crenellation strip above the promo banner
-          SliverToBoxAdapter(child: BrandPatternDivider.teal()),
           _desktopConstrained(
             isDesktop,
             SharqiaPromoBanner(
