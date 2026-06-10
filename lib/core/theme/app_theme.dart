@@ -17,6 +17,8 @@ class AppTheme {
         primary: AppColors.fuchsia,
         secondary: AppColors.gold,
         surface: AppColors.surface,
+        onPrimary: AppColors.primaryText,
+        onSecondary: AppColors.primaryText,
       ),
       appBarTheme: const AppBarTheme(
         centerTitle: false,
