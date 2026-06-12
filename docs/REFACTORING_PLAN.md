@@ -264,71 +264,78 @@ Note: `_Header` stayed private in the view (fits none of the three themes; view 
 
 ---
 
-## PHASE 4 — Decompose Medium Files (400–500 lines)
+## PHASE 4 — Decompose Medium Files (400–500 lines) ✅ DONE
 
-### 4.1 City About View — 483 lines
+### 4.1 City About View — 483 lines ✅ (468 → 269)
 **File:** `features/city_about/view/city_about_view.dart`
 
 **Extract into `features/city_about/widgets/`:**
-- [ ] `weather_panel.dart` — weather section
-- [ ] `place_row.dart` — place list rows
-- [ ] `tips_list.dart` — travel tips section
+- [x] `weather_panel.dart` — `CityWeatherPanel` (+ private `_WeatherFact`; hosts the shared `cityAboutSectionLabelStyle`)
+- [x] `place_row.dart` — `CityPlaceRow`
+- [x] `tips_list.dart` — `CityTipsList`
+
+Widgets take primitive fields; the view-private `_CityAboutContent`/`_CityPlace` data classes stay in the view.
 
 ---
 
-### 4.2 Trip Results View — 472 lines
+### 4.2 Trip Results View — 472 lines ✅ (472 → 170)
 **File:** `features/trip/view/trip_results_view.dart`
 
 **Extract into `features/trip/widgets/`:**
-- [ ] `trip_result_card.dart` — result card widget
-- [ ] `trip_results_empty.dart` — empty/error state
+- [x] `trip_result_card.dart` — `TripResultCard` (+ private `_Thumb`)
+- [x] `trip_results_empty.dart` — `TripResultsEmpty` + `TripResultsAllDone` (both terminal states)
 
 ---
 
-### 4.3 Add Business Screen — 450 lines
+### 4.3 Add Business Screen — 450 lines ✅ (417 → 232)
 **File:** `features/business/view/add_business_screen.dart`
 
 **Extract into `features/business/widgets/`:**
-- [ ] `business_form_fields.dart` — form field sections
-- [ ] `category_picker_field.dart` — category selector
+- [x] `category_picker_field.dart` — `BusinessCategoryField` (now owns `categoryKeys`)
+- [x] `business_submit_success.dart` — `BusinessSubmitSuccess` (onDone callback)
+- [x] `business_error_banner.dart` — `BusinessErrorBanner`
+- ~~`business_form_fields.dart`~~ — dropped: the fields are core `VisitTextField`s wired to seven State-owned controllers + State validators; no clean seam
 
 ---
 
-### 4.4 Account View — 447 lines
+### 4.4 Account View — 447 lines ✅ (446 → 150)
 **File:** `features/account/view/account_view.dart`
 
 **Extract into `features/account/widgets/`:**
-- [ ] `account_guest_section.dart` — guest (signed-out) panel
-- [ ] `account_profile_section.dart` — signed-in profile panel
-- [ ] `account_tile.dart` — reusable settings/link row tile
+- [x] `account_guest_section.dart` — `AccountGuestSection` (onSignIn callback)
+- [x] `account_profile_section.dart` — `AccountProfileSection` (display vm + action callbacks)
+- [x] `account_tile.dart` — `AccountTile` (+ shared `accountSectionLabelStyle`)
+
+Confirmation dialogs, viewmodel mutations and navigation stay in the view.
 
 ---
 
-### 4.5 Auth Bottom Sheet — 436 lines
+### 4.5 Auth Bottom Sheet — 436 lines ✅ (271 — no further work needed)
 **File:** `features/auth/view/auth_bottom_sheet.dart`
 
-- [ ] After Phase 1.1, this should shrink significantly
-- [ ] Extract `_AuthFormContent` into `features/auth/widgets/auth_form_content.dart`
+- [x] After Phase 1.1/1.2 this shrank to 271 lines: a single sheet widget + its State (one logical unit, under the cap). No `_AuthFormContent` extraction warranted.
 
 ---
 
-### 4.6 Marketing Hero — 394 lines
+### 4.6 Marketing Hero — 394 lines ✅ (394 → 216)
 **File:** `features/home/widgets/marketing_hero.dart`
 
 **Extract into `features/home/widgets/`:**
-- [ ] `hero_card.dart` — `_HeroCard` (if not already in `hero_card.dart`)
-- [ ] `hero_blob.dart` — `_Blob` (organic shape painter)
-- [ ] `hero_sticker_badge.dart` — `_StickerBadge`
+- [x] `marketing_hero_card.dart` — `_HeroCard` → `MarketingHeroCard` (renamed: `hero_card.dart` already holds an unrelated `HeroCard`)
+- [x] `hero_blob.dart` — `HeroBlob` (radial-gradient circle, not a painter as the plan guessed)
+- [x] `hero_sticker_badge.dart` — `HeroStickerBadge`
+- `_CtaButton` stays private in marketing_hero.dart (only `MarketingHero` uses it)
 
 ---
 
-### 4.7 Reviews Section — 398 lines
+### 4.7 Reviews Section — 398 lines ✅ (398 → 121)
 **File:** `features/reviews/widgets/reviews_section.dart`
 
 **Extract into `features/reviews/widgets/`:**
-- [ ] `review_card.dart` — individual review card
-- [ ] `review_form.dart` — write-review form
-- [ ] `rating_bar.dart` — star rating input
+- [x] `review_card.dart` — `ReviewCard` (+ private `_StaticStars`)
+- [x] `review_form.dart` — `ReviewForm` (+ private `_StarSelector`)
+- ~~`rating_bar.dart`~~ — dropped: the read-only and interactive star widgets share no code; each stays private with its only user
+- `_SignInPrompt` stays private in the section (29 lines)
 
 ---
 
