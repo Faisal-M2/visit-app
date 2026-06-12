@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 import 'package:visit_app/features/business/viewmodel/add_business_viewmodel.dart';
 
@@ -120,7 +121,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                           : 'business.errorGeneric',
                     ),
                   ),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _crId,
                   label: context.t('business.commercialRegistrationId'),
                   icon: Icons.badge_outlined,
@@ -128,7 +130,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   validator: _required,
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _businessName,
                   label: context.t('business.businessName'),
                   icon: Icons.storefront_outlined,
@@ -143,14 +146,16 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   onChanged: (v) => setState(() => _category = v),
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _contactName,
                   label: context.t('business.contactName'),
                   icon: Icons.person_outline_rounded,
                   validator: _required,
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _phone,
                   label: context.t('business.phone'),
                   icon: Icons.phone_outlined,
@@ -158,7 +163,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   validator: _required,
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _email,
                   label: context.t('business.email'),
                   icon: Icons.email_outlined,
@@ -166,14 +172,16 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   validator: _emailValidator,
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _city,
                   label: context.t('business.city'),
                   icon: Icons.location_city_outlined,
                   validator: _required,
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                VisitTextField(
+                  fillColor: AppColors.surface,
                   controller: _description,
                   label: context.t('business.description'),
                   icon: Icons.notes_rounded,
@@ -231,9 +239,9 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
             Text(
               context.t('business.successTitle'),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 14),
             Container(
@@ -315,53 +323,6 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
   }
 }
 
-class _Field extends StatelessWidget {
-  const _Field({
-    required this.controller,
-    required this.label,
-    required this.icon,
-    this.keyboardType,
-    this.maxLines = 1,
-    this.validator,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final IconData icon;
-  final TextInputType? keyboardType;
-  final int maxLines;
-  final String? Function(String?)? validator;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      style: const TextStyle(color: AppColors.primaryText),
-      validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        alignLabelWithHint: maxLines > 1,
-        labelStyle: const TextStyle(color: AppColors.secondaryText),
-        prefixIcon: Icon(icon, color: AppColors.secondaryText, size: 20),
-        filled: true,
-        fillColor: AppColors.surface,
-        border: _border(AppColors.border),
-        enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(AppColors.fuchsia),
-        errorBorder: _border(AppColors.fuchsia),
-        focusedErrorBorder: _border(AppColors.fuchsia),
-      ),
-    );
-  }
-
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
-    borderSide: BorderSide(color: color),
-  );
-}
-
 class _CategoryField extends StatelessWidget {
   const _CategoryField({
     required this.value,
@@ -383,7 +344,10 @@ class _CategoryField extends StatelessWidget {
       isExpanded: true,
       dropdownColor: AppColors.surface,
       style: const TextStyle(color: AppColors.primaryText),
-      icon: const Icon(Icons.expand_more_rounded, color: AppColors.secondaryText),
+      icon: const Icon(
+        Icons.expand_more_rounded,
+        color: AppColors.secondaryText,
+      ),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: AppColors.secondaryText),
@@ -434,8 +398,11 @@ class _ErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded,
-              color: AppColors.fuchsia, size: 20),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: AppColors.fuchsia,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

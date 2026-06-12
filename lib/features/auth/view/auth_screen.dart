@@ -1,14 +1,12 @@
-import 'dart:io' show Platform;
-
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
+import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/view/welcome_dialog.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 
 /// Full-screen authentication landing page.
@@ -88,10 +86,7 @@ class AuthScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Background image
-          Image.asset(
-            'images/auth_background.jpeg',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('images/auth_background.jpeg', fit: BoxFit.cover),
           // Uniform dark scrim
           const ColoredBox(color: Color(0x66000000)),
           // Gradient overlay — heavier at bottom for button readability
@@ -119,7 +114,10 @@ class AuthScreen extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: 8, top: 4),
                     child: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                      ),
                       onPressed: () => _close(context),
                     ),
                   ),
@@ -349,7 +347,7 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (viewModel.mode == AuthMode.signUp) ...[
-                    _Field(
+                    VisitTextField(
                       controller: _nameCtrl,
                       label: context.t('auth.fullName'),
                       icon: Icons.person_outline,
@@ -361,7 +359,7 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
                     ),
                     const SizedBox(height: 14),
                     if (_accountType == 'company') ...[
-                      _Field(
+                      VisitTextField(
                         controller: _companyNameCtrl,
                         label: context.t('auth.companyName'),
                         icon: Icons.apartment_rounded,
@@ -372,7 +370,7 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
                       const SizedBox(height: 14),
                     ],
                     if (_accountType == 'tour_guide') ...[
-                      _Field(
+                      VisitTextField(
                         controller: _permitNumberCtrl,
                         label: context.t('auth.permitNumber'),
                         icon: Icons.badge_outlined,
@@ -383,19 +381,21 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
                       const SizedBox(height: 14),
                     ],
                   ],
-                  _Field(
+                  VisitTextField(
                     controller: _emailCtrl,
                     label: context.t('auth.email'),
                     icon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return context.t('auth.emailRequired');
-                      if (!v.contains('@')) return context.t('auth.emailInvalid');
+                      if (v == null || v.trim().isEmpty)
+                        return context.t('auth.emailRequired');
+                      if (!v.contains('@'))
+                        return context.t('auth.emailInvalid');
                       return null;
                     },
                   ),
                   const SizedBox(height: 14),
-                  _Field(
+                  VisitTextField(
                     controller: _passwordCtrl,
                     label: context.t('auth.password'),
                     icon: Icons.lock_outline,
@@ -411,7 +411,8 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
                       onPressed: viewModel.togglePasswordVisibility,
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return context.t('auth.passwordRequired');
+                      if (v == null || v.isEmpty)
+                        return context.t('auth.passwordRequired');
                       if (viewModel.mode == AuthMode.signUp && v.length < 6) {
                         return context.t('auth.passwordMinShort');
                       }
@@ -474,9 +475,9 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
             ),
             const SizedBox(height: 8),
             // Social sign-in divider & buttons
-            _SocialDivider(),
+            const SocialDivider(),
             const SizedBox(height: 14),
-            _SocialButtons(
+            SocialButtons(
               onSuccess: () {
                 if (mounted) Navigator.of(context).pop(true);
               },
@@ -501,12 +502,17 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
       final success = await viewModel.signUp(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
-        displayName: _nameCtrl.text.trim().isNotEmpty ? _nameCtrl.text.trim() : null,
+        displayName: _nameCtrl.text.trim().isNotEmpty
+            ? _nameCtrl.text.trim()
+            : null,
         accountType: _accountType,
-        companyName: _accountType == 'company' && _companyNameCtrl.text.trim().isNotEmpty
+        companyName:
+            _accountType == 'company' && _companyNameCtrl.text.trim().isNotEmpty
             ? _companyNameCtrl.text.trim()
             : null,
-        permitNumber: _accountType == 'tour_guide' && _permitNumberCtrl.text.trim().isNotEmpty
+        permitNumber:
+            _accountType == 'tour_guide' &&
+                _permitNumberCtrl.text.trim().isNotEmpty
             ? _permitNumberCtrl.text.trim()
             : null,
       );
@@ -520,75 +526,12 @@ class _AuthFormSheetState extends State<_AuthFormSheet>
   Future<void> _handleForgotPassword() async {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.t('auth.emailFirst'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.t('auth.emailFirst'))));
       return;
     }
     await context.read<AuthViewModel>().resetPassword(email);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Shared form widgets
-// ---------------------------------------------------------------------------
-
-class _Field extends StatelessWidget {
-  const _Field({
-    required this.controller,
-    required this.label,
-    required this.icon,
-    this.keyboardType,
-    this.obscureText = false,
-    this.suffixIcon,
-    this.validator,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final IconData icon;
-  final TextInputType? keyboardType;
-  final bool obscureText;
-  final Widget? suffixIcon;
-  final String? Function(String?)? validator;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      style: const TextStyle(color: AppColors.primaryText),
-      validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: AppColors.secondaryText),
-        prefixIcon: Icon(icon, color: AppColors.secondaryText, size: 20),
-        suffixIcon: suffixIcon,
-        filled: true,
-        fillColor: AppColors.background,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.fuchsia),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.fuchsia),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.fuchsia),
-        ),
-      ),
-    );
   }
 }
 
@@ -603,8 +546,16 @@ class _AccountTypeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final options = <(String, IconData, String)>[
       ('user', Icons.person_outline, context.t('auth.accountTypeUser')),
-      ('company', Icons.apartment_rounded, context.t('auth.accountTypeCompany')),
-      ('tour_guide', Icons.badge_outlined, context.t('auth.accountTypeTourGuide')),
+      (
+        'company',
+        Icons.apartment_rounded,
+        context.t('auth.accountTypeCompany'),
+      ),
+      (
+        'tour_guide',
+        Icons.badge_outlined,
+        context.t('auth.accountTypeTourGuide'),
+      ),
     ];
 
     return Column(
@@ -745,112 +696,3 @@ class _Banner extends StatelessWidget {
     );
   }
 }
-
-// ---------------------------------------------------------------------------
-// Social sign-in widgets
-// ---------------------------------------------------------------------------
-
-class _SocialDivider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: AppColors.border)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            context.t('auth.orContinueWith'),
-            style: const TextStyle(color: AppColors.secondaryText, fontSize: 13),
-          ),
-        ),
-        const Expanded(child: Divider(color: AppColors.border)),
-      ],
-    );
-  }
-}
-
-class _SocialButtons extends StatelessWidget {
-  const _SocialButtons({required this.onSuccess});
-
-  final VoidCallback onSuccess;
-
-  bool get _showApple => kIsWeb || Platform.isIOS;
-
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.watch<AuthViewModel>();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Google button
-        _SocialButton(
-          onPressed: viewModel.isLoading
-              ? null
-              : () async {
-                  final success = await viewModel.signInWithGoogle();
-                  if (success) onSuccess();
-                },
-          icon: _googleIcon,
-          label: context.t('auth.continueWithGoogle'),
-        ),
-        if (_showApple) ...[
-          const SizedBox(height: 10),
-          _SocialButton(
-            onPressed: viewModel.isLoading
-                ? null
-                : () async {
-                    final success = await viewModel.signInWithApple();
-                    if (success) onSuccess();
-                  },
-            icon: const Icon(Icons.apple, color: Colors.white, size: 22),
-            label: context.t('auth.continueWithApple'),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget get _googleIcon => SvgPicture.asset(
-        'assets/icons/google_logo.svg',
-        width: 20,
-        height: 20,
-      );
-}
-
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({
-    required this.onPressed,
-    required this.icon,
-    required this.label,
-  });
-
-  final VoidCallback? onPressed;
-  final Widget icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primaryText,
-        side: const BorderSide(color: AppColors.border),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          icon,
-          const SizedBox(width: 12),
-          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Paints the Google "G" logo using the official brand colors.
