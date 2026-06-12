@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/section_label.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
@@ -210,7 +211,10 @@ class _AuthenticatedAccountView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                _SectionLabel(text: context.t('account.myTickets')),
+                SectionLabel(
+                  context.t('account.myTickets').toUpperCase(),
+                  style: _accountSectionLabelStyle,
+                ),
                 const SizedBox(height: 12),
                 _AccountTile(
                   icon: Icons.confirmation_number_outlined,
@@ -218,7 +222,10 @@ class _AuthenticatedAccountView extends StatelessWidget {
                   onTap: () => _openTicketsPage(context),
                 ),
                 const SizedBox(height: 24),
-                _SectionLabel(text: context.t('account.settings')),
+                SectionLabel(
+                  context.t('account.settings').toUpperCase(),
+                  style: _accountSectionLabelStyle,
+                ),
                 const SizedBox(height: 12),
                 _AccountTile(
                   icon: Icons.notifications_outlined,
@@ -241,7 +248,10 @@ class _AuthenticatedAccountView extends StatelessWidget {
                   onTap: () {},
                 ),
                 const SizedBox(height: 24),
-                _SectionLabel(text: context.t('account.title')),
+                SectionLabel(
+                  context.t('account.title').toUpperCase(),
+                  style: _accountSectionLabelStyle,
+                ),
                 const SizedBox(height: 12),
                 _AccountTile(
                   icon: Icons.logout_rounded,
@@ -316,24 +326,13 @@ class _AuthenticatedAccountView extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.mutedText,
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-      ),
-    );
-  }
-}
+/// Style for the small uppercase section labels on the account page.
+const TextStyle _accountSectionLabelStyle = TextStyle(
+  color: AppColors.mutedText,
+  fontSize: 11,
+  fontWeight: FontWeight.w800,
+  letterSpacing: 1.2,
+);
 
 class _AccountTile extends StatelessWidget {
   const _AccountTile({

@@ -4,6 +4,7 @@ import 'package:visit_app/core/constants/sharqia_region.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/localization/translation_assets.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/section_label.dart';
 
 class CityAboutView extends StatelessWidget {
   const CityAboutView({super.key, required this.region});
@@ -48,9 +49,10 @@ class CityAboutView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _SectionHeader(
+                      SectionLabel(
+                        context.t('cityAbout.overview'),
                         icon: Icons.article_outlined,
-                        title: context.t('cityAbout.overview'),
+                        style: _cityAboutSectionLabelStyle,
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -65,9 +67,10 @@ class CityAboutView extends StatelessWidget {
                       const SizedBox(height: 28),
                       _WeatherPanel(content: content),
                       const SizedBox(height: 30),
-                      _SectionHeader(
+                      SectionLabel(
+                        context.t('cityAbout.importantPlaces'),
                         icon: Icons.place_outlined,
-                        title: context.t('cityAbout.importantPlaces'),
+                        style: _cityAboutSectionLabelStyle,
                       ),
                       const SizedBox(height: 12),
                       for (var i = 0; i < content.places.length; i++) ...[
@@ -76,9 +79,10 @@ class CityAboutView extends StatelessWidget {
                           const SizedBox(height: 10),
                       ],
                       const SizedBox(height: 30),
-                      _SectionHeader(
+                      SectionLabel(
+                        context.t('cityAbout.practicalInfo'),
                         icon: Icons.tips_and_updates_outlined,
-                        title: context.t('cityAbout.practicalInfo'),
+                        style: _cityAboutSectionLabelStyle,
                       ),
                       const SizedBox(height: 12),
                       _TipsList(tips: content.tips),
@@ -196,9 +200,10 @@ class _WeatherPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionHeader(
+          SectionLabel(
+            context.t('cityAbout.weather'),
             icon: Icons.wb_sunny_outlined,
-            title: context.t('cityAbout.weather'),
+            style: _cityAboutSectionLabelStyle,
           ),
           const SizedBox(height: 14),
           Text(
@@ -380,32 +385,12 @@ class _TipsList extends StatelessWidget {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.icon, required this.title});
-
-  final IconData icon;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: AppColors.gold, size: 20),
-        const SizedBox(width: 9),
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
+/// Style for the large icon+title section headers on the City About page.
+const TextStyle _cityAboutSectionLabelStyle = TextStyle(
+  color: AppColors.primaryText,
+  fontSize: 18,
+  fontWeight: FontWeight.w900,
+);
 
 class _CityAboutContent {
   const _CityAboutContent({

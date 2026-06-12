@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/empty_state.dart';
+import 'package:visit_app/core/widgets/section_label.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/ai_trip/viewmodel/ai_trip_viewmodel.dart';
@@ -277,7 +278,7 @@ class _FormSection extends StatelessWidget {
       children: [
         // Areas
         if (availableRegions.isNotEmpty) ...[
-          _SectionLabel(context.t('aiTrip.areas')),
+          SectionLabel(context.t('aiTrip.areas')),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -293,7 +294,7 @@ class _FormSection extends StatelessWidget {
           const SizedBox(height: 20),
         ],
         // Budget
-        _SectionLabel(context.t('aiTrip.budget')),
+        SectionLabel(context.t('aiTrip.budget')),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -308,7 +309,7 @@ class _FormSection extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         // Interests
-        _SectionLabel(context.t('aiTrip.interests')),
+        SectionLabel(context.t('aiTrip.interests')),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -663,24 +664,6 @@ class _ChatInput extends StatelessWidget {
 }
 
 // ── Shared primitives ─────────────────────────────────────────────────────────
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        color: AppColors.primaryText,
-        fontSize: 15,
-        fontWeight: FontWeight.w800,
-      ),
-    );
-  }
-}
 
 /// Chip widget matching the visual style of `_ChoiceChip` in trip_builder_view.
 class _Chip extends StatelessWidget {

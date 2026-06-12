@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/section_label.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
@@ -75,7 +76,10 @@ class MapFilterSheet extends StatelessWidget {
             const SizedBox(height: 8),
 
             // ── Category ──────────────────────────────────────
-            _SectionLabel(context.t('map.filter.category')),
+            SectionLabel(
+              context.t('map.filter.category'),
+              style: _mapFilterSectionLabelStyle,
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -98,7 +102,10 @@ class MapFilterSheet extends StatelessWidget {
             const SizedBox(height: 22),
 
             // ── Area ──────────────────────────────────────────
-            _SectionLabel(context.t('map.filter.area')),
+            SectionLabel(
+              context.t('map.filter.area'),
+              style: _mapFilterSectionLabelStyle,
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -124,9 +131,13 @@ class MapFilterSheet extends StatelessWidget {
               label: context.t('map.filter.budget'),
               valueLabel: viewModel.maxBudget >= viewModel.budgetCeil
                   ? context.t('map.filter.any')
-                  : context.t('map.filter.upTo', namedArgs: {
-                      'value': '${viewModel.maxBudget.toStringAsFixed(0)} SAR',
-                    }),
+                  : context.t(
+                      'map.filter.upTo',
+                      namedArgs: {
+                        'value':
+                            '${viewModel.maxBudget.toStringAsFixed(0)} SAR',
+                      },
+                    ),
               value: viewModel.maxBudget,
               min: 0,
               max: viewModel.budgetCeil,
@@ -140,13 +151,16 @@ class MapFilterSheet extends StatelessWidget {
               label: context.t('map.filter.time'),
               valueLabel: viewModel.maxMinutes >= viewModel.minutesCeil
                   ? context.t('map.filter.any')
-                  : context.t('map.filter.upTo', namedArgs: {
-                      'value': formatVisitDuration(
-                        context,
-                        viewModel.maxMinutes,
-                        approx: false,
-                      ),
-                    }),
+                  : context.t(
+                      'map.filter.upTo',
+                      namedArgs: {
+                        'value': formatVisitDuration(
+                          context,
+                          viewModel.maxMinutes,
+                          approx: false,
+                        ),
+                      },
+                    ),
               value: viewModel.maxMinutes.toDouble(),
               min: 0,
               max: viewModel.minutesCeil.toDouble(),
@@ -170,9 +184,10 @@ class MapFilterSheet extends StatelessWidget {
                 child: Text(
                   resultCount == 0
                       ? context.t('map.filter.noMatch')
-                      : context.t('map.filter.show', namedArgs: {
-                          'count': '$resultCount',
-                        }),
+                      : context.t(
+                          'map.filter.show',
+                          namedArgs: {'count': '$resultCount'},
+                        ),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -185,26 +200,15 @@ class MapFilterSheet extends StatelessWidget {
       ),
     );
   }
-
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        color: AppColors.secondaryText,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.2,
-      ),
-    );
-  }
-}
+/// Style for the section labels in the map filter sheet.
+const TextStyle _mapFilterSectionLabelStyle = TextStyle(
+  color: AppColors.secondaryText,
+  fontSize: 13,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 0.2,
+);
 
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
@@ -243,7 +247,9 @@ class _CategoryChip extends StatelessWidget {
             Text(
               context.t(style.labelKey),
               style: TextStyle(
-                color: selected ? AppColors.primaryText : AppColors.secondaryText,
+                color: selected
+                    ? AppColors.primaryText
+                    : AppColors.secondaryText,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -322,7 +328,7 @@ class _SliderRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            _SectionLabel(label),
+            SectionLabel(label, style: _mapFilterSectionLabelStyle),
             const Spacer(),
             Text(
               valueLabel,
