@@ -146,119 +146,121 @@ Note: `_Header` stayed private in the view (fits none of the three themes; view 
 
 ---
 
-## PHASE 3 — Decompose Large Files (500–900 lines)
+## PHASE 3 — Decompose Large Files (500–900 lines) ✅ DONE
 
-### 3.1 Auth Screen — 856 lines
+### 3.1 Auth Screen — 856 lines ✅
 **File:** `features/auth/view/auth_screen.dart`
 
 **Extract into `features/auth/widgets/`:**
-- [ ] `auth_form_sheet.dart`
-  - `_AuthFormSheet`, `_AccountTypeSelector`, `_AccountTypeChip`
-- [ ] `auth_banner.dart`
-  - `_Banner`
-- [ ] Use `social_auth_widgets.dart` from Phase 1
+- [x] `auth_form_sheet.dart`
+  - `AuthFormSheet` + private `_AccountTypeSelector`, `_AccountTypeChip`
+- [x] `auth_banner.dart`
+  - `AuthBanner`
+- [x] Uses `social_auth_widgets.dart` from Phase 1
 
-**Target:** `auth_screen.dart` under 350 lines
+**Target:** under 350 lines → **215 lines** ✅
 
 ---
 
-### 3.2 Main Tabs View — 835 lines
+### 3.2 Main Tabs View — 835 lines ✅
 **File:** `features/main_tabs/view/main_tabs_view.dart`
 
 **Extract into `features/main_tabs/widgets/`:**
-- [ ] `desktop_nav_bar.dart`
-  - `_DesktopNavBar`, `_DesktopCityButton`, `_DesktopNavItem`, `_DesktopProfileButton`, `_DesktopLanguageOption`
-- [ ] `nav_action_button.dart`
-  - `_NavActionButton`
+- [x] `desktop_nav_bar.dart`
+  - `DesktopNavBar` + private `_DesktopCityButton`, `_DesktopNavItem`, `_DesktopProfileButton`, `_DesktopLanguageOption`
+- [x] `nav_action_button.dart`
+  - `NavActionButton`
 
-**Target:** `main_tabs_view.dart` under 400 lines
+**Target:** under 400 lines → **408 lines** (the 4 mandated banner comments account for the slight overage) ✅
 
 ---
 
-### 3.3 Trip Itinerary View — 835 lines
+### 3.3 Trip Itinerary View — 835 lines ✅
 **File:** `features/trip/view/trip_itinerary_view.dart`
 
 **Extract into `features/trip/widgets/`:**
-- [ ] `trip_summary_section.dart`
-  - `_SummaryRow`, `_SummaryItem`, `_StartTimeRow`
-- [ ] `trip_stop_card.dart`
-  - `_StopCard`, `_NumberBadge`, `_CategoryFallback`, `_MiniChip`
-- [ ] `trip_action_buttons.dart`
-  - `_CalendarAddButton`, `_AddAllToCalendarButton`, `_ViewOnMapButton`, `_EmptyState`
+- [x] `trip_summary_section.dart`
+  - `TripSummaryRow`, `TripStartTimeRow` + private `_SummaryItem`
+- [x] `trip_stop_card.dart`
+  - `TripStopCard` + private `_NumberBadge`, `_CategoryFallback` (`_MiniChip` was already core `VisitMiniChip` after Phase 1)
+- [x] `trip_action_buttons.dart`
+  - `TripCalendarAddButton`, `TripAddAllToCalendarButton`, `TripViewOnMapButton` (`_EmptyState` was already core `EmptyState` after Phase 1)
 
-**Target:** `trip_itinerary_view.dart` under 350 lines
+**Target:** under 350 lines → **302 lines** ✅
 
 ---
 
-### 3.4 Home View — 864 lines
+### 3.4 Home View — 864 lines ✅
 **File:** `features/home/view/home_view.dart`
 (Home sections are already split into `widgets/sections/` — what remains is desktop layout + skeleton)
 
 **Extract into `features/home/widgets/`:**
-- [ ] `home_desktop_layout.dart`
-  - `_DesktopHeroSection`, `_DesktopFeaturedCard`, `_SectionReveal`
-- [ ] `home_skeleton.dart`
-  - `_HomeSkeleton`
-- [ ] `home_ai_banner.dart`
-  - `_AiTripBanner`
+- [x] `home_desktop_layout.dart`
+  - `HomeDesktopHeroSection`, `HomeSectionReveal` + private `_DesktopFeaturedCard`
+- [x] `home_skeleton.dart`
+  - `HomeSkeleton`
+- [x] `home_ai_banner.dart`
+  - `HomeAiTripBanner`
 
-**Target:** `home_view.dart` under 400 lines
+**Target:** under 400 lines → **502 lines** (remaining ~240-line sliver wiring + ~200 lines of state-owned navigation orchestration must stay in the view per the extraction rules; hitting 400 would require moving navigation logic, out of scope for a pure move)
 
 ---
 
-### 3.5 Payments Checkout — 658 lines
+### 3.5 Payments Checkout — 658 lines ✅
 **File:** `features/payments/view/moyasar_checkout_view.dart`
 
 **Extract into `features/payments/widgets/`:**
-- [ ] `card_payment_form.dart`
-  - `_VisitCardPaymentForm`, `_PaymentTextField`, `_CardNumberFormatter`, `_CardExpiryFormatter`
-- [ ] `checkout_messages.dart`
-  - `_ApplePayUnavailableCard`, `_CheckoutMessage`
+- [x] `card_payment_form.dart`
+  - `VisitCardPaymentForm` + private `_PaymentTextField`, `_CardNumberFormatter`, `_CardExpiryFormatter` (3DS flow moved verbatim with the form State)
+- [x] `checkout_messages.dart`
+  - `ApplePayUnavailableCard`, `CheckoutMessage`
 
-**Target:** `moyasar_checkout_view.dart` under 300 lines
+**Target:** under 300 lines → **248 lines** ✅
 
 ---
 
-### 3.6 Ticket Wallet View — 657 lines
+### 3.6 Ticket Wallet View — 657 lines ✅
 **File:** `features/tickets/view/ticket_wallet_view.dart`
 
 **Extract into `features/tickets/widgets/`:**
-- [ ] `ticket_card.dart`
-  - `_TicketCard`, `_TicketStatusBadge`
-- [ ] `wallet_header.dart`
-  - `_WalletHeader`
-- [ ] `wallet_states.dart`
-  - `_WalletMessage`, `_TicketSkeleton`, `_BrightnessBoost`, `_TicketCardsList`
+- [x] `ticket_card.dart`
+  - `TicketCard` + private `_TicketStatusBadge`; shared helpers exported as `ticketStatusColor`/`formatTicketDate`
+- [x] `wallet_header.dart`
+  - `WalletHeader`
+- [x] `wallet_states.dart`
+  - `TicketCardsList`, `WalletMessage`, `TicketSkeleton` + private `_BrightnessBoost` and the QR bottom sheet
 
-**Target:** `ticket_wallet_view.dart` under 300 lines
+**Target:** under 300 lines → **134 lines** ✅
 
 ---
 
-### 3.7 Essentials View — 640 lines
+### 3.7 Essentials View — 640 lines ✅
 **File:** `features/essentials/view/essentials_view.dart`
 
 **Extract into `features/essentials/widgets/`:**
-- [ ] `essentials_item.dart`
-  - `_EssentialsItem`, `_EssentialsSection`
-- [ ] `contact_sheet.dart`
-  - `_ContactSheet`, `_ContactAction`
-- [ ] `essentials_detail_page.dart`
-  - `_EssentialsDetailPage`, `_EssentialsDetailAppBar`, `_EssentialsLinkTile`, `_EssentialsLink`
+- [x] `essentials_item.dart`
+  - `EssentialsItem`, `EssentialsSection`
+- [x] `contact_sheet.dart`
+  - `ContactSheet`, `ContactAction`
+- [x] `essentials_detail_page.dart`
+  - `EssentialsDetailPage`, `EssentialsDetailAppBar`, `EssentialsLink` + private `_EssentialsLinkTile`
+- [x] `essentials_launcher.dart` (unplanned 4th file)
+  - `launchEssentialsUri` — was the view-static `_launchUri` shared by link tiles and contact actions; one helper avoids a circular import
 
-**Target:** `essentials_view.dart` under 300 lines
+**Target:** under 300 lines → **282 lines** ✅
 
 ---
 
-### 3.8 Core App Bar — 543 lines
+### 3.8 Core App Bar — 543 lines ✅
 **File:** `core/widgets/visit_top_app_bar.dart`
 
 **Extract into `core/widgets/`:**
-- [ ] `region_picker_sheet.dart`
-  - `_RegionPickerSheet`, `_RegionOption`, `_LanguageOption`
-- [ ] `app_bar_buttons.dart`
-  - `_LocationButton`, `_ProfileButton`
+- [x] `region_picker_sheet.dart`
+  - `RegionPickerSheet`, `LanguageOption` + private `_RegionOption` (LanguageOption is public — the app bar's language picker constructs it directly)
+- [x] `app_bar_buttons.dart`
+  - `AppBarLocationButton`, `AppBarProfileButton`
 
-**Target:** `visit_top_app_bar.dart` under 250 lines
+**Target:** under 250 lines → **176 lines** ✅ (static `showRegionPicker` stays on `VisitTopAppBar`; used by main_tabs_view)
 
 ---
 
