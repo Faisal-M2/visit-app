@@ -367,18 +367,18 @@ Created `data/models/home/` subfolder:
 
 ---
 
-## PHASE 6 — Remaining Files to Check
+## PHASE 6 — Remaining Files to Check ✅ DONE
 
 These files (≈310–590 lines) were not covered above. Review each and extract if they
 contain multiple widgets. Note: `destination_detail_view.dart` (587) is large enough to
 belong in Phase 3 — prioritize it accordingly.
 
-- [ ] `features/map/widgets/map_places_list_sheet.dart` (372 lines)
-- [ ] `features/map/widgets/map_filter_sheet.dart` (356 lines)
-- [ ] `features/tickets/view/ticket_scanner_view.dart` (360 lines)
-- [ ] `core/widgets/perspective_hover_card.dart` (312 lines) — extract `_NoiseOverlay` + `_NoisePainter` into `core/widgets/noise_overlay.dart`
-- [ ] `features/favorites/view/favorites_view.dart` (315 lines)
-- [ ] `features/destination_detail/view/destination_detail_view.dart` (587 lines) — check for extractable widgets
+- [x] `features/map/widgets/map_places_list_sheet.dart` (353 → 203) — `_PlaceRow` → `MapPlaceRow` in `map_place_row.dart`; `_Tab` stays (small, sheet-specific)
+- [x] `features/map/widgets/map_filter_sheet.dart` (299) — **no extraction needed**: under 300 lines after Phases 1; remaining privates (`_CategoryChip` adapter, `_SliderRow`) are small single-use helpers per Rule 1
+- [x] `features/tickets/view/ticket_scanner_view.dart` (360 → 301) — `ScannerCameraError` + `ScannerResultDialog` extracted to `tickets/widgets/`; manual-entry dialog deliberately kept (shares a TextEditingController across actions — extraction would change controller lifecycle); scan logic untouched
+- [x] `core/widgets/perspective_hover_card.dart` (312 → 262) — `NoiseOverlay` + `_NoisePainter` extracted to `core/widgets/noise_overlay.dart`
+- [x] `features/favorites/view/favorites_view.dart` (295 → 113) — `FavoriteCard`, `FavoriteEventCard` (+ private `_FavoriteRow`) → `favorites/widgets/favorite_cards.dart`
+- [x] `features/destination_detail/view/destination_detail_view.dart` (587 → 353) — extracted `DestinationDetailHeader`, `DestinationDetailBody`, `DestinationGettingThereSheet`, `DestinationAddToTripPill` into `destination_detail/widgets/`; booking/payment flow, URL launchers, info loading stay in the view State
 
 ---
 
