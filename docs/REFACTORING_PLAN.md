@@ -108,39 +108,41 @@ Selection/filter chip widgets appear in:
 
 ---
 
-## PHASE 2 — Decompose Mega Files (1000+ lines)
+## PHASE 2 — Decompose Mega Files (1000+ lines) ✅ DONE
 
-### 2.1 Map View — 1,228 lines
+### 2.1 Map View — 1,228 lines ✅
 **File:** `features/map/view/map_view.dart`
 
 **Extract into `features/map/widgets/`:**
-- [ ] `map_place_layer.dart`
-  - `_PlaceDotsLayer`, `_PlaceDot`, `_PlaceMarker`, `_SelectedBadge`, `_IconFallback`
-- [ ] `map_user_dot.dart`
-  - `_UserLocationDot`
-- [ ] `map_controls.dart`
-  - `_MapActionButton`, `_FilterButton`, `_CountPill`, `_BuildTripPill`
-- [ ] `map_detail_sheet.dart`
-  - `_PlaceDetailSheet`, `_InfoChip`, `_RideButton`
-- [ ] `map_estimate_bar.dart`
-  - `_EstimateBar`, `_EstimateItem`
+- [x] `map_place_layer.dart`
+  - `MapPlaceDotsLayer` (public) + private `_PlaceDot`, `_PlaceMarker`, `_SelectedBadge`, `_IconFallback`
+- [x] `map_user_dot.dart`
+  - `MapUserLocationDot`
+- [x] `map_controls.dart`
+  - `MapActionButton`, `MapFilterButton`, `MapCountPill`, `MapBuildTripPill`
+- [x] `map_detail_sheet.dart`
+  - `MapPlaceDetailSheet` + private `_InfoChip`, `_RideButton` (link-out helpers moved with the sheet)
+- [x] `map_estimate_bar.dart`
+  - `MapEstimateBar` + private `_EstimateItem`
 
-**Target:** `map_view.dart` under 400 lines (orchestrator + state only)
+**Target:** `map_view.dart` under 400 lines (orchestrator + state only) → **289 lines** ✅
 
 ---
 
-### 2.2 AI Trip View — 1,080 lines
+### 2.2 AI Trip View — 1,080 lines ✅
 **File:** `features/ai_trip/view/ai_trip_view.dart`
 
 **Extract into `features/ai_trip/widgets/`:**
-- [ ] `ai_trip_form.dart`
-  - `_FormSection`, `_SectionLabel`, `_Chip`, `_PrimaryButton`
-- [ ] `ai_suggestion_card.dart`
-  - `_SuggestionCard`, `_StopThumb`, `_MetaPill`, `_StopRow`
-- [ ] `ai_trip_chat.dart`
-  - `_ChatHistory`, `_ChatBubble`, `_ChatInput`, `_SourceBadge`, `_EmptyHint`, `_ThinkingIndicator`, `_AnimatedResult`
+- [x] `ai_trip_form.dart`
+  - `AiFormSection`, `AiPrimaryButton` (`_SectionLabel`/`_Chip` were already core widgets after Phase 1)
+- [x] `ai_suggestion_card.dart`
+  - `AiSuggestionCard` + private `_StopThumb`, `_MetaPill`, `_StopRow`
+- [x] `ai_trip_chat.dart`
+  - `AiChatHistory`, `AiChatInput`, `AiSourceBadge`, `AiThinkingIndicator`, `AiAnimatedResult` + private `_ChatBubble` (`_EmptyHint` was already a core widget after Phase 1)
 
-**Target:** `ai_trip_view.dart` under 350 lines
+Note: `_Header` stayed private in the view (fits none of the three themes; view is well under target).
+
+**Target:** `ai_trip_view.dart` under 350 lines → **256 lines** ✅
 
 ---
 
