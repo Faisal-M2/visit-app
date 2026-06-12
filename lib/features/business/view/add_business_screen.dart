@@ -4,21 +4,14 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 import 'package:visit_app/features/business/viewmodel/add_business_viewmodel.dart';
+import 'package:visit_app/features/business/widgets/business_error_banner.dart';
+import 'package:visit_app/features/business/widgets/business_submit_success.dart';
+import 'package:visit_app/features/business/widgets/category_picker_field.dart';
 
 /// Full-screen "Add your business" registration form.
 /// Requires the user to be signed in (gated by the caller).
 class AddBusinessScreen extends StatefulWidget {
   const AddBusinessScreen({super.key});
-
-  static const List<String> categoryKeys = [
-    'restaurant',
-    'cafe',
-    'hotel',
-    'attraction',
-    'shop',
-    'tour',
-    'other',
-  ];
 
   @override
   State<AddBusinessScreen> createState() => _AddBusinessScreenState();
@@ -89,7 +82,9 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
         title: Text(context.t('business.title')),
       ),
       body: SafeArea(
-        child: _submitted ? _buildSuccess(context) : _buildForm(context),
+        child: _submitted
+            ? BusinessSubmitSuccess(onDone: () => Navigator.of(context).pop())
+            : _buildForm(context),
       ),
     );
   }
@@ -114,7 +109,7 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                 ),
                 const SizedBox(height: 20),
                 if (_viewModel.hasError)
-                  _ErrorBanner(
+                  BusinessErrorBanner(
                     text: context.t(
                       _viewModel.isDuplicate
                           ? 'business.duplicate'
@@ -138,7 +133,7 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   validator: _required,
                 ),
                 const SizedBox(height: 14),
-                _CategoryField(
+                BusinessCategoryField(
                   value: _category,
                   label: context.t('business.category'),
                   validator: (v) =>
@@ -223,93 +218,6 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
     );
   }
 
-  Widget _buildSuccess(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.hourglass_top_rounded,
-              color: AppColors.gold,
-              size: 72,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              context.t('business.successTitle'),
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: AppColors.gold.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.gold.withValues(alpha: 0.5),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.schedule_rounded,
-                    color: AppColors.gold,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    context.t('business.pendingApproval'),
-                    style: const TextStyle(
-                      color: AppColors.gold,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              context.t('business.successBody'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.secondaryText,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.fuchsia,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                ),
-                child: Text(
-                  context.t('business.done'),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   String? _required(String? v) =>
       (v == null || v.trim().isEmpty) ? context.t('business.required') : null;
 
@@ -320,98 +228,5 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
       return context.t('business.emailInvalid');
     }
     return null;
-  }
-}
-
-class _CategoryField extends StatelessWidget {
-  const _CategoryField({
-    required this.value,
-    required this.label,
-    required this.onChanged,
-    required this.validator,
-  });
-
-  final String? value;
-  final String label;
-  final ValueChanged<String?> onChanged;
-  final String? Function(String?)? validator;
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      validator: validator,
-      isExpanded: true,
-      dropdownColor: AppColors.surface,
-      style: const TextStyle(color: AppColors.primaryText),
-      icon: const Icon(
-        Icons.expand_more_rounded,
-        color: AppColors.secondaryText,
-      ),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: AppColors.secondaryText),
-        prefixIcon: const Icon(
-          Icons.category_outlined,
-          color: AppColors.secondaryText,
-          size: 20,
-        ),
-        filled: true,
-        fillColor: AppColors.surface,
-        border: _border(AppColors.border),
-        enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(AppColors.fuchsia),
-        errorBorder: _border(AppColors.fuchsia),
-        focusedErrorBorder: _border(AppColors.fuchsia),
-      ),
-      items: [
-        for (final key in AddBusinessScreen.categoryKeys)
-          DropdownMenuItem(
-            value: key,
-            child: Text(context.t('business.categories.$key')),
-          ),
-      ],
-      onChanged: onChanged,
-    );
-  }
-
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
-    borderSide: BorderSide(color: color),
-  );
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: AppColors.fuchsia.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.fuchsia.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: AppColors.fuchsia,
-            size: 20,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(color: AppColors.primaryText),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
