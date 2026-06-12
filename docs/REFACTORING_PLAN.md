@@ -332,39 +332,38 @@ Note: `_Header` stayed private in the view (fits none of the three themes; view 
 
 ---
 
-## PHASE 5 — Data Model Organization
+## PHASE 5 — Data Model Organization ✅ DONE
 
-### 5.1 Home Content Models — 409 lines
+### 5.1 Home Content Models — 409 lines ✅ (Option A)
 **File:** `data/models/home_content.dart`
-Contains 16 separate data classes in one file.
+Contained 17 separate data classes in one file (the plan said 16 — `HomeTextLabels` and `HomeEventDetail` were also present).
 
-**Option A (Preferred):** Create `data/models/home/` subfolder:
-- [ ] `data/models/home/home_feature_card.dart`
-- [ ] `data/models/home/home_quick_access_item.dart`
-- [ ] `data/models/home/home_event_card.dart`
-- [ ] `data/models/home/home_offer_card.dart`
-- [ ] `data/models/home/home_attraction_card.dart`
-- [ ] `data/models/home/home_product_card.dart`
-- [ ] `data/models/home/home_navigation_card.dart`
-- [ ] `data/models/home/home_experience_card.dart`
-- [ ] `data/models/home/home_category_button.dart`
-- [ ] `data/models/home/home_promo_banner.dart`
-- [ ] `data/models/home/home_sign_in_cta.dart`
-- [ ] `data/models/home/home_whats_on_card.dart`
-- [ ] `data/models/home/home_social_link.dart`
-- [ ] `data/models/home/home_utility_link.dart`
-- [ ] `data/models/home/home_footer_content.dart`
-- [ ] `data/models/home/home_content.dart` (barrel export)
-
-**Option B (Simpler):** Keep in one file if models stay tightly coupled.
+Created `data/models/home/` subfolder:
+- [x] `data/models/home/home_feature_card.dart`
+- [x] `data/models/home/home_quick_access_item.dart`
+- [x] `data/models/home/home_event_card.dart`
+- [x] `data/models/home/home_event_detail.dart` (unlisted — own file per one-unit-per-file)
+- [x] `data/models/home/home_offer_card.dart`
+- [x] `data/models/home/home_attraction_card.dart`
+- [x] `data/models/home/home_product_card.dart`
+- [x] `data/models/home/home_navigation_card.dart`
+- [x] `data/models/home/home_experience_card.dart`
+- [x] `data/models/home/home_category_button.dart`
+- [x] `data/models/home/home_promo_banner.dart`
+- [x] `data/models/home/home_sign_in_cta.dart`
+- [x] `data/models/home/home_whats_on_card.dart`
+- [x] `data/models/home/home_social_link.dart`
+- [x] `data/models/home/home_utility_link.dart`
+- [x] `data/models/home/home_footer_content.dart`
+- [x] `data/models/home/home_text_labels.dart` (unlisted — own file per one-unit-per-file)
+- [x] `data/models/home/home_content.dart` — `HomeContent` aggregate root + barrel export; all 24 importers updated to the new path; old file deleted
 
 ---
 
-### 5.2 Home Content Repository — 321 lines
+### 5.2 Home Content Repository — 321 lines ✅
 **File:** `data/services/home_content_repository.dart`
-Contains repository interface + mock implementation.
 
-- [ ] Split into `home_content_repository.dart` (interface) and `mock_home_content_repository.dart` (mock)
+- [x] Split into `home_content_repository.dart` (interface only) and `mock_home_content_repository.dart` (mock + asset parsing/icon/color/image mapping); home_viewmodel & favorites_viewmodel now import the mock explicitly
 
 ---
 
