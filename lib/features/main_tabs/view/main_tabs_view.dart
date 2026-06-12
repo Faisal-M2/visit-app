@@ -64,6 +64,11 @@ class _MainTabsViewState extends State<MainTabsView>
       final elapsed = DateTime.now().difference(_backgroundedAt!);
       _backgroundedAt = null;
 
+      // Renew a session that may have expired while backgrounded on every
+      // resume (the per-call service guard is the real safety net on web, where
+      // this lifecycle event is unreliable; this just keeps mobile snappy).
+      if (mounted) context.read<MainTabsViewModel>().refreshSession();
+
       if (elapsed >= _backgroundRefreshThreshold && mounted) {
         context.read<MainTabsViewModel>().refreshData();
         context.read<HomeViewModel>().refreshData();

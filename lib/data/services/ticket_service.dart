@@ -114,6 +114,7 @@ class TicketService {
     String destinationId, {
     String? title,
   }) async {
+    await _supabaseService.ensureFreshSession();
     final response = await _supabaseService.requireClient().rpc(
       'create_ticket_for_destination',
       params: {
@@ -125,6 +126,7 @@ class TicketService {
   }
 
   Future<String> refreshTicketQrToken(String ticketId) async {
+    await _supabaseService.ensureFreshSession();
     final response = await _supabaseService.requireClient().rpc(
       'refresh_ticket_qr_token',
       params: {'p_ticket_id': ticketId},
@@ -133,6 +135,7 @@ class TicketService {
   }
 
   Future<TicketScanResult> scanTicketQr(String token) async {
+    await _supabaseService.ensureFreshSession();
     final response = await _supabaseService.requireClient().rpc(
       'scan_ticket_qr',
       params: {'p_token': token},

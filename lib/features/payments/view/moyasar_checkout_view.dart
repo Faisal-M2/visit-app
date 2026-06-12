@@ -7,6 +7,7 @@ import 'package:visit_app/core/config/moyasar_keys.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
+import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/payments/view/web_apple_pay/web_apple_pay_form.dart';
 import 'package:visit_app/features/payments/viewmodel/payment_checkout_viewmodel.dart';
 import 'package:visit_app/features/payments/widgets/card_payment_form.dart';
@@ -191,6 +192,16 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     );
     if (!context.mounted) return;
 
+    if (!success && viewModel.requiresReauth) {
+      await _promptReauth(context, viewModel);
+      return;
+    }
+
+    if (!success && viewModel.ticketPending) {
+      _routeToPendingTicket(context, viewModel);
+      return;
+    }
+
     final message = success
         ? viewModel.successMessage ??
               _text(context, viewModel, 'payment.success')
@@ -224,6 +235,16 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     final success = await viewModel.handlePaymentResult(result);
     if (!context.mounted) return;
 
+    if (!success && viewModel.requiresReauth) {
+      await _promptReauth(context, viewModel);
+      return;
+    }
+
+    if (!success && viewModel.ticketPending) {
+      _routeToPendingTicket(context, viewModel);
+      return;
+    }
+
     final message = success
         ? viewModel.successMessage ??
               _text(context, viewModel, 'payment.success')
@@ -235,6 +256,44 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     if (success) {
       Navigator.of(context).pop(true);
     }
+  }
+
+  /// Shown when a payment succeeded at Moyasar but the session died before the
+  /// ticket could be granted: tell the user clearly and route them to sign in
+  /// again. The paid ticket was saved as a pending grant, so it is redeemed by
+  /// the wallet once they are signed back in — no charge is lost.
+  Future<void> _promptReauth(
+    BuildContext context,
+    PaymentCheckoutViewModel viewModel,
+  ) async {
+    final message = _text(context, viewModel, 'errors.sessionExpired');
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    final signedIn = await AuthScreen.push(
+      context,
+      headline: message,
+      isRequired: true,
+    );
+    // Pop back as "booked": the destination flow then opens My Tickets, where
+    // the pending grant is redeemed and the recovered ticket appears.
+    if (signedIn == true && context.mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  /// Payment succeeded but the ticket could not be issued synchronously. Tell
+  /// the user it is on the way and route to My Tickets, where the saved pending
+  /// grant is redeemed on load.
+  void _routeToPendingTicket(
+    BuildContext context,
+    PaymentCheckoutViewModel viewModel,
+  ) {
+    final message = _text(context, viewModel, 'payment.ticketPending');
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    Navigator.of(context).pop(true);
   }
 
   String _text(

@@ -420,6 +420,7 @@
   "errors": {
     "generic": "Something went wrong.",
     "genericTryAgain": "Something went wrong. Please try again later.",
+    "sessionExpired": "Your session expired. Please sign in again.",
     "network": "Network error. Please check your connection.",
     "openApp": "Could not open the app.",
     "openWebsite": "Could not open website.",
@@ -622,6 +623,7 @@
     "keyMissing": "Moyasar publishable key is not configured.",
     "keyHelp": "Set --dart-define=MOYASAR_PUBLISHABLE_KEY=pk_live_xxx",
     "success": "Payment completed successfully.",
+    "ticketPending": "Payment received. We're issuing your ticket — it will appear in My Tickets shortly.",
     "failed": "Payment failed. Please try again.",
     "status": "Payment status",
     "reference": "Ref: {reference}",

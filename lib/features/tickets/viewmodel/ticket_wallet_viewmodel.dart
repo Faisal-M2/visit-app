@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/ticket.dart';
 import 'package:visit_app/data/services/auth_service.dart';
+import 'package:visit_app/data/services/payment_service.dart';
+import 'package:visit_app/data/services/pending_ticket_grant_service.dart';
+import 'package:visit_app/data/services/supabase_service.dart';
 import 'package:visit_app/data/services/ticket_service.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
@@ -11,10 +14,14 @@ class TicketWalletViewModel extends BaseViewModel {
     AuthService? authService,
     TicketService? ticketService,
     VisitContentService? contentService,
+    PaymentService? paymentService,
+    PendingTicketGrantService? pendingGrants,
     String initialLocale = 'en',
   }) : _authService = authService ?? AuthService.instance,
        _ticketService = ticketService ?? TicketService.instance,
        _contentService = contentService ?? VisitContentService.instance,
+       _paymentService = paymentService ?? PaymentService.instance,
+       _pendingGrants = pendingGrants ?? PendingTicketGrantService.instance,
        _locale = initialLocale {
     _subscribeToAuthChanges();
     loadContent();
@@ -23,6 +30,8 @@ class TicketWalletViewModel extends BaseViewModel {
   final AuthService _authService;
   final TicketService _ticketService;
   final VisitContentService _contentService;
+  final PaymentService _paymentService;
+  final PendingTicketGrantService _pendingGrants;
   StreamSubscription<dynamic>? _authSub;
 
   static const Duration refreshDebounce = Duration(seconds: 2);
@@ -31,6 +40,7 @@ class TicketWalletViewModel extends BaseViewModel {
   Map<String, String> _copy = {};
   bool _isCreating = false;
   bool _isRefreshingQr = false;
+  bool _requiresReauth = false;
   DateTime? _lastRefreshRequest;
   String _locale;
 
@@ -39,6 +49,10 @@ class TicketWalletViewModel extends BaseViewModel {
   bool get isAuthenticated => _ticketService.isAuthenticated;
   bool get isCreating => _isCreating;
   bool get isRefreshingQr => _isRefreshingQr;
+
+  /// True when the last booking failed because the Supabase session is dead —
+  /// the view should route the user to re-authenticate.
+  bool get requiresReauth => _requiresReauth;
   String get locale => _locale;
 
   String text(String key) => _copy[key] ?? '';
@@ -85,6 +99,7 @@ class TicketWalletViewModel extends BaseViewModel {
       _copy = copy;
 
       if (_ticketService.isAuthenticated) {
+        await _redeemPendingGrants();
         _tickets = await _ticketService.getMyTickets();
       } else {
         _tickets = [];
@@ -140,6 +155,7 @@ class TicketWalletViewModel extends BaseViewModel {
     if (_isCreating || !_ticketService.isAuthenticated) return false;
 
     _isCreating = true;
+    _requiresReauth = false;
     notifyListeners();
 
     try {
@@ -149,6 +165,10 @@ class TicketWalletViewModel extends BaseViewModel {
         imageUrl: imageUrl,
       );
       return true;
+    } on SessionExpiredException {
+      _requiresReauth = true;
+      setError(_message('ticket.creationFailed'));
+      return false;
     } catch (_) {
       setError(_message('ticket.creationFailed'));
       return false;
@@ -201,6 +221,42 @@ class TicketWalletViewModel extends BaseViewModel {
       }
     } catch (_) {
       // Ignore corrupted cache and allow the network fetch to repair it.
+    }
+  }
+
+  /// Redeems any paid-but-unissued tickets the checkout flow saved when ticket
+  /// creation failed after a successful payment. Each redemption is idempotent
+  /// on the Moyasar payment id, so retrying never double-issues. This runs on
+  /// every authenticated wallet load — the natural recovery point after a
+  /// tab/app resume, a re-auth, or returning from checkout.
+  Future<void> _redeemPendingGrants() async {
+    if (!_ticketService.isAuthenticated) return;
+    for (final grant in _pendingGrants.all()) {
+      if (grant.attempts >= PendingTicketGrantService.maxRedeemAttempts) {
+        continue;
+      }
+      try {
+        final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
+          destinationId: grant.destinationId,
+          paymentId: grant.paymentId,
+          paymentStatus: grant.paymentStatus,
+          amountHalalas: grant.amountHalalas,
+          currencyCode: grant.currencyCode,
+          providerPayload: grant.providerPayload,
+        );
+        await _ticketService.saveTicketDisplayOverride(
+          ticketId: ticketId,
+          title: grant.title,
+          imageUrl: grant.imageUrl,
+        );
+        await _pendingGrants.remove(grant.paymentId);
+      } on SessionExpiredException {
+        // Can't redeem until the user re-authenticates; keep it and stop.
+        break;
+      } catch (_) {
+        // Transient failure — bump the attempt count and try again next load.
+        await _pendingGrants.save(grant.incrementAttempt());
+      }
     }
   }
 

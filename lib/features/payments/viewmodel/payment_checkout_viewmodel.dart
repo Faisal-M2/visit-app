@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:moyasar/moyasar.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
+import 'package:visit_app/data/models/pending_ticket_grant.dart';
 import 'package:visit_app/data/services/payment_service.dart';
+import 'package:visit_app/data/services/pending_ticket_grant_service.dart';
+import 'package:visit_app/data/services/supabase_service.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 
@@ -13,10 +16,12 @@ class PaymentCheckoutViewModel extends BaseViewModel {
     String initialLocale = 'en',
     PaymentService? paymentService,
     VisitContentService? contentService,
+    PendingTicketGrantService? pendingGrants,
   }) : _args = args,
        _ticketWalletViewModel = ticketWalletViewModel,
        _paymentService = paymentService ?? PaymentService.instance,
        _contentService = contentService ?? VisitContentService.instance,
+       _pendingGrants = pendingGrants ?? PendingTicketGrantService.instance,
        _locale = initialLocale {
     loadCopy();
   }
@@ -25,14 +30,26 @@ class PaymentCheckoutViewModel extends BaseViewModel {
   final TicketWalletViewModel _ticketWalletViewModel;
   final PaymentService _paymentService;
   final VisitContentService _contentService;
+  final PendingTicketGrantService _pendingGrants;
 
   Map<String, String> _copy = {};
   final String _locale;
   bool _isSubmitting = false;
   String? _successMessage;
+  bool _requiresReauth = false;
+  bool _ticketPending = false;
 
   bool get isSubmitting => _isSubmitting;
   String? get successMessage => _successMessage;
+
+  /// True when the last failure was a dead Supabase session — the view should
+  /// route the user to re-authenticate rather than just showing an error.
+  bool get requiresReauth => _requiresReauth;
+
+  /// True when the Moyasar payment succeeded but the ticket could not be issued
+  /// yet — it was saved as a pending grant and will be redeemed when the wallet
+  /// next loads. The view should reassure the user and send them to My Tickets.
+  bool get ticketPending => _ticketPending;
 
   String text(String key) {
     final value = _copy[key]?.trim();
@@ -77,6 +94,8 @@ class PaymentCheckoutViewModel extends BaseViewModel {
     }
 
     try {
+      _requiresReauth = false;
+      _ticketPending = false;
       setLoading();
       final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
         destinationId: _args.destination.id,
@@ -95,8 +114,21 @@ class PaymentCheckoutViewModel extends BaseViewModel {
       _successMessage = _message('payment.success');
       setSuccess();
       return true;
+    } on SessionExpiredException {
+      // Payment went through but the session is dead. Persist it so it redeems
+      // after the user signs back in, then prompt re-auth. No raw message here:
+      // the View localizes it (the VM has no easy_localization context).
+      await _savePendingGrant(result.id, result.status.name, result.toJson());
+      _requiresReauth = true;
+      setError();
+      return false;
     } catch (_) {
-      setError(_message('ticket.creationFailed'));
+      // Payment went through but ticket creation failed (network / Edge
+      // Function). Persist it for idempotent redemption on the next wallet load
+      // so a paid ticket is never lost.
+      await _savePendingGrant(result.id, result.status.name, result.toJson());
+      _ticketPending = true;
+      setError();
       return false;
     }
   }
@@ -121,7 +153,15 @@ class PaymentCheckoutViewModel extends BaseViewModel {
       return false;
     }
 
+    final providerPayload = <String, dynamic>{
+      'id': paymentId,
+      'status': status,
+      'channel': 'web_apple_pay',
+    };
+
     try {
+      _requiresReauth = false;
+      _ticketPending = false;
       setLoading();
       final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
         destinationId: _args.destination.id,
@@ -129,11 +169,7 @@ class PaymentCheckoutViewModel extends BaseViewModel {
         paymentStatus: status,
         amountHalalas: _args.amountHalalas,
         currencyCode: _args.currencyCode,
-        providerPayload: {
-          'id': paymentId,
-          'status': status,
-          'channel': 'web_apple_pay',
-        },
+        providerPayload: providerPayload,
       );
       await _ticketWalletViewModel.saveTicketDisplayOverride(
         ticketId: ticketId,
@@ -144,9 +180,47 @@ class PaymentCheckoutViewModel extends BaseViewModel {
       _successMessage = _message('payment.success');
       setSuccess();
       return true;
-    } catch (_) {
-      setError(_message('ticket.creationFailed'));
+    } on SessionExpiredException {
+      // No raw message here — the View localizes and shows the re-auth prompt
+      // (the VM has no easy_localization context). Setting a message would leak
+      // the raw "errors.sessionExpired" key into the error banner.
+      await _savePendingGrant(paymentId, status, providerPayload);
+      _requiresReauth = true;
+      setError();
       return false;
+    } catch (_) {
+      await _savePendingGrant(paymentId, status, providerPayload);
+      _ticketPending = true;
+      setError();
+      return false;
+    }
+  }
+
+  /// Persists a paid-but-unissued ticket so [TicketWalletViewModel] can redeem
+  /// it later (idempotent on payment id). Best-effort — a storage failure must
+  /// not mask the payment outcome already being shown to the user.
+  Future<void> _savePendingGrant(
+    String paymentId,
+    String status,
+    Map<String, dynamic> providerPayload,
+  ) async {
+    if (paymentId.isEmpty) return;
+    try {
+      await _pendingGrants.save(
+        PendingTicketGrant(
+          paymentId: paymentId,
+          destinationId: _args.destination.id,
+          paymentStatus: status,
+          amountHalalas: _args.amountHalalas,
+          currencyCode: _args.currencyCode,
+          providerPayload: providerPayload,
+          title: _args.destination.title,
+          imageUrl: _args.destination.imageUrl,
+          createdAt: DateTime.now().toIso8601String(),
+        ),
+      );
+    } catch (_) {
+      // Ignore — nothing more we can do client-side here.
     }
   }
 

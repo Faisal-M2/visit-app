@@ -501,6 +501,7 @@
   "errors": {
     "generic": "حدث خطأ ما.",
     "genericTryAgain": "حدث خطأ ما. يرجى المحاولة لاحقاً.",
+    "sessionExpired": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
     "network": "حدث خطأ في الشبكة. تحقق من اتصالك.",
     "openApp": "تعذر فتح التطبيق.",
     "openWebsite": "تعذر فتح الموقع.",
@@ -703,6 +704,7 @@
     "keyMissing": "مفتاح ميسر العام غير مهيأ.",
     "keyHelp": "Set --dart-define=MOYASAR_PUBLISHABLE_KEY=pk_live_xxx",
     "success": "تم الدفع بنجاح.",
+    "ticketPending": "تم استلام الدفع. نقوم بإصدار تذكرتك — ستظهر في تذاكري قريباً.",
     "failed": "فشل الدفع. يرجى المحاولة مرة أخرى.",
     "status": "حالة الدفع",
     "reference": "المرجع: {reference}",

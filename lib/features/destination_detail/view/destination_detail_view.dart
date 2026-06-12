@@ -303,6 +303,15 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
           final mainTabsViewModel = context.read<MainTabsViewModel>();
           Navigator.of(context).popUntil((route) => route.isFirst);
           mainTabsViewModel.openRoute('tickets');
+        } else if (!created &&
+            context.mounted &&
+            ticketViewModel.requiresReauth) {
+          // Session died while idle — prompt a clean re-sign-in instead of a
+          // bare failure, then let the user retry the (free) booking.
+          messenger.showSnackBar(
+            SnackBar(content: Text(context.t('errors.sessionExpired'))),
+          );
+          await AuthScreen.push(context, isRequired: true);
         }
       } finally {
         if (mounted) setState(() => _isBooking = false);

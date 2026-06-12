@@ -34,7 +34,11 @@
       "Bash(node -e \"const c=require\\('fs'\\).readFileSync\\('.claude/settings.local.json','utf8'\\); const j=JSON.parse\\(c\\); console.log\\('VALID JSON'\\); console.log\\('defaultMode:', j.permissions.defaultMode\\); console.log\\('deny:', JSON.stringify\\(j.permissions.deny\\)\\); console.log\\('allow rules:', j.permissions.allow.length\\);\")",
       "Bash(xargs wc -l)",
       "Bash(awk '$1>400 && $2!=\"total\"')",
-      "Bash(awk '$2!=\"total\"{if\\($1>800\\)a++;else if\\($1>500\\)b++;else if\\($1>300\\)c++;else d++} END{print \">800: \"a\"\\\\n500-800: \"b\"\\\\n300-500: \"c\"\\\\n<300: \"d}')"
+      "Bash(awk '$2!=\"total\"{if\\($1>800\\)a++;else if\\($1>500\\)b++;else if\\($1>300\\)c++;else d++} END{print \">800: \"a\"\\\\n500-800: \"b\"\\\\n300-500: \"c\"\\\\n<300: \"d}')",
+      "Bash(dart format *)",
+      "Bash(git checkout *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git commit -q -m ' *)"
     ],
     "deny": [
       "Bash(rm -rf:*)",

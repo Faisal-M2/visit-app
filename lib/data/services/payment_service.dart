@@ -16,7 +16,11 @@ class PaymentService {
     required Map<String, dynamic> providerPayload,
   }) async {
     final client = _supabaseService.requireClient();
-    final accessToken = client.auth.currentSession?.accessToken;
+    // Refresh a token that went stale while backgrounded *before* sending it to
+    // the Edge Function — otherwise an expired JWT yields a 401 after the user
+    // has already paid Moyasar (charged, but no ticket). A dead refresh token
+    // surfaces as SessionExpiredException for the checkout VM to handle.
+    final accessToken = await _supabaseService.ensureFreshSession();
     if (accessToken == null || accessToken.isEmpty) {
       throw StateError('Authentication required before payment verification.');
     }

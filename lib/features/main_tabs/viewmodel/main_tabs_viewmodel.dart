@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/core/constants/sharqia_region.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
+import 'package:visit_app/data/services/supabase_service.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 class MainTabsViewModel extends BaseViewModel {
@@ -30,6 +31,12 @@ class MainTabsViewModel extends BaseViewModel {
   SharqiaRegion get selectedRegion => _selectedRegion;
   String get locale => _locale;
   String text(String key) => _copy[key] ?? '';
+
+  /// Renews a Supabase session that may have expired while the app/tab was
+  /// backgrounded. Safe to call on every resume — a no-op while the token is
+  /// still valid, and it never throws.
+  Future<void> refreshSession() =>
+      SupabaseService.instance.refreshExpiredSession();
 
   Future<void> loadContent({bool force = false}) async {
     if (isLoading) return;
