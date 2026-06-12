@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
-import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visit_app/features/home/widgets/hero_blob.dart';
+import 'package:visit_app/features/home/widgets/hero_sticker_badge.dart';
+import 'package:visit_app/features/home/widgets/marketing_hero_card.dart';
 
 /// Warm off-white used across the marketing hero (sticker / card surfaces).
 const Color _cream = Color(0xFFF4ECD8);
+
+// ---------------------------------------------------------------------------
+// MarketingHero
+// ---------------------------------------------------------------------------
 
 /// Bold editorial marketing hero for the desktop home screen.
 ///
@@ -49,7 +55,7 @@ class MarketingHero extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _StickerBadge(label: badge),
+        HeroStickerBadge(label: badge),
         const SizedBox(height: 26),
         Text(
           headline,
@@ -91,12 +97,18 @@ class MarketingHero extends StatelessWidget {
           Positioned(
             top: -90,
             right: -70,
-            child: _Blob(size: 380, color: AppColors.blue.withValues(alpha: 0.22)),
+            child: HeroBlob(
+              size: 380,
+              color: AppColors.blue.withValues(alpha: 0.22),
+            ),
           ),
           Positioned(
             bottom: -130,
             left: -90,
-            child: _Blob(size: 440, color: AppColors.gold.withValues(alpha: 0.16)),
+            child: HeroBlob(
+              size: 440,
+              color: AppColors.gold.withValues(alpha: 0.16),
+            ),
           ),
           // Bottom fade — dissolves the blobs into the solid background so the
           // hero merges seamlessly into the section below (no hard edge).
@@ -132,7 +144,7 @@ class MarketingHero extends StatelessWidget {
                           const SizedBox(width: 48),
                           Expanded(
                             flex: 5,
-                            child: _HeroCard(
+                            child: MarketingHeroCard(
                               item: heroCard,
                               badge: cardBadge,
                               onTap: () => onItemTap(heroCard),
@@ -149,49 +161,9 @@ class MarketingHero extends StatelessWidget {
   }
 }
 
-/// Tilted cream "sticker" pill with a gold star — brand label.
-class _StickerBadge extends StatelessWidget {
-  const _StickerBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: -0.04,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          color: _cream,
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.star_rounded, color: AppColors.gold, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.fuchsia,
-                fontWeight: FontWeight.w900,
-                fontSize: 13,
-                letterSpacing: 1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// ---------------------------------------------------------------------------
+// _CtaButton
+// ---------------------------------------------------------------------------
 
 /// Cream pill CTA with a circular fuchsia arrow.
 class _CtaButton extends StatelessWidget {
@@ -243,150 +215,6 @@ class _CtaButton extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Tilted featured-destination "notecard" with image, badge, title and arrow.
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({
-    required this.item,
-    required this.badge,
-    required this.onTap,
-  });
-
-  final HomeFeatureCard item;
-  final String badge;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Transform.rotate(
-        angle: 0.02,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: _cream,
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 40,
-                offset: const Offset(0, 18),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: NetworkImageFill(url: item.imageUrl),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 14, 4, 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.fuchsia,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        badge,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF1A1A1A),
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        height: 1.15,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.fuchsiaDark.withValues(alpha: 0.8),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        const Spacer(),
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: AppColors.fuchsia,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(
-                            Icons.arrow_outward_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Soft radial colour blob used for depth behind the hero content.
-class _Blob extends StatelessWidget {
-  const _Blob({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ),
         ),
       ),
     );
