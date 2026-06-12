@@ -5,19 +5,17 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
-import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
-import 'package:visit_app/features/destination_detail/widgets/action_pill_row.dart';
 import 'package:visit_app/features/destination_detail/widgets/booking_sticky_bar.dart';
-import 'package:visit_app/features/destination_detail/widgets/destination_info_section.dart';
+import 'package:visit_app/features/destination_detail/widgets/destination_detail_body.dart';
+import 'package:visit_app/features/destination_detail/widgets/destination_detail_header.dart';
+import 'package:visit_app/features/destination_detail/widgets/destination_getting_there_sheet.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/payments/view/moyasar_checkout_view.dart';
-import 'package:visit_app/features/reviews/viewmodel/reviews_viewmodel.dart';
-import 'package:visit_app/features/reviews/widgets/reviews_section.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 import 'package:visit_app/features/trip/model/trip_cart_adapter.dart';
@@ -101,126 +99,22 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
           CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              SliverAppBar(
-                automaticallyImplyLeading: false,
-                expandedHeight: 356,
-                pinned: false,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Hero(
-                        tag: widget.destination.id,
-                        child: NetworkImageFill(
-                          url: widget.destination.imageUrl,
-                        ),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0xAA000000),
-                              Color(0x00000000),
-                              AppColors.background,
-                            ],
-                          ),
-                        ),
-                      ),
-                      PositionedDirectional(
-                        start: 20,
-                        end: 20,
-                        bottom: 34,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.star_rounded,
-                                  color: AppColors.gold,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  context.t(
-                                    'detail.premiumRated',
-                                    namedArgs: {
-                                      'rating': widget.destination.rating
-                                          .toString(),
-                                    },
-                                  ),
-                                  style: const TextStyle(
-                                    color: AppColors.gold,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              widget.destination.title,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.headlineLarge?.copyWith(fontSize: 38),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 132),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ActionPillRow(
-                        gettingThereLabel:
-                            text('action.gettingThere').isNotEmpty
-                            ? text('action.gettingThere')
-                            : context.t('action.gettingThere'),
-                        visitWebsiteLabel:
-                            text('action.visitWebsite').isNotEmpty
-                            ? text('action.visitWebsite')
-                            : context.t('action.visitWebsite'),
-                        onGettingThere: () => _showGettingThereSheet(context),
-                        onVisitWebsite: () => _launchWebsite(context),
-                      ),
-                      const SizedBox(height: 10),
-                      _AddToTripPill(
-                        inTrip: inTrip,
-                        onTap: () =>
-                            _toggleTrip(context, tripViewModel, inTrip),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        widget.destination.description,
-                        style: const TextStyle(
-                          color: AppColors.secondaryText,
-                          fontSize: 15,
-                          height: 1.55,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      DestinationInfoSection(
-                        items: _infoItems,
-                        onAction: _openInfoAction,
-                      ),
-                      const SizedBox(height: 28),
-                      ChangeNotifierProvider<ReviewsViewModel>(
-                        create: (_) => ReviewsViewModel(
-                          destinationId: widget.destination.id,
-                        ),
-                        child: const ReviewsSection(),
-                      ),
-                    ],
-                  ),
-                ),
+              DestinationDetailHeader(destination: widget.destination),
+              DestinationDetailBody(
+                destinationId: widget.destination.id,
+                description: widget.destination.description,
+                gettingThereLabel: text('action.gettingThere').isNotEmpty
+                    ? text('action.gettingThere')
+                    : context.t('action.gettingThere'),
+                visitWebsiteLabel: text('action.visitWebsite').isNotEmpty
+                    ? text('action.visitWebsite')
+                    : context.t('action.visitWebsite'),
+                onGettingThere: () => _showGettingThereSheet(context),
+                onVisitWebsite: () => _launchWebsite(context),
+                inTrip: inTrip,
+                onToggleTrip: () => _toggleTrip(context, tripViewModel, inTrip),
+                infoItems: _infoItems,
+                onInfoAction: _openInfoAction,
               ),
             ],
           ),
@@ -274,101 +168,9 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 20),
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-            const Icon(Icons.route_outlined, color: AppColors.blue, size: 28),
-            const SizedBox(height: 12),
-            Text(
-              context.t(
-                'detail.gettingTo',
-                namedArgs: {'destination': destination.title},
-              ),
-              style: const TextStyle(
-                color: AppColors.primaryText,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.t('detail.gettingThereBody'),
-              style: const TextStyle(
-                color: AppColors.secondaryText,
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _launchMaps('uber', destination.title),
-                    icon: const Icon(Icons.local_taxi_outlined),
-                    label: Text(context.t('detail.uber')),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      backgroundColor: Colors.white,
-                      side: BorderSide.none,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _launchMaps('careem', destination.title),
-                    icon: const Icon(Icons.directions_car_outlined),
-                    label: Text(context.t('detail.careem')),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: const Color(0xFF1DB954),
-                      side: BorderSide.none,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => _launchMaps('googlemaps', destination.title),
-                icon: const Icon(Icons.map_outlined),
-                label: Text(context.t('detail.openGoogleMaps')),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.blue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+      builder: (_) => DestinationGettingThereSheet(
+        destinationTitle: destination.title,
+        onLaunchMaps: (app) => _launchMaps(app, destination.title),
       ),
     );
   }
@@ -547,41 +349,5 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final amount = destination.priceFrom;
     if (amount == null || amount <= 0) return 0;
     return (amount * 100).round();
-  }
-}
-
-// ── Add-to-trip pill ───────────────────────────────────────────────────────
-
-class _AddToTripPill extends StatelessWidget {
-  const _AddToTripPill({required this.inTrip, required this.onTap});
-
-  final bool inTrip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = inTrip
-        ? context.t('map.removeFromTrip')
-        : context.t('map.addToTrip');
-    final icon = inTrip ? Icons.luggage_rounded : Icons.luggage_outlined;
-    final color = AppColors.fuchsia;
-
-    return SizedBox(
-      height: 42,
-      child: OutlinedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, size: 17),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color,
-          side: BorderSide(color: color, width: 1.2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
   }
 }
