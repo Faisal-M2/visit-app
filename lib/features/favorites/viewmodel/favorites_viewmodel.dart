@@ -1,8 +1,9 @@
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/destination.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/services/favorites_service.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
+import 'package:visit_app/data/services/mock_home_content_repository.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 /// Unified favourites for the app. Destinations come from the content backend;
@@ -97,7 +98,9 @@ class FavoritesViewModel extends BaseViewModel {
   }
 
   Future<void> _loadEvents() async {
-    final ids = _favoritesService.idsForType(FavoritesService.eventType).toSet();
+    final ids = _favoritesService
+        .idsForType(FavoritesService.eventType)
+        .toSet();
     if (ids.isEmpty) {
       _favoriteEvents = [];
       return;

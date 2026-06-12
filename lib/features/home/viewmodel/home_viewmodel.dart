@@ -2,9 +2,10 @@ import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/discover_item.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/models/promotion.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
+import 'package:visit_app/data/services/mock_home_content_repository.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 class HomeViewModel extends BaseViewModel {
