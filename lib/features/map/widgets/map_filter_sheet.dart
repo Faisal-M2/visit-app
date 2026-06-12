@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/section_label.dart';
+import 'package:visit_app/core/widgets/visit_chip.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
@@ -111,13 +112,13 @@ class MapFilterSheet extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _AreaChip(
+                VisitFilterChip(
                   label: context.t('map.filter.allAreas'),
                   selected: viewModel.selectedRegion == null,
                   onTap: () => viewModel.setRegion(null),
                 ),
                 for (final region in viewModel.availableRegions)
-                  _AreaChip(
+                  VisitFilterChip(
                     label: regionLabel(context, region),
                     selected: viewModel.selectedRegion == region,
                     onTap: () => viewModel.setRegion(region),
@@ -210,6 +211,8 @@ const TextStyle _mapFilterSectionLabelStyle = TextStyle(
   letterSpacing: 0.2,
 );
 
+/// Filter chip for a map place category — resolves the category's accent
+/// colour/icon/label and delegates to the shared [VisitFilterChip].
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
     required this.category,
@@ -224,80 +227,14 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = MapCategoryStyle.of(category);
-    return GestureDetector(
+    return VisitFilterChip(
+      label: context.t(style.labelKey),
+      icon: style.icon,
+      accentColor: style.color,
+      // Category chips fill a touch stronger than the plain fuchsia chips.
+      selectedFillAlpha: 0.18,
+      selected: selected,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? style.color.withValues(alpha: 0.18)
-              : AppColors.background,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? style.color : AppColors.border,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(style.icon, size: 18, color: style.color),
-            const SizedBox(width: 8),
-            Text(
-              context.t(style.labelKey),
-              style: TextStyle(
-                color: selected
-                    ? AppColors.primaryText
-                    : AppColors.secondaryText,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AreaChip extends StatelessWidget {
-  const _AreaChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.fuchsia.withValues(alpha: 0.16)
-              : AppColors.background,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? AppColors.fuchsia : AppColors.border,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.primaryText : AppColors.secondaryText,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
     );
   }
 }

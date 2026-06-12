@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/core/widgets/section_label.dart';
+import 'package:visit_app/core/widgets/visit_chip.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/ai_trip/viewmodel/ai_trip_viewmodel.dart';
@@ -284,7 +285,7 @@ class _FormSection extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: availableRegions.map((r) {
-              return _Chip(
+              return VisitChip(
                 label: regionChipLabel(context, r),
                 selected: vm.regions.contains(r),
                 onTap: () => vm.toggleRegion(r),
@@ -300,7 +301,7 @@ class _FormSection extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: BudgetTier.values.map((b) {
-            return _Chip(
+            return VisitChip(
               label: budgetLabel(context, b),
               selected: vm.budget == b,
               onTap: () => vm.setBudget(vm.budget == b ? null : b),
@@ -315,7 +316,7 @@ class _FormSection extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: TripVibe.values.map((v) {
-            return _Chip(
+            return VisitChip(
               label: vibeLabel(context, v),
               selected: vm.interests.contains(v),
               onTap: () => vm.toggleInterest(v),
@@ -664,48 +665,6 @@ class _ChatInput extends StatelessWidget {
 }
 
 // ── Shared primitives ─────────────────────────────────────────────────────────
-
-/// Chip widget matching the visual style of `_ChoiceChip` in trip_builder_view.
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.fuchsia.withValues(alpha: 0.16)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(
-            color: selected ? AppColors.fuchsia : AppColors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.primaryText : AppColors.secondaryText,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _PrimaryButton extends StatelessWidget {
   const _PrimaryButton({

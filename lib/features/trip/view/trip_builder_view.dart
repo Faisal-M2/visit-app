@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/visit_chip.dart';
 import 'package:visit_app/features/trip/model/quiz.dart';
 import 'package:visit_app/features/trip/view/trip_l10n.dart';
 import 'package:visit_app/features/trip/view/trip_results_view.dart';
@@ -214,7 +215,7 @@ class _QuizScreen extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: TripCompanions.values.map((c) {
-                      return _ChoiceChip(
+                      return VisitChip(
                         label: companionsLabel(context, c),
                         selected: vm.answers.companions == c,
                         onTap: () => vm.setCompanions(c),
@@ -230,7 +231,7 @@ class _QuizScreen extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: TripVibe.values.map((v) {
-                      return _ChoiceChip(
+                      return VisitChip(
                         label: vibeLabel(context, v),
                         selected: vm.answers.vibes.contains(v),
                         onTap: () => vm.toggleVibe(v),
@@ -246,7 +247,7 @@ class _QuizScreen extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: vm.availableRegions().map((r) {
-                      return _ChoiceChip(
+                      return VisitChip(
                         label: regionChipLabel(context, r),
                         selected: vm.answers.regions.contains(r),
                         onTap: () => vm.toggleRegion(r),
@@ -262,7 +263,7 @@ class _QuizScreen extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: BudgetTier.values.map((b) {
-                      return _ChoiceChip(
+                      return VisitChip(
                         label: budgetLabel(context, b),
                         selected: vm.answers.budget == b,
                         onTap: () => vm.setBudget(b),
@@ -278,7 +279,7 @@ class _QuizScreen extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: TripDuration.values.map((d) {
-                      return _ChoiceChip(
+                      return VisitChip(
                         label: durationLabel(context, d),
                         selected: vm.answers.duration == d,
                         onTap: () => vm.setDuration(d),
@@ -294,7 +295,7 @@ class _QuizScreen extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: TripTiming.values.map((t) {
-                      return _ChoiceChip(
+                      return VisitChip(
                         label: timingLabel(context, t),
                         selected: vm.answers.timing == t,
                         onTap: () => vm.setTiming(t),
@@ -348,47 +349,6 @@ class _QuizSection extends StatelessWidget {
 }
 
 // ── Shared building blocks ──────────────────────────────────────────────────
-
-class _ChoiceChip extends StatelessWidget {
-  const _ChoiceChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.fuchsia.withValues(alpha: 0.16)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(
-            color: selected ? AppColors.fuchsia : AppColors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.primaryText : AppColors.secondaryText,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _PrimaryButton extends StatelessWidget {
   const _PrimaryButton({

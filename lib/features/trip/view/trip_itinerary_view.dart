@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/empty_state.dart';
+import 'package:visit_app/core/widgets/visit_chip.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
@@ -570,12 +571,15 @@ class _StopCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      _MiniChip(
+                      VisitMiniChip(
                         icon: Icons.payments_outlined,
                         label: priceLabel,
                       ),
                       const SizedBox(width: 6),
-                      _MiniChip(icon: Icons.schedule_rounded, label: duration),
+                      VisitMiniChip(
+                        icon: Icons.schedule_rounded,
+                        label: duration,
+                      ),
                     ],
                   ),
                 ],
@@ -680,32 +684,6 @@ class _CategoryFallback extends StatelessWidget {
       height: size,
       color: style.color.withValues(alpha: 0.25),
       child: Icon(style.icon, color: style.color, size: size * 0.45),
-    );
-  }
-}
-
-class _MiniChip extends StatelessWidget {
-  const _MiniChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 12, color: AppColors.mutedText),
-        const SizedBox(width: 3),
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
     );
   }
 }
