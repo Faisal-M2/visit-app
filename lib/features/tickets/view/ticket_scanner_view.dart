@@ -5,6 +5,8 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/ticket_scan_result.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
+import 'package:visit_app/features/tickets/widgets/scanner_camera_error.dart';
+import 'package:visit_app/features/tickets/widgets/scanner_result_dialog.dart';
 
 class TicketScannerView extends StatefulWidget {
   const TicketScannerView({super.key});
@@ -103,7 +105,7 @@ class _TicketScannerViewState extends State<TicketScannerView> {
             tapToFocus: true,
             onDetect: (capture) => _onDetect(capture, viewModel),
             errorBuilder: (context, error) =>
-                _CameraError(error: error, viewModel: viewModel),
+                ScannerCameraError(error: error, viewModel: viewModel),
           ),
           // Guide frame — the whole frame is scanned, so framing is forgiving.
           IgnorePointer(
@@ -278,39 +280,15 @@ class _TicketScannerViewState extends State<TicketScannerView> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          title: Text(
-            result.isRedeemed
-                ? _text(viewModel, 'ticket.accepted')
-                : _text(viewModel, 'ticket.notAccepted'),
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          content: Text(
-            viewModel.messageFor(result),
-            style: const TextStyle(color: AppColors.secondaryText),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                _resumeScanning();
-              },
-              child: Text(_text(viewModel, 'ticket.scanAgain')),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                Navigator.pop(context);
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.blue),
-              child: Text(_text(viewModel, 'ticket.done')),
-            ),
-          ],
+        return ScannerResultDialog(
+          title: result.isRedeemed
+              ? _text(viewModel, 'ticket.accepted')
+              : _text(viewModel, 'ticket.notAccepted'),
+          message: viewModel.messageFor(result),
+          scanAgainLabel: _text(viewModel, 'ticket.scanAgain'),
+          doneLabel: _text(viewModel, 'ticket.done'),
+          onScanAgain: _resumeScanning,
+          onDone: () => Navigator.pop(context),
         );
       },
     ).then((_) => _isDialogOpen = false);
@@ -319,42 +297,5 @@ class _TicketScannerViewState extends State<TicketScannerView> {
   String _text(TicketScannerViewModel viewModel, String key) {
     final value = viewModel.text(key);
     return value.isNotEmpty ? value : context.t(key);
-  }
-}
-
-class _CameraError extends StatelessWidget {
-  const _CameraError({required this.error, required this.viewModel});
-
-  final MobileScannerException error;
-  final TicketScannerViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final message = switch (error.errorCode) {
-      MobileScannerErrorCode.permissionDenied => _text(
-        'ticket.cameraPermissionDenied',
-      ),
-      MobileScannerErrorCode.unsupported => _text('ticket.scannerUnsupported'),
-      _ => _text('ticket.cameraStartFailed'),
-    };
-
-    return ColoredBox(
-      color: Colors.black,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _text(String key) {
-    final value = viewModel.text(key);
-    return value.isNotEmpty ? value : key;
   }
 }
