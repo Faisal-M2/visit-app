@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/custom_error_widget.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/business/view/add_business_screen.dart';

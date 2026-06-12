@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 
 class SocialFollowSection extends StatelessWidget {
   const SocialFollowSection({

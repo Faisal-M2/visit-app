@@ -5,7 +5,7 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';

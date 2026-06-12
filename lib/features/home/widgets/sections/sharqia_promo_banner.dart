@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 
 class SharqiaPromoBanner extends StatelessWidget {
   const SharqiaPromoBanner({

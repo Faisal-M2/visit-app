@@ -3,7 +3,7 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 
 class QuickAccessSection extends StatelessWidget {
   const QuickAccessSection({

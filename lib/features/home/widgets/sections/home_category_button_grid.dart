@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/home/widgets/shared/home_section_layout.dart';
 
 class HomeCategoryButtonGrid extends StatelessWidget {

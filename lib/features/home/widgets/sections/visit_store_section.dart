@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
-import 'package:visit_app/data/models/home_content.dart';
+import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/home/widgets/shared/home_cards.dart';
 import 'package:visit_app/features/home/widgets/shared/home_section_layout.dart';
 
