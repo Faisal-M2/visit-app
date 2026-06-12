@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
-import 'package:visit_app/core/widgets/empty_state.dart';
-import 'package:visit_app/core/widgets/visit_chip.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/data/models/map_place.dart';
-import 'package:visit_app/features/map/widgets/map_category_style.dart';
 import 'package:visit_app/features/trip/service/calendar_service.dart';
 import 'package:visit_app/features/trip/view/trip_map_view.dart';
 import 'package:visit_app/features/trip/viewmodel/trip_viewmodel.dart';
+import 'package:visit_app/features/trip/widgets/trip_action_buttons.dart';
+import 'package:visit_app/features/trip/widgets/trip_stop_card.dart';
+import 'package:visit_app/features/trip/widgets/trip_summary_section.dart';
 
 /// Full-screen itinerary for the user's current trip.
 ///
@@ -169,8 +170,8 @@ class _TripItineraryViewState extends State<TripItineraryView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _AppBar(trip: trip),
-            _SummaryRow(trip: trip),
-            _StartTimeRow(
+            TripSummaryRow(trip: trip),
+            TripStartTimeRow(
               label: _formatStartLabel(context),
               onTap: _pickStartTime,
             ),
@@ -190,8 +191,8 @@ class _TripItineraryViewState extends State<TripItineraryView> {
                     ),
             ),
             if (trip.hasSelection) ...[
-              _AddAllToCalendarButton(onTap: () => _addAllToCalendar(stops)),
-              _ViewOnMapButton(onTap: () => TripMapView.push(context)),
+              TripAddAllToCalendarButton(onTap: () => _addAllToCalendar(stops)),
+              TripViewOnMapButton(onTap: () => TripMapView.push(context)),
             ],
           ],
         ),
@@ -259,175 +260,6 @@ class _AppBar extends StatelessWidget {
   }
 }
 
-// ── Summary row ────────────────────────────────────────────────────────────
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.trip});
-
-  final TripViewModel trip;
-
-  @override
-  Widget build(BuildContext context) {
-    final budgetLabel = trip.tripBudget <= 0
-        ? context.t('map.free')
-        : '~${trip.tripBudget.toStringAsFixed(0)} SAR';
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          _SummaryItem(
-            icon: Icons.place_rounded,
-            value: '${trip.selectedCount}',
-            label: context.t('map.estPlaces'),
-          ),
-          _divider(),
-          _SummaryItem(
-            icon: Icons.payments_outlined,
-            value: budgetLabel,
-            label: context.t('map.estBudget'),
-          ),
-          _divider(),
-          _SummaryItem(
-            icon: Icons.schedule_rounded,
-            value: formatVisitDuration(context, trip.tripMinutes),
-            label: context.t('map.estTime'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _divider() => Container(
-    width: 1,
-    height: 32,
-    margin: const EdgeInsets.symmetric(horizontal: 12),
-    color: AppColors.border,
-  );
-}
-
-class _SummaryItem extends StatelessWidget {
-  const _SummaryItem({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 13, color: AppColors.secondaryText),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.primaryText,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Start-time row ─────────────────────────────────────────────────────────
-
-class _StartTimeRow extends StatelessWidget {
-  const _StartTimeRow({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.calendar_month_rounded,
-                size: 18,
-                color: AppColors.fuchsia,
-              ),
-              const SizedBox(width: 10),
-              Text(
-                context.t('trip.itinerary.startTime'),
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    color: AppColors.primaryText,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              const Icon(
-                Icons.edit_rounded,
-                size: 15,
-                color: AppColors.mutedText,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ── Stops list ─────────────────────────────────────────────────────────────
 
 class _StopsList extends StatelessWidget {
@@ -456,7 +288,7 @@ class _StopsList extends StatelessWidget {
       itemBuilder: (context, index) {
         final stop = stops[index];
         final time = scheduledTime(index);
-        return _StopCard(
+        return TripStopCard(
           key: ValueKey(stop.id),
           stop: stop,
           index: index,
@@ -465,325 +297,6 @@ class _StopsList extends StatelessWidget {
           onCalendar: () => onCalendar(stop, time),
         );
       },
-    );
-  }
-}
-
-class _StopCard extends StatelessWidget {
-  const _StopCard({
-    super.key,
-    required this.stop,
-    required this.index,
-    required this.scheduledTime,
-    required this.onRemove,
-    required this.onCalendar,
-  });
-
-  final MapPlace stop;
-  final int index;
-  final DateTime scheduledTime;
-  final VoidCallback onRemove;
-  final VoidCallback onCalendar;
-
-  String _formatTime(DateTime dt) {
-    final tod = TimeOfDay(hour: dt.hour, minute: dt.minute);
-    final h = tod.hourOfPeriod == 0 ? 12 : tod.hourOfPeriod;
-    final m = tod.minute.toString().padLeft(2, '0');
-    final period = tod.period == DayPeriod.am ? 'AM' : 'PM';
-    return '$h:$m $period';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final style = MapCategoryStyle.of(stop.category);
-    final hasImage = stop.imageUrl != null && stop.imageUrl!.trim().isNotEmpty;
-    final categoryLabel = mapCategoryLabel(context, stop.category);
-    final region = regionLabel(context, stop.region);
-    final duration = formatVisitDuration(context, stop.avgVisitMinutes);
-    final priceLabel = stop.priceFrom <= 0
-        ? context.t('map.free')
-        : '${stop.priceFrom.toStringAsFixed(0)} SAR';
-    final timeLabel = _formatTime(scheduledTime);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          // Thumbnail or number badge
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: hasImage
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: SizedBox(
-                      width: 54,
-                      height: 54,
-                      child: Image.network(
-                        stop.imageUrl!,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.low,
-                        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                        errorBuilder: (_, _, _) =>
-                            _CategoryFallback(style: style, size: 54),
-                      ),
-                    ),
-                  )
-                : _NumberBadge(
-                    number: index + 1,
-                    color: style.color,
-                    icon: style.icon,
-                  ),
-          ),
-          // Content
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    stop.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.primaryText,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '$categoryLabel · $region · $timeLabel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.secondaryText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      VisitMiniChip(
-                        icon: Icons.payments_outlined,
-                        label: priceLabel,
-                      ),
-                      const SizedBox(width: 6),
-                      VisitMiniChip(
-                        icon: Icons.schedule_rounded,
-                        label: duration,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // Action buttons
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _CalendarAddButton(onTap: onCalendar),
-              IconButton(
-                onPressed: onRemove,
-                tooltip: context.t('trip.itinerary.remove'),
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: AppColors.mutedText,
-                ),
-              ),
-            ],
-          ),
-          // Drag handle (ReorderableListView uses this for reorder on mobile)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: ReorderableDragStartListener(
-              index: index,
-              child: const Icon(
-                Icons.drag_handle_rounded,
-                color: AppColors.mutedText,
-                size: 22,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NumberBadge extends StatelessWidget {
-  const _NumberBadge({
-    required this.number,
-    required this.color,
-    required this.icon,
-  });
-
-  final int number;
-  final Color color;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 54,
-      height: 54,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(icon, color: color, size: 22),
-          Positioned(
-            bottom: 3,
-            right: 5,
-            child: Container(
-              width: 18,
-              height: 18,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Center(
-                child: Text(
-                  '$number',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryFallback extends StatelessWidget {
-  const _CategoryFallback({required this.style, required this.size});
-
-  final MapCategoryStyle style;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      color: style.color.withValues(alpha: 0.25),
-      child: Icon(style.icon, color: style.color, size: size * 0.45),
-    );
-  }
-}
-
-// ── Per-stop "add to calendar" button (clearly tappable) ─────────────────────
-
-class _CalendarAddButton extends StatelessWidget {
-  const _CalendarAddButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: context.t('trip.itinerary.addToCalendar'),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 6, right: 2),
-        child: Material(
-          color: AppColors.fuchsia,
-          borderRadius: BorderRadius.circular(10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: onTap,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              child: Icon(
-                Icons.calendar_month_rounded,
-                size: 18,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Bottom buttons ───────────────────────────────────────────────────────────
-
-class _AddAllToCalendarButton extends StatelessWidget {
-  const _AddAllToCalendarButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: onTap,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.fuchsia,
-            side: const BorderSide(color: AppColors.fuchsia, width: 1.5),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          icon: const Icon(Icons.event_available_rounded, size: 20),
-          label: Text(
-            context.t('trip.itinerary.addAllToCalendar'),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ViewOnMapButton extends StatelessWidget {
-  const _ViewOnMapButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.fuchsia,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          icon: const Icon(Icons.map_rounded, size: 20),
-          label: Text(
-            context.t('trip.itinerary.viewOnMap'),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-          ),
-        ),
-      ),
     );
   }
 }
