@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/ai_trip/viewmodel/ai_trip_viewmodel.dart';
@@ -168,7 +169,15 @@ class _AiTripBodyState extends State<_AiTripBody> {
                         vm.messages.isEmpty &&
                         vm.suggestion == null) ...[
                       const SizedBox(height: 24),
-                      _EmptyHint(),
+                      EmptyState(
+                        padding: const EdgeInsets.all(16),
+                        title: context.t('aiTrip.emptyHint'),
+                        titleStyle: const TextStyle(
+                          color: AppColors.mutedText,
+                          fontSize: 14,
+                          height: 1.5,
+                        ),
+                      ),
                     ],
                     if (vm.messages.isNotEmpty) ...[
                       const SizedBox(height: 24),
@@ -919,9 +928,7 @@ class _SourceBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            usedFallback
-                ? Icons.cloud_off_rounded
-                : Icons.auto_awesome_rounded,
+            usedFallback ? Icons.cloud_off_rounded : Icons.auto_awesome_rounded,
             size: 14,
             color: color,
           ),
@@ -935,26 +942,6 @@ class _SourceBadge extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyHint extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(
-          context.t('aiTrip.emptyHint'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 14,
-            height: 1.5,
-          ),
-        ),
       ),
     );
   }

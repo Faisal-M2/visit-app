@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
@@ -181,7 +182,11 @@ class _TripItineraryViewState extends State<TripItineraryView> {
                       onRemove: (id) => trip.removeById(id),
                       onCalendar: _addToCalendar,
                     )
-                  : _EmptyState(),
+                  : EmptyState(
+                      icon: Icons.map_outlined,
+                      iconSize: 56,
+                      title: context.t('trip.itinerary.empty'),
+                    ),
             ),
             if (trip.hasSelection) ...[
               _AddAllToCalendarButton(onTap: () => _addAllToCalendar(stops)),
@@ -701,35 +706,6 @@ class _MiniChip extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ── Empty state ────────────────────────────────────────────────────────────
-
-class _EmptyState extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.map_outlined, size: 56, color: AppColors.border),
-            const SizedBox(height: 16),
-            Text(
-              context.t('trip.itinerary.empty'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.secondaryText,
-                fontSize: 15,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

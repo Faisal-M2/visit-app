@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/home_content.dart';
@@ -35,8 +36,10 @@ class _FavoritesViewState extends State<FavoritesView> {
     if (detail == null) return;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            DestinationDetailView(destination: detail, copy: homeViewModel.copy),
+        builder: (_) => DestinationDetailView(
+          destination: detail,
+          copy: homeViewModel.copy,
+        ),
       ),
     );
   }
@@ -60,9 +63,17 @@ class _FavoritesViewState extends State<FavoritesView> {
           ),
         ),
         if (viewModel.isEmpty)
-          const SliverFillRemaining(
+          SliverFillRemaining(
             hasScrollBody: false,
-            child: _EmptyFavorites(),
+            child: EmptyState(
+              icon: Icons.favorite_border_rounded,
+              iconColor: AppColors.fuchsia,
+              iconGap: 18,
+              padding: const EdgeInsets.all(34),
+              title: context.t('favorites.emptyTitle'),
+              titleStyle: Theme.of(context).textTheme.headlineMedium,
+              subtitle: context.t('favorites.emptyBody'),
+            ),
           )
         else ...[
           if (viewModel.favoriteEvents.isNotEmpty)
@@ -98,40 +109,6 @@ class _FavoritesViewState extends State<FavoritesView> {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _EmptyFavorites extends StatelessWidget {
-  const _EmptyFavorites();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(34),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.favorite_border_rounded,
-              color: AppColors.fuchsia,
-              size: 48,
-            ),
-            const SizedBox(height: 18),
-            Text(
-              context.t('favorites.emptyTitle'),
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.t('favorites.emptyBody'),
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.secondaryText),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -278,7 +255,10 @@ class _FavoriteRow extends StatelessWidget {
             ),
             child: SizedBox(
               width: 120,
-              child: Hero(tag: heroTag, child: NetworkImageFill(url: imageUrl)),
+              child: Hero(
+                tag: heroTag,
+                child: NetworkImageFill(url: imageUrl),
+              ),
             ),
           ),
           Expanded(

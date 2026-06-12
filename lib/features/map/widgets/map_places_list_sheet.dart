@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
+import 'package:visit_app/core/widgets/empty_state.dart';
 import 'package:visit_app/data/models/map_place.dart';
 import 'package:visit_app/features/map/viewmodel/map_viewmodel.dart';
 import 'package:visit_app/features/map/widgets/map_category_style.dart';
@@ -114,7 +115,22 @@ class _MapPlacesListSheetState extends State<MapPlacesListSheet> {
               const Divider(height: 1, color: AppColors.border),
               Expanded(
                 child: places.isEmpty
-                    ? _EmptyState(showSelected: _showSelected)
+                    ? EmptyState(
+                        icon: _showSelected
+                            ? Icons.luggage_outlined
+                            : Icons.search_off_rounded,
+                        iconSize: 44,
+                        iconColor: AppColors.mutedText,
+                        iconGap: 12,
+                        title: context.t(
+                          _showSelected ? 'map.tripEmpty' : 'map.listNoMatch',
+                        ),
+                        titleStyle: const TextStyle(
+                          color: AppColors.secondaryText,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
                     : ListView.separated(
                         controller: scrollController,
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -327,41 +343,6 @@ class _PlaceRow extends StatelessWidget {
                     ? Icons.check_circle_rounded
                     : Icons.add_circle_outline_rounded,
                 color: selected ? AppColors.gold : AppColors.secondaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.showSelected});
-
-  final bool showSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              showSelected ? Icons.luggage_outlined : Icons.search_off_rounded,
-              size: 44,
-              color: AppColors.mutedText,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              context.t(showSelected ? 'map.tripEmpty' : 'map.listNoMatch'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.secondaryText,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ],
