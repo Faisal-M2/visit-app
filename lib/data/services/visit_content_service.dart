@@ -52,7 +52,7 @@ class VisitContentService {
                   .requireClient()
                   .from('destinations')
                   .select(
-                    'id, slug, price_from, currency_code, rating, booking_url, website_url',
+                    'id, slug, destination_type, price_from, currency_code, booking_url, website_url, rating',
                   )
                   .limit(100)
               as List;
@@ -110,6 +110,7 @@ class VisitContentService {
         return Destination.fromJson({
           'id': json['id'],
           'slug': slug,
+          'category': _categoryForType(json['destination_type'] as String?),
           'title': trans['title'],
           'subtitle': trans['subtitle'],
           'summary': trans['summary'],
@@ -303,10 +304,46 @@ class VisitContentService {
         .toList();
   }
 
+  /// Maps the free-text `destinations.destination_type` to a themed Home category
+  /// slug (matching the translation-asset `categoryItems` ids). Used only by the
+  /// fallback path that reads the normalized table directly; the primary
+  /// `mobile_destinations` view already derives its own `category` column. Keep
+  /// this in sync with that view
+  /// (migration 20260611020000_mobile_destinations_category.sql).
+  static String _categoryForType(String? type) {
+    final value = (type ?? '').toLowerCase();
+    if (RegExp(r'heritage|history|archaeolog|landmark').hasMatch(value)) {
+      return 'history-heritage';
+    }
+    if (RegExp(r'concert|music').hasMatch(value)) return 'concerts';
+    if (RegExp(r'entertainment|show|theat').hasMatch(value)) {
+      return 'entertainment';
+    }
+    if (RegExp(r'nature|outdoor|beach|desert|park|hik').hasMatch(value)) {
+      return 'nature-outdoor';
+    }
+    if (RegExp(r'sport|adventure|trek').hasMatch(value)) return 'sports';
+    if (RegExp(r'spa|wellness|relax').hasMatch(value)) return 'wellness';
+    if (RegExp(r'stay|hotel|resort|glamp|lodge|camp').hasMatch(value)) {
+      return 'stay';
+    }
+    if (RegExp(r'dining|food|restaurant|cuisine|cafe').hasMatch(value)) {
+      return 'food';
+    }
+    if (RegExp(r'shop|market|souk|mall|store').hasMatch(value)) {
+      return 'shopping';
+    }
+    if (RegExp(r'art|culture|museum|gallery').hasMatch(value)) {
+      return 'art-culture';
+    }
+    return 'experiences';
+  }
+
   Map<String, dynamic> _destinationToCacheJson(Destination destination) {
     return {
       'id': destination.id,
       'slug': destination.slug,
+      'category': destination.category,
       'title': destination.title,
       'subtitle': destination.subtitle,
       'summary': destination.summary,
@@ -371,6 +408,7 @@ class VisitContentService {
     return Destination(
       id: destination.id,
       slug: destination.slug,
+      category: destination.category,
       title: destination.title,
       subtitle: destination.subtitle,
       summary: destination.summary,

@@ -103,12 +103,9 @@ class TicketService {
       '33333333-3333-3333-3333-333333333331'
           when title.contains('ahsa') || title.contains('oasis') =>
         '$_visitImagesBase/image-03.jpeg',
-      '33333333-3333-3333-3333-333333334001' when title.contains('hegra') =>
-        '$_visitImagesBase/image-05.jpeg',
       _ when title.contains('khobar') => '$_visitImagesBase/image-23.jpeg',
       _ when title.contains('ahsa') || title.contains('oasis') =>
         '$_visitImagesBase/image-03.jpeg',
-      _ when title.contains('hegra') => '$_visitImagesBase/image-05.jpeg',
       _ => null,
     };
   }

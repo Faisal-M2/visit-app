@@ -30,7 +30,6 @@ class HomeViewModel extends BaseViewModel {
   Map<String, String> _copy = {};
   DateTime? _lastRefreshRequest;
   String _locale;
-  final Set<String> _favoriteHomeCardIds = {};
   String? _selectedRating;
   String? _selectedQuickAccessId;
 
@@ -39,7 +38,6 @@ class HomeViewModel extends BaseViewModel {
   List<CategoryItem> get categories => _categories;
   List<Promotion> get promotions => _promotions;
   HomeContent? get homeContent => _homeContent;
-  Set<String> get favoriteHomeCardIds => Set.unmodifiable(_favoriteHomeCardIds);
   String? get selectedRating => _selectedRating;
   String? get selectedQuickAccessId => _selectedQuickAccessId;
   HomeQuickAccessItem? get selectedQuickAccessItem {
@@ -129,15 +127,6 @@ class HomeViewModel extends BaseViewModel {
     await loadContent(force: true);
   }
 
-  bool isHomeCardFavorite(String id) => _favoriteHomeCardIds.contains(id);
-
-  void toggleHomeCardFavorite(String id) {
-    if (!_favoriteHomeCardIds.add(id)) {
-      _favoriteHomeCardIds.remove(id);
-    }
-    notifyListeners();
-  }
-
   void selectRating(String rating) {
     _selectedRating = rating;
     notifyListeners();
@@ -170,6 +159,7 @@ class HomeViewModel extends BaseViewModel {
     return Destination(
       id: bookingDestination.id,
       slug: bookingDestination.slug,
+      category: bookingDestination.category,
       title: event.title,
       subtitle: event.subtitle,
       summary: event.subtitle,

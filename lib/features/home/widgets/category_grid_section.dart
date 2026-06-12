@@ -29,10 +29,10 @@ class CategoryGridSection extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              crossAxisSpacing: 12,
+              crossAxisCount: 5,
+              crossAxisSpacing: 8,
               mainAxisSpacing: 18,
-              mainAxisExtent: 106,
+              mainAxisExtent: 100,
             ),
             itemBuilder: (context, index) {
               final item = categories[index];
@@ -61,13 +61,13 @@ class _CategoryGridItem extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
               color: item.color,
               shape: BoxShape.circle,
             ),
-            child: Icon(item.icon, color: Colors.white, size: 27),
+            child: Icon(item.icon, color: Colors.white, size: 24),
           ),
           const SizedBox(height: 9),
           Text(

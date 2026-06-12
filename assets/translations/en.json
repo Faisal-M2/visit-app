@@ -429,7 +429,7 @@
   },
   "auth": {
     "welcomeBack": "Welcome Back",
-    "defaultSubheadline": "Sign in to save favourites, book tickets and chat with your AI concierge.",
+    "defaultSubheadline": "Sign in to save favourites and book tickets.",
     "fullName": "Full name",
     "email": "Email address",
     "password": "Password",
@@ -502,7 +502,7 @@
   "account": {
     "title": "Account",
     "guestHeadline": "You're browsing as a guest",
-    "guestBody": "Sign in or create a free account to save favourites, book tickets, and chat with your personal AI concierge.",
+    "guestBody": "Sign in or create a free account to save favourites and book tickets.",
     "myTickets": "My Tickets",
     "settings": "Settings",
     "notifications": "Notifications",
@@ -524,7 +524,6 @@
   },
   "favorites": {
     "title": "Favorites",
-    "signInSync": "Sign in to sync your favourites across all your devices.",
     "emptyTitle": "No favorites yet",
     "emptyBody": "Tap the heart icon on any destination to save it here."
   },
@@ -534,7 +533,6 @@
   },
   "detail": {
     "premiumRated": "{rating} premium rated",
-    "aiHint": "Ask our AI Concierge anything about this destination - transport, tips, best times to visit and more.",
     "from": "Start from",
     "bookNow": "Book now!",
     "gettingTo": "Getting to {destination}",
@@ -689,22 +687,6 @@
     "ncmSubtitle": "Official Saudi weather services",
     "meteo": "Meteo portal",
     "meteoSubtitle": "Forecast maps and weather products"
-  },
-  "ai": {
-    "title": "AI Concierge",
-    "poweredBy": "Powered by Visit Sharqia",
-    "hint": "Ask me anything about Sharqia...",
-    "welcomeMessage": "Hello! I'm your Visit Sharqia AI Concierge. Ask me anything about destinations, activities, dining, transportation, or planning your perfect trip to Sharqia.",
-    "suggestionAttractions": "What are the top attractions?",
-    "suggestionTickets": "How do I book tickets?",
-    "suggestionHours": "What are the opening hours?",
-    "suggestionTransport": "How do I get around Sharqia?",
-    "fallbackDestinations": "Some top destinations in Sharqia include: {names}. Tap any destination card on the Home tab to explore details and book tickets.",
-    "fallbackTickets": "You can book tickets directly from any destination page. Tap \"Book now\" on the destination detail screen and complete secure payment via Moyasar.",
-    "fallbackHours": "Opening hours vary by destination. Visit any destination detail page to see the exact schedule, including last entry times.",
-    "fallbackPrices": "Ticket prices start from SAR 185 per person at most major destinations. Exact prices are shown on each destination detail page before booking.",
-    "fallbackTransport": "You can use Uber or Careem for transportation around Sharqia. Tap \"Getting There\" on any destination detail page for directions.",
-    "fallbackGeneral": "I'm here to help you explore Sharqia! You can ask me about destinations, ticket booking, opening hours, prices, transportation, or activities. What would you like to know?"
   },
   "home": {
     "eventSchedule": "See event schedule",
@@ -1041,5 +1023,22 @@
       "socialSubtitle": "Follow us for more...",
       "preparedActionMessage": "This listing page is prepared for future navigation."
     }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "ratingCount": "({count} reviews)",
+    "writeReview": "Write a review",
+    "yourRating": "Your rating",
+    "commentHint": "Share your experience (optional)",
+    "submit": "Submit review",
+    "submitting": "Submitting…",
+    "success": "Thanks! Your review was posted.",
+    "error": "Could not post your review. Please try again.",
+    "signInToReview": "Sign in to write a review.",
+    "empty": "No reviews yet. Be the first to share your experience.",
+    "justNow": "Just now",
+    "minutesAgo": "{count}m ago",
+    "hoursAgo": "{count}h ago",
+    "daysAgo": "{count}d ago"
   }
 }

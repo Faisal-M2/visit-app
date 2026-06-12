@@ -28,8 +28,20 @@
       "Bash(Select-String -Pattern \"Flutter run key commands|exited unexpectedly|DartDevelopmentService|Failed to bind|Exception|Error:\")",
       "Bash(printf 'R' > /dev/tty 2>/dev/null; echo \"sending hot restart\")",
       "Bash(python -c ' *)",
-      "Bash(node -e ' *)"
+      "Bash(node -e ' *)",
+      "Bash(dir \"C:\\\\Users\\\\rayan\\\\Desktop\\\\visit-app\\\\loadtest\")",
+      "Bash(k6 version *)",
+      "Bash(node -e \"const c=require\\('fs'\\).readFileSync\\('.claude/settings.local.json','utf8'\\); const j=JSON.parse\\(c\\); console.log\\('VALID JSON'\\); console.log\\('defaultMode:', j.permissions.defaultMode\\); console.log\\('deny:', JSON.stringify\\(j.permissions.deny\\)\\); console.log\\('allow rules:', j.permissions.allow.length\\);\")",
+      "Bash(xargs wc -l)",
+      "Bash(awk '$1>400 && $2!=\"total\"')",
+      "Bash(awk '$2!=\"total\"{if\\($1>800\\)a++;else if\\($1>500\\)b++;else if\\($1>300\\)c++;else d++} END{print \">800: \"a\"\\\\n500-800: \"b\"\\\\n300-500: \"c\"\\\\n<300: \"d}')"
     ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(git push:*)",
+      "PowerShell(DROP TABLE:*)"
+    ],
+    "defaultMode": "bypassPermissions",
     "additionalDirectories": [
       "c:\\Users\\feees",
       "\\dev"

@@ -1,0 +1,372 @@
+# Visit Sharqia — Database Reference
+
+Complete reference for the Supabase/PostgreSQL database behind the Visit Sharqia app
+(Eastern Province, Saudi Arabia). Generated from a live introspection of the linked
+project `vdsuwbpvpdzdmmexmgzz` on 2026-06-11.
+
+---
+
+## 1. How to inspect / run SQL
+
+The local Supabase tooling (`supabase db dump` / `db push`) needs Docker, which is not
+always running. Two reliable alternatives:
+
+- **Management API** (used to build this doc): `psql` not required.
+  `POST https://api.supabase.com/v1/projects/<ref>/database/query`
+  with header `Authorization: Bearer <SUPABASE_ACCESS_TOKEN from .env>` and JSON body
+  `{"query": "<SQL>"}`. This runs arbitrary SQL (same engine as the dashboard SQL editor).
+- **psql** is installed at `C:\Program Files\PostgreSQL\18\bin\psql.exe`; it needs the
+  database password (not stored locally) or the pooler connection string in
+  `supabase/.temp/pooler-url`.
+
+> ⚠️ This is a **production** database (the `.env` holds a `pk_live` Moyasar key). The
+> repo migrations under `supabase/migrations/` are **partially** applied — several
+> (e.g. `20260531000000`, `20260531000001`) are local-only and do **not** describe the
+> live schema. Always introspect the live DB rather than trusting the migration files.
+
+---
+
+## 2. Architecture & data flow
+
+```
+                 normalized base tables (+ *_translations, media_assets)
+                                 │
+        ┌────────────────────────┼─────────────────────────┐
+        ▼                        ▼                          ▼
+   mobile_* VIEWS          public_* VIEWS              SECURITY DEFINER
+   (per-locale, flat)      (aggregates, no PII)        functions (RPC)
+        │                        │                          │
+        ▼                        ▼                          ▼
+   Mobile app (Flutter)    Executive dashboard         Ticketing / payments
+```
+
+- **Base tables** hold language-neutral rows; localized text lives in sibling
+  `*_translations` tables keyed by `(<parent>_id, locale)`. Images live in `media_assets`
+  (polymorphic via `entity_type`/`entity_id`).
+- **`mobile_*` views** flatten base + translation + media into one row per
+  `(entity, locale)` for the app. The app reads **only views** for content (never the raw
+  base tables, except a fallback path and a few mobile-specific tables).
+- **`public_*` views** expose aggregate-only analytics (no user PII) to an executive
+  dashboard; granted to `anon` + `authenticated`.
+- **RPCs** (SECURITY DEFINER) handle privileged writes: ticket creation, QR refresh,
+  ticket scanning, and new-user profile bootstrap.
+
+### What the Flutter app actually queries
+
+| Source | Used by |
+|---|---|
+| `mobile_destinations` (view) | Home destinations, content lists, category filter |
+| `mobile_categories` (view) | (fetched; grid currently uses bundled asset categories) |
+| `mobile_discover` (view) | Discover section |
+| `mobile_navigation` (view) | Bottom navigation |
+| `mobile_promotions` (view) | Promo banner |
+| `mobile_copy` (view) | App text/copy |
+| `mobile_tickets` (view) | Ticket wallet |
+| `mobile_destination_info_items` (table) | Destination detail info rows |
+| `mobile_map_places` (table) | Map + AI trip builder (client-side) |
+| `media_assets`, `destinations`, `destination_translations` (tables) | Fallback hydration only |
+| `businesses` (table, insert) | "Add your business" form |
+| RPC `create_ticket_for_destination` | Booking → ticket |
+| RPC `refresh_ticket_qr_token` | Rotate ticket QR |
+| RPC `scan_ticket_qr` | Gate/scanner redemption |
+
+---
+
+## 3. Conventions
+
+- **PK**: `id uuid` (default `gen_random_uuid()`) on entity tables; translations use a
+  composite PK `(<parent>_id, locale)`; `ui_translations` uses `(key, locale)`.
+- **Slugs**: human-readable unique keys on content tables (`destinations.slug`, etc.).
+- **Locale**: `'en'` / `'ar'` throughout.
+- **Timestamps**: `created_at timestamptz default now()`.
+- **RLS**: enabled on **every** table. Public content is `SELECT … USING (true)`;
+  user-owned rows are scoped to `auth.uid()`; privileged writes go through RPCs.
+- **No enums**: status/kind/type/category/role columns are **free text** (no DB-level
+  CHECK). See audit §9.
+
+---
+
+## 4. Tables (by domain)
+
+Row counts are live as of 2026-06-11. "App" = read/written directly by the Flutter app.
+
+### 4.1 Geography & taxonomy
+
+**`cities`** (5 rows) — PK `id`; unique `slug`.
+`id, slug, region, latitude, longitude, is_featured, created_at`.
+Regions: `sharqia` (al-ahsa, al-khobar, dammam, qatif) and the legacy `alula` (al-ula).
+The app surfaces only `region='sharqia'` (see `mobile_destinations`).
+
+**`city_translations`** (10) — PK `(city_id, locale)`; FK `city_id → cities` (CASCADE).
+`name, summary, description, seo_title, seo_description`.
+
+**`categories`** (13) — PK `id`; unique `slug`.
+`id, slug, kind, icon_key, color_hex, sort_order`. `kind` ∈ {destination, activity, event,
+trip} (free text). Drives `mobile_categories`, `public_events_by_category`.
+
+**`category_translations`** (26) — PK `(category_id, locale)`; FK → `categories` (CASCADE).
+`name, description`.
+
+### 4.2 Destinations (primary app content)
+
+**`destinations`** (8) — PK `id`; unique `slug`; FK `city_id → cities` (SET NULL).
+`id, city_id, slug, destination_type, price_level, duration_minutes, is_featured,
+is_recommended, latitude, longitude, created_at, price_from, currency_code, rating,
+booking_url, website_url`. `destination_type` is free text (e.g. "Beach", "Heritage
+oasis"). Referenced by `tickets`/`ticket_payments` for bookings.
+
+**`destination_translations`** (15) — PK `(destination_id, locale)`; FK → `destinations`
+(CASCADE). `title, subtitle, summary, description, highlights, visitor_tips, seo_*`.
+
+**`destination_opening_hours`** (18) — PK `id`; unique `(destination_id, locale, day_label)`;
+FK → `destinations` (CASCADE). `day_label, opens_at, closes_at, time_display, sort_order`.
+
+**`media_assets`** (21) — PK `id`. Polymorphic images:
+`entity_type, entity_id, url, alt_en, alt_ar, role, sort_order`. `role='hero'` is the
+primary image picked by the mobile views.
+
+### 4.3 Other content types (analytics + future app features)
+
+**`activities`** (3) — PK `id`; unique `slug`; FKs `city_id`, `destination_id`,
+`category_id` (all SET NULL). `activity_type, difficulty, family_friendly,
+duration_minutes, price_from, is_featured`. **Not read by the app**; feeds analytics.
+
+**`activity_translations`** (6) — PK `(activity_id, locale)`; FK → `activities` (CASCADE).
+
+**`events`** (2) — PK `id`; unique `slug`; FKs `city_id`, `category_id` (SET NULL).
+Time-based events: `starts_at, ends_at, venue, ticket_url, is_free, is_featured`.
+**Not read by the app**; feeds `public_events_*` analytics.
+
+**`event_translations`** (4) — PK `(event_id, locale)`; FK → `events` (CASCADE).
+
+**`trips`** (3) — PK `id`; unique `slug`. `duration_days, is_recommended`.
+**Not read by the app** (the app's AI trip builder assembles trips client-side from
+`mobile_map_places`); feeds `public_content_overview`.
+
+**`trip_translations`** (6) — PK `(trip_id, locale)`; FK → `trips` (CASCADE).
+
+**`trip_items`** (0) — PK `(trip_id, entity_type, entity_id)`; FK → `trips` (CASCADE).
+`day_number, sort_order`. Empty + unused.
+
+**`promotions`** (1) — PK `id`; unique `slug`. `discount_percent, accent_color, cta_url,
+starts_at, ends_at, is_active, sort_order`. Drives `mobile_promotions`.
+
+**`promotion_translations`** (2) — PK `(promotion_id, locale)`; FK → `promotions` (CASCADE).
+`eyebrow, title, summary, cta_label`.
+
+### 4.4 Mobile-specific content tables
+
+**`mobile_map_places`** (622) — PK `id`; unique `slug`. Denormalized, self-contained map
+dataset: `name, category, region, latitude, longitude, price_from, currency_code,
+avg_visit_minutes, rating, image_url, address, description, starts_at, tags[], locale,
+user_rating_count`. Read directly by the **map** and **AI trip** features.
+
+**`mobile_destination_info_items`** (8) — PK `id`; unique `(destination_slug, locale,
+item_key)`. Key/value detail rows shown on destination detail screens. Read by the app.
+
+**`mobile_discover_items`** (4) / **`mobile_discover_item_translations`** (8) — discover
+cards. Drives `mobile_discover`.
+
+**`mobile_navigation_items`** (4) / **`mobile_navigation_item_translations`** (8) — bottom
+nav. Drives `mobile_navigation`. Routes: home, favorites, map, essentials. (The abandoned
+`ai_concierge` route and its translations were removed on 2026-06-11.)
+
+**`ui_translations`** (330) — PK `(key, locale)`. All app copy. Keys prefixed `mobile.` are
+exposed (prefix stripped) via `mobile_copy`.
+
+### 4.5 Users & engagement
+
+**`profiles`** (24) — PK `id` (= `auth.users.id`). `display_name, avatar_url,
+preferred_locale, account_type, company_name, permit_number`. Auto-created by the
+`handle_new_user` trigger on signup.
+
+**`favorites`** (0) — PK `id`; unique `(user_id, entity_type, entity_id)`. Empty + not
+queried by the app (favorites are currently device-local). Unused.
+
+**`reviews`** (0) — PK `id`. `user_id, entity_type, entity_id, rating, comment`. Empty +
+no code path. Unused.
+
+**`businesses`** (2) — PK `id`; unique `commercial_registration_id`; FK `category_key →
+business_categories` (NO ACTION). Submitted via the "Add your business" form (app INSERT).
+`name, contact_name, phone, email, city, description, status, submitted_by`.
+
+**`business_categories`** (7) — PK `key`. Lookup for `businesses.category_key`:
+`key, label_en, label_ar, sort_order`.
+
+### 4.6 Ticketing & payments
+
+**`tickets`** (31) — PK `id`; unique `qr_token`; FK `destination_id → destinations` (SET
+NULL). `user_id, title, qr_token, status, valid_from, valid_until, redeemed_at,
+redeemed_by, created_at`. Written by RPCs only; owner-readable via `mobile_tickets`.
+
+**`ticket_payments`** (1) — PK `id`; unique `(provider, provider_payment_id)` (idempotency);
+FKs `ticket_id`, `destination_id` (SET NULL). `user_id, provider, provider_payment_id,
+provider_status, amount_halalas, currency_code, provider_payload jsonb`.
+
+**`ticket_scans`** (8) — PK `id`; FK `ticket_id → tickets` (CASCADE). `scanned_by,
+scan_status, scanned_at`. Audit trail of gate scans.
+
+---
+
+## 5. Views
+
+### 5.1 App-facing (`mobile_*`) — one row per (entity, locale)
+
+| View | Source | Notes |
+|---|---|---|
+| `mobile_destinations` | destinations + translations + hero media + opening_hours | **Filtered to `region='sharqia'`**; derives a themed `category` slug from `destination_type` |
+| `mobile_categories` | categories + translations | Filtered to a fixed set of 8 category ids |
+| `mobile_copy` | ui_translations WHERE key LIKE 'mobile.%' | Strips the `mobile.` prefix |
+| `mobile_discover` | mobile_discover_items + translations | `is_active = true` |
+| `mobile_navigation` | mobile_navigation_items + translations | `is_active = true` |
+| `mobile_promotions` | promotions + translations | active + within start/end window |
+| `mobile_tickets` | tickets + hero media | (RLS on base `tickets` scopes to owner) |
+
+### 5.2 Analytics (`public_*`) — aggregate only, granted to anon+authenticated
+
+| View | Purpose |
+|---|---|
+| `public_ticket_stats` | Overall ticket counts by status, unique bookers |
+| `public_destination_demand` | Per-destination bookings & redemptions (localized title) |
+| `public_events_monthly` | Events per month (Asia/Riyadh), free vs ticketed |
+| `public_events_by_category` | Event counts per category (kind in event/festival/activity) |
+| `public_experiences_by_region` | Destinations + activities + events per city/region |
+| `public_tickets_by_region` | Tickets per city (via destination.city_id) |
+| `public_revenue_estimate` | Gross/estimated revenue split 70/20/10 (paid tickets) |
+| `public_discount_summary` | Promotion counts & estimated SAR savings |
+| `public_content_overview` | One-row totals across all content types + users |
+
+All 16 views were verified queryable (no broken references) on 2026-06-11.
+
+---
+
+## 6. Functions (RPC) & triggers
+
+All functions are `SECURITY DEFINER`.
+
+| Function | Args | Returns | Grants | Status |
+|---|---|---|---|---|
+| `create_ticket_for_destination` | `p_destination_id, p_valid_until?, p_title?` | uuid | anon, authenticated, service_role | **Used by app** (booking) |
+| `create_ticket_for_destination` | `p_destination_id, p_valid_until?` | uuid | anon, authenticated, service_role | **Redundant overload** (app uses the 3-arg form) |
+| `create_ticket_after_verified_moyasar_payment` | `p_user_id, p_destination_id, p_payment_id, p_payment_status, p_amount_halalas, p_currency_code?, p_provider_payload?` | uuid | service_role | Secure payment→ticket path |
+| `create_ticket_after_moyasar_payment` | (no user_id) | uuid | service_role | **Superseded / dead** |
+| `refresh_ticket_qr_token` | `p_ticket_id` | text | anon, authenticated, service_role | **Used by app** |
+| `scan_ticket_qr` | `p_token` | record | anon, authenticated, service_role | **Used by app** (scanner) |
+| `handle_new_user` | — | trigger | — | Trigger fn (creates `profiles` row) |
+
+**Triggers**
+- `auth.users → on_auth_user_created` → `handle_new_user()` — bootstraps a `profiles` row
+  on signup.
+- System triggers exist on `storage.*` and `realtime.*` (Supabase-managed; not app logic).
+
+**Referenced by the app but MISSING in the database**
+- `delete_user` — called by `auth_service.dart` (account deletion). **Does not exist** →
+  this path fails at runtime.
+- `ai_concierge_message` — was called by the abandoned AI Concierge feature. The feature
+  (code, provider, nav item, copy) was **removed** on 2026-06-11, so this is no longer
+  referenced.
+
+---
+
+## 7. Security / RLS model
+
+- RLS is **enabled on all 32 tables**.
+- **Public content** (cities, categories, destinations, activities, events, trips,
+  promotions, media, all `*_translations`, ui_translations, mobile_* content,
+  business_categories): `SELECT USING (true)`.
+- **User-owned**: `favorites`, `reviews` (own rows), `profiles` (own row),
+  `businesses` (own, insert+select), `tickets`/`ticket_payments`/`ticket_scans`
+  (owner read; writes via SECURITY DEFINER RPCs only).
+- Analytics `public_*` views are aggregate-only and granted to `anon`+`authenticated`.
+
+**Booking trust boundary**: `create_ticket_for_destination` is granted to
+`authenticated`, so the client mints tickets directly after a client-side payment. The
+stricter server-verified path (`create_ticket_after_verified_moyasar_payment`,
+`service_role` only) exists but is not on the client flow. Treat client-created tickets as
+**unverified** until payment verification is enforced server-side.
+
+---
+
+## 8. Relationship diagram
+
+```mermaid
+erDiagram
+  cities ||--o{ city_translations : ""
+  cities ||--o{ destinations : ""
+  cities ||--o{ activities : ""
+  cities ||--o{ events : ""
+  categories ||--o{ category_translations : ""
+  categories ||--o{ activities : ""
+  categories ||--o{ events : ""
+  destinations ||--o{ destination_translations : ""
+  destinations ||--o{ destination_opening_hours : ""
+  destinations ||--o{ activities : ""
+  destinations ||--o{ tickets : ""
+  destinations ||--o{ ticket_payments : ""
+  activities ||--o{ activity_translations : ""
+  events ||--o{ event_translations : ""
+  trips ||--o{ trip_translations : ""
+  trips ||--o{ trip_items : ""
+  promotions ||--o{ promotion_translations : ""
+  mobile_discover_items ||--o{ mobile_discover_item_translations : ""
+  mobile_navigation_items ||--o{ mobile_navigation_item_translations : ""
+  business_categories ||--o{ businesses : ""
+  tickets ||--o{ ticket_scans : ""
+  tickets ||--o{ ticket_payments : ""
+  auth_users ||--|| profiles : "handle_new_user"
+  auth_users ||--o{ tickets : ""
+```
+
+`media_assets` links to any entity via `entity_type`/`entity_id` (no FK — polymorphic).
+`favorites`/`reviews` likewise reference entities polymorphically.
+
+---
+
+## 9. Audit — findings & recommendations
+
+### 9.1 Correctness ✅
+- All 22 foreign keys are consistent (CASCADE on dependent translation/child rows,
+  SET NULL on optional references). No orphaned or contradictory relationships found.
+- All 16 views compile and are queryable.
+- RLS is enabled everywhere; trigger `handle_new_user` is wired correctly.
+
+### 9.2 Unused / not surfaced
+| Object | State | Recommendation |
+|---|---|---|
+| `favorites` | 0 rows; app favourites are local (Hive), polymorphic destinations+events | Keep — reserved for future server sync of the local favourites |
+| `reviews` | 0 rows, no code path | Remove, or build the reviews feature |
+| `trip_items` | 0 rows, app builds trips from `mobile_map_places` | Remove or populate |
+| `events`, `activities`, `trips` (+translations) | Not read by app; **do** feed `public_*` analytics | Keep (analytics); surface in app later |
+| Legacy AlUla data (`al-ula` city, `hegra-after-dark`, `maraya-moments`, `oasis-heritage-walk`, `test-event-half-sar`) | Hidden by the Sharqia filter, still in base tables | Delete if the AlUla direction is fully dropped (note: `test-event-half-sar` is the payment test row) |
+
+### 9.3 Redundant / dead — ✅ RESOLVED 2026-06-12
+- **`create_ticket_after_moyasar_payment`** (old) — **dropped** (migration
+  `20260612001000`). The verified version is what the `verify-moyasar-payment` edge
+  function calls.
+- **`create_ticket_for_destination` 2-arg overload** — **dropped** (same migration);
+  removed a call-ambiguity. The 3-arg form (used by the app) remains.
+- **Duplicate `profiles` RLS policies** — **deduped** (migration `20260612002000`):
+  dropped the redundant authenticated-role SELECT/UPDATE policies; the public-role
+  policies (which cover authenticated users) remain. `profiles` now has exactly one
+  policy per command.
+
+### 9.4 Missing (referenced but absent)
+- **`delete_user`** RPC — ✅ **created** (migration `20260612000000`, SECURITY DEFINER,
+  deletes `auth.users` for `auth.uid()`; cascades remove the user's data). Account
+  deletion now works.
+- **`ai_concierge_message`** RPC — abandoned feature; the app call, AI Concierge feature
+  files, provider, nav item, and copy were removed on 2026-06-11. ✅ Done.
+
+### 9.5 Data-integrity hardening — ✅ MOSTLY DONE
+- Correction to the original audit: the DB **already had** comprehensive CHECK
+  constraints (`tickets.status`, `categories.kind`, `profiles.account_type`, `reviews.*`,
+  all `*_translations.locale`, etc.). Only two columns lacked one: **added**
+  `media_assets_role_check` and `businesses_status_check` (migration `20260612004000`,
+  allowed sets include each column's default).
+- `destination_type` and `mobile_map_places.category` are intentionally free text
+  (descriptive) — left unconstrained on purpose.
+- ✅ `ANALYZE` run 2026-06-12 (stats were stale).
+
+---
+
+_Last verified: 2026-06-11 against project `vdsuwbpvpdzdmmexmgzz` (live)._

@@ -26,7 +26,7 @@ void main() {
         supportedLocales: AppLocale.supported,
         path: AppLocale.translationsPath,
         fallbackLocale: AppLocale.fallback,
-        child: const VisitAlUlaApp(),
+        child: const VisitSharqiaApp(),
       ),
     );
     await tester.pump();

@@ -46,7 +46,7 @@ void main() async {
       supportedLocales: AppLocale.supported,
       path: AppLocale.translationsPath,
       fallbackLocale: AppLocale.fallback,
-      child: VisitAlUlaApp(),
+      child: VisitSharqiaApp(),
     ),
   );
 }

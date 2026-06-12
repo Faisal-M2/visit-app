@@ -16,6 +16,8 @@ import 'package:visit_app/features/destination_detail/widgets/destination_info_s
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/payments/view/moyasar_checkout_view.dart';
+import 'package:visit_app/features/reviews/viewmodel/reviews_viewmodel.dart';
+import 'package:visit_app/features/reviews/widgets/reviews_section.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 import 'package:visit_app/features/trip/model/trip_cart_adapter.dart';
@@ -65,7 +67,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
   @override
   Widget build(BuildContext context) {
     final favViewModel = context.watch<FavoritesViewModel>();
-    final isFav = favViewModel.isFavorite(widget.destination.id);
+    final isFav = favViewModel.isFavoriteDestination(widget.destination.id);
     final tripViewModel = context.watch<TripViewModel>();
     final inTrip = tripViewModel.containsId(widget.destination.id);
 
@@ -79,7 +81,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
         actions: [
           AppBarIcon(
             icon: isFav ? Icons.favorite_rounded : Icons.favorite_border,
-            onPressed: () => favViewModel.toggle(widget.destination),
+            onPressed: () => favViewModel.toggleDestination(widget.destination),
           ),
           AppBarIcon(
             icon: Icons.ios_share_outlined,
@@ -208,6 +210,13 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                       DestinationInfoSection(
                         items: _infoItems,
                         onAction: _openInfoAction,
+                      ),
+                      const SizedBox(height: 28),
+                      ChangeNotifierProvider<ReviewsViewModel>(
+                        create: (_) => ReviewsViewModel(
+                          destinationId: widget.destination.id,
+                        ),
+                        child: const ReviewsSection(),
                       ),
                     ],
                   ),

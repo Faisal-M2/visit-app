@@ -13,6 +13,7 @@ class Destination {
     required this.rating,
     required this.bookingUrl,
     required this.websiteUrl,
+    this.category = '',
     this.openingHours = const [],
     this.infoItems = const [],
   });
@@ -30,6 +31,11 @@ class Destination {
   final double rating;
   final String? bookingUrl;
   final String? websiteUrl;
+
+  /// Category slug (e.g. `heritage`, `dining`, `events`, `stays`, `activities`,
+  /// `shopping`) used by the Home category grid to filter. Comes from the
+  /// `events` table's `category` column.
+  final String category;
   final List<OpeningHours> openingHours;
   final List<DestinationInfoItem> infoItems;
 
@@ -59,6 +65,7 @@ class Destination {
     return Destination(
       id: json['id'] as String,
       slug: json['slug'] as String,
+      category: json['category'] as String? ?? '',
       title: json['title'] as String? ?? '',
       subtitle: json['subtitle'] as String? ?? '',
       summary: json['summary'] as String? ?? '',

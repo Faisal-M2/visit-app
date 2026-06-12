@@ -11,6 +11,7 @@ import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/business/view/add_business_screen.dart';
 import 'package:visit_app/features/content_list/view/content_list_view.dart';
 import 'package:visit_app/features/deals/view/deals_view.dart';
+import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
@@ -38,6 +39,7 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
+    final favoritesViewModel = context.watch<FavoritesViewModel>();
     final isAuthenticated = context.watch<AuthViewModel>().isAuthenticated;
     final content = viewModel.homeContent;
 
@@ -86,9 +88,9 @@ class HomeView extends StatelessWidget {
           _homeSection(
             RelatedQuickAccessSection(
               item: selectedQuickAccess,
-              favoriteIds: viewModel.favoriteHomeCardIds,
+              favoriteIds: favoritesViewModel.favoriteEventIds,
               onItemTap: (item) => _openEventDetails(context, item),
-              onFavoriteTap: viewModel.toggleHomeCardFavorite,
+              onFavoriteTap: favoritesViewModel.toggleEvent,
             ),
           ),
           // Plan with AI — the headline trip-planning entry on Home.
@@ -128,7 +130,8 @@ class HomeView extends StatelessWidget {
               title: content.labels.categoriesTitle,
               items: content.categoryItems,
               isDesktop: isDesktop,
-              onItemTap: (item) => _openCategoryDestinations(context, item.label),
+              onItemTap: (item) =>
+                  _openCategoryDestinations(context, item.id, item.label),
             ),
           ),
           _desktopConstrained(
@@ -137,7 +140,7 @@ class HomeView extends StatelessWidget {
               title: content.labels.whatsNewTitle,
               actionLabel: content.labels.viewAllLabel,
               items: content.whatsNew,
-              favoriteIds: viewModel.favoriteHomeCardIds,
+              favoriteIds: favoritesViewModel.favoriteEventIds,
               isDesktop: isDesktop,
               onViewAll: () => _openEventsPage(
                 context,
@@ -145,7 +148,7 @@ class HomeView extends StatelessWidget {
                 content.whatsNew,
               ),
               onItemTap: (item) => _openEventDetails(context, item),
-              onFavoriteTap: viewModel.toggleHomeCardFavorite,
+              onFavoriteTap: favoritesViewModel.toggleEvent,
             ),
           ),
           _desktopConstrained(
@@ -154,7 +157,7 @@ class HomeView extends StatelessWidget {
               title: content.labels.eventsForYouTitle,
               actionLabel: content.labels.viewAllLabel,
               items: content.eventsForYou,
-              favoriteIds: viewModel.favoriteHomeCardIds,
+              favoriteIds: favoritesViewModel.favoriteEventIds,
               isDesktop: isDesktop,
               onViewAll: () => _openEventsPage(
                 context,
@@ -162,7 +165,7 @@ class HomeView extends StatelessWidget {
                 content.eventsForYou,
               ),
               onItemTap: (item) => _openEventDetails(context, item),
-              onFavoriteTap: viewModel.toggleHomeCardFavorite,
+              onFavoriteTap: favoritesViewModel.toggleEvent,
             ),
           ),
           _desktopConstrained(
@@ -326,9 +329,17 @@ class HomeView extends StatelessWidget {
   }
 
   /// Opens a tappable list of destinations for a category. Tapping a card
-  /// opens its bookable detail screen. (Destinations carry no category field,
-  /// so every category currently lists all destinations.)
-  void _openCategoryDestinations(BuildContext context, String title) {
+  /// opens its bookable detail screen.
+  ///
+  /// Each event row carries a `category` slug (from the `events` table), so we
+  /// filter by an exact match against the tapped category's slug. Categories with
+  /// no matching events show an empty state ("No items yet") rather than the full
+  /// list — so different categories genuinely show different results.
+  void _openCategoryDestinations(
+    BuildContext context,
+    String categorySlug,
+    String title,
+  ) {
     final viewModel = context.read<HomeViewModel>();
     final destinations = viewModel.destinations;
     if (destinations.isEmpty) {
@@ -339,11 +350,15 @@ class HomeView extends StatelessWidget {
       return;
     }
 
+    final filtered = destinations
+        .where((destination) => destination.category == categorySlug)
+        .toList();
+
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ContentListView(
           title: title,
-          items: destinations
+          items: filtered
               .map(
                 (destination) => ContentListItem(
                   id: destination.id,
@@ -372,6 +387,7 @@ class HomeView extends StatelessWidget {
       ),
     );
   }
+
 
   void _showPreparedAction(BuildContext context, String message) {
     ScaffoldMessenger.of(

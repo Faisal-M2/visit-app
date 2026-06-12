@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/theme/app_theme.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
-import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -15,8 +14,8 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 
-class VisitAlUlaApp extends StatelessWidget {
-  const VisitAlUlaApp({super.key});
+class VisitSharqiaApp extends StatelessWidget {
+  const VisitSharqiaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +29,9 @@ class VisitAlUlaApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => HomeViewModel(initialLocale: locale),
         ),
-        ChangeNotifierProvider(create: (_) => FavoritesViewModel()),
+        ChangeNotifierProvider(
+          create: (_) => FavoritesViewModel(initialLocale: locale),
+        ),
         ChangeNotifierProvider(
           create: (_) => MapViewModel(initialLocale: locale),
         ),
@@ -40,9 +41,6 @@ class VisitAlUlaApp extends StatelessWidget {
         // Global so the AI chat + suggestion survive navigating away and back.
         ChangeNotifierProvider(
           create: (_) => AiTripViewModel(locale: locale),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AiConciergeViewModel(initialLocale: locale),
         ),
         ChangeNotifierProvider(
           create: (_) => TicketWalletViewModel(initialLocale: locale),

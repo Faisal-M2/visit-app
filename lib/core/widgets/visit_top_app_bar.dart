@@ -9,9 +9,9 @@ import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/brand_mark.dart';
 import 'package:visit_app/features/account/view/account_view.dart';
-import 'package:visit_app/features/ai_concierge/viewmodel/ai_concierge_viewmodel.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
+import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/city_about/view/city_about_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -165,7 +165,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final homeViewModel = context.read<HomeViewModel>();
     final ticketWalletViewModel = context.read<TicketWalletViewModel>();
     final ticketScannerViewModel = context.read<TicketScannerViewModel>();
-    final aiConciergeViewModel = context.read<AiConciergeViewModel>();
+    final favoritesViewModel = context.read<FavoritesViewModel>();
     Navigator.of(context).pop();
     await context.setLocale(Locale(locale));
     await Future.wait([
@@ -173,7 +173,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
       homeViewModel.setLocale(locale),
       ticketWalletViewModel.setLocale(locale),
       ticketScannerViewModel.setLocale(locale),
-      aiConciergeViewModel.setLocale(locale),
+      favoritesViewModel.setLocale(locale),
     ]);
   }
 }

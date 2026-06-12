@@ -17,6 +17,9 @@ class PromoCard extends StatelessWidget {
   static const Color _photoNavy = Color(0xFF20266A);
   // Muted sage-teal CTA from the brand artwork.
   static const Color _ctaTeal = Color(0xFF5E8C8C);
+  // path2.svg (pure crenellation) intrinsic ratio — rendered full-width via an
+  // AspectRatio so it never overflows, same as the sign-in card.
+  static const double _crenelAspect = 958.14392 / 62.014664; // width / height
 
   @override
   Widget build(BuildContext context) {
@@ -27,15 +30,18 @@ class PromoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Crenellated top edge — merlons in the card navy, the notches reveal
-          // the page background behind for the castle-wall silhouette.
-          SizedBox(
-            height: 28,
+          // the page background behind for the castle-wall silhouette. Full
+          // width via AspectRatio so it can't overflow at any screen size.
+          AspectRatio(
+            aspectRatio: _crenelAspect,
             child: SvgPicture.asset(
-              'assets/images/patterns/path3.svg',
-              fit: BoxFit.fitWidth,
+              'assets/images/patterns/path2.svg',
+              fit: BoxFit.fill,
               colorFilter: const ColorFilter.mode(_photoNavy, BlendMode.srcIn),
             ),
           ),
+          // Gap between the crenellation strip and the card body.
+          const SizedBox(height: 8),
           // Card body.
           ClipRRect(
             borderRadius: const BorderRadius.vertical(
