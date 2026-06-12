@@ -5,6 +5,9 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/localization/translation_assets.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/core/widgets/section_label.dart';
+import 'package:visit_app/features/city_about/widgets/place_row.dart';
+import 'package:visit_app/features/city_about/widgets/tips_list.dart';
+import 'package:visit_app/features/city_about/widgets/weather_panel.dart';
 
 class CityAboutView extends StatelessWidget {
   const CityAboutView({super.key, required this.region});
@@ -52,7 +55,7 @@ class CityAboutView extends StatelessWidget {
                       SectionLabel(
                         context.t('cityAbout.overview'),
                         icon: Icons.article_outlined,
-                        style: _cityAboutSectionLabelStyle,
+                        style: cityAboutSectionLabelStyle,
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -65,16 +68,24 @@ class CityAboutView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      _WeatherPanel(content: content),
+                      CityWeatherPanel(
+                        weather: content.weather,
+                        temperature: content.temperature,
+                        bestSeason: content.bestSeason,
+                      ),
                       const SizedBox(height: 30),
                       SectionLabel(
                         context.t('cityAbout.importantPlaces'),
                         icon: Icons.place_outlined,
-                        style: _cityAboutSectionLabelStyle,
+                        style: cityAboutSectionLabelStyle,
                       ),
                       const SizedBox(height: 12),
                       for (var i = 0; i < content.places.length; i++) ...[
-                        _PlaceRow(index: i + 1, place: content.places[i]),
+                        CityPlaceRow(
+                          index: i + 1,
+                          title: content.places[i].title,
+                          body: content.places[i].body,
+                        ),
                         if (i != content.places.length - 1)
                           const SizedBox(height: 10),
                       ],
@@ -82,10 +93,10 @@ class CityAboutView extends StatelessWidget {
                       SectionLabel(
                         context.t('cityAbout.practicalInfo'),
                         icon: Icons.tips_and_updates_outlined,
-                        style: _cityAboutSectionLabelStyle,
+                        style: cityAboutSectionLabelStyle,
                       ),
                       const SizedBox(height: 12),
-                      _TipsList(tips: content.tips),
+                      CityTipsList(tips: content.tips),
                     ],
                   ),
                 ),
@@ -181,216 +192,6 @@ class _CityHero extends StatelessWidget {
     );
   }
 }
-
-class _WeatherPanel extends StatelessWidget {
-  const _WeatherPanel({required this.content});
-
-  final _CityAboutContent content;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsetsDirectional.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.78)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionLabel(
-            context.t('cityAbout.weather'),
-            icon: Icons.wb_sunny_outlined,
-            style: _cityAboutSectionLabelStyle,
-          ),
-          const SizedBox(height: 14),
-          Text(
-            content.weather,
-            style: const TextStyle(
-              color: AppColors.secondaryText,
-              fontSize: 14,
-              height: 1.5,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _WeatherFact(
-            icon: Icons.thermostat_outlined,
-            label: context.t('cityAbout.temperature'),
-            value: content.temperature,
-          ),
-          const SizedBox(height: 10),
-          _WeatherFact(
-            icon: Icons.event_available_outlined,
-            label: context.t('cityAbout.bestSeason'),
-            value: content.bestSeason,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WeatherFact extends StatelessWidget {
-  const _WeatherFact({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: AppColors.gold, size: 19),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.primaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
-                  fontSize: 13,
-                  height: 1.38,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PlaceRow extends StatelessWidget {
-  const _PlaceRow({required this.index, required this.place});
-
-  final int index;
-  final _CityPlace place;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsetsDirectional.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.elevatedSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              index.toString().padLeft(2, '0'),
-              style: const TextStyle(
-                color: AppColors.gold,
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  place.title,
-                  style: const TextStyle(
-                    color: AppColors.primaryText,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  place.body,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 13,
-                    height: 1.42,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TipsList extends StatelessWidget {
-  const _TipsList({required this.tips});
-
-  final List<String> tips;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (var i = 0; i < tips.length; i++) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                color: AppColors.categoryGreen,
-                size: 19,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  tips[i],
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 14,
-                    height: 1.45,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (i != tips.length - 1) const SizedBox(height: 11),
-        ],
-      ],
-    );
-  }
-}
-
-/// Style for the large icon+title section headers on the City About page.
-const TextStyle _cityAboutSectionLabelStyle = TextStyle(
-  color: AppColors.primaryText,
-  fontSize: 18,
-  fontWeight: FontWeight.w900,
-);
 
 class _CityAboutContent {
   const _CityAboutContent({
