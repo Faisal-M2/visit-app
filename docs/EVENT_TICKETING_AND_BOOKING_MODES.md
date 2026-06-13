@@ -113,8 +113,10 @@ Moyasar transaction (test card + 3DS + double-submit idempotency) — do this be
   To survive that: the booking context is saved to Hive when checkout opens
   (`PaymentCheckoutViewModel._saveInFlightWebContext` → `PendingTicketGrantService`); on
   return, `MainTabsView._handlePaymentReturn` reads the URL (`web_payment_return.dart`),
-  `promoteInFlightToGrant` turns it into a `PendingTicketGrant`, and opening **My Tickets**
-  triggers the existing idempotent recovery (`verify-moyasar-payment`) to issue the ticket.
+  `promoteInFlightToGrant` turns it into a `PendingTicketGrant`, then pushes
+  **`PaymentProcessingView`** ("Completing your payment…") which redeems the grant
+  (idempotent `verify-moyasar-payment`) and shows the **`PaymentSuccessView`** thanks
+  screen with a "View my ticket" CTA — so the return has clear feedback, not a silent wait.
 - Apple Pay / non-3DS still complete in-page via `on_completed` (status `paid`/`authorized`).
 
 **Needs live testing** on the deployed web domain with a Moyasar **test card** (incl. a

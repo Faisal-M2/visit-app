@@ -711,6 +711,7 @@
     "successTitle": "Payment successful",
     "successBody": "Your ticket is ready and saved in My Tickets.",
     "viewTicket": "View my ticket",
+    "processing": "Completing your payment…",
     "ticketPending": "Payment received. We're issuing your ticket — it will appear in My Tickets shortly.",
     "failed": "Payment failed. Please try again.",
     "status": "Payment status",

@@ -18,6 +18,7 @@ import 'package:visit_app/features/home/view/home_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/data/services/pending_ticket_grant_service.dart';
 import 'package:visit_app/data/services/web_payment_return.dart';
+import 'package:visit_app/features/payments/view/payment_processing_view.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/widgets/desktop_nav_bar.dart';
 import 'package:visit_app/features/map/view/map_view.dart';
@@ -64,11 +65,23 @@ class _MainTabsViewState extends State<MainTabsView>
     final ret = readWebPaymentReturn();
     if (ret == null) return;
     clearWebPaymentReturnUrl();
+    // Capture the title before promote (which clears the context) for the thanks.
+    final title =
+        PendingTicketGrantService.instance.readInFlightContext()?['title']
+            as String? ??
+        '';
     final created = await PendingTicketGrantService.instance
         .promoteInFlightToGrant(paymentId: ret.id, status: ret.status);
     if (!mounted) return;
     if (created) {
-      context.read<MainTabsViewModel>().openRoute('tickets');
+      // Show "Completing your payment…" → issue the ticket → thanks screen.
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => PaymentProcessingView(title: title)),
+      );
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.t('payment.failed'))));
     }
   }
 
