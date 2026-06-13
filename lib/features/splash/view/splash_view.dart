@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:visit_app/core/localization/l10n.dart';
+import 'package:flutter/services.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/features/main_tabs/view/main_tabs_view.dart';
 
@@ -11,8 +11,7 @@ class SplashView extends StatefulWidget {
   State<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView>
-    with TickerProviderStateMixin {
+class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
   late final AnimationController _beatController;
   late final AnimationController _wordmarkController;
   late final AnimationController _fadeOutController;
@@ -45,6 +44,8 @@ class _SplashViewState extends State<SplashView>
     super.didChangeDependencies();
     if (!_didInit) {
       _didInit = true;
+      // Decode the backdrop before first paint so it never flashes in.
+      precacheImage(const AssetImage(_backgroundAsset), context);
       _startAnimation();
     }
   }
@@ -86,44 +87,60 @@ class _SplashViewState extends State<SplashView>
 
   @override
   Widget build(BuildContext context) {
-    final textLogoAsset = context.localeCode == 'ar'
-        ? 'assets/logos/text-logo-ar.png'
-        : 'assets/logos/text-logo-en.png';
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: AnimatedBuilder(
-        animation: _fadeOutController,
-        builder: (context, child) {
-          final v = Curves.easeIn.transform(_fadeOutController.value);
-          return Opacity(opacity: 1.0 - v, child: child);
-        },
-        child: Center(
-          child: AnimatedBuilder(
-            animation: Listenable.merge([
-              _wordmarkController,
-              _beatController,
-            ]),
-            builder: (context, child) {
-              final fade =
-                  Curves.easeOut.transform(_wordmarkController.value);
-              final beat = _heartbeatCurve(_beatController.value);
-              final textScale = 1.0 + 0.04 * beat;
-              return Opacity(
-                opacity: fade,
-                child: Transform.scale(
-                  scale: textScale,
-                  child: child,
-                ),
-              );
-            },
-            child: SizedBox(
-              width: 180,
-              child: Image.asset(
-                textLogoAsset,
-                fit: BoxFit.contain,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Transparent system bars so the photo runs edge-to-edge behind the
+      // status bar / Dynamic Island instead of a navy strip.
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: AnimatedBuilder(
+          animation: _fadeOutController,
+          builder: (context, child) {
+            final v = Curves.easeIn.transform(_fadeOutController.value);
+            return Opacity(opacity: 1.0 - v, child: child);
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // BoxFit.cover scales the photo to fill any aspect ratio,
+              // cropping the overflow — no letterbox bars on any screen size.
+              Positioned.fill(
+                child: Image.asset(_backgroundAsset, fit: BoxFit.cover),
               ),
-            ),
+              Center(
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([
+                    _wordmarkController,
+                    _beatController,
+                  ]),
+                  builder: (context, child) {
+                    final fade = Curves.easeOut.transform(
+                      _wordmarkController.value,
+                    );
+                    final beat = _heartbeatCurve(_beatController.value);
+                    final textScale = 1.0 + 0.04 * beat;
+                    return Opacity(
+                      opacity: fade,
+                      child: Transform.scale(scale: textScale, child: child),
+                    );
+                  },
+                  // Combined Arabic-above-English wordmark, same as the home
+                  // app bar — shown regardless of the active locale.
+                  child: SizedBox(
+                    width: 240,
+                    child: Image.asset(
+                      'assets/logos/Logo.png',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -131,9 +148,12 @@ class _SplashViewState extends State<SplashView>
   }
 }
 
+/// Locally-bundled, WebP-compressed splash backdrop. Bundled (not fetched)
+/// so the first screen paints instantly and works offline.
+const String _backgroundAsset = 'assets/images/splash-bg.webp';
+
 /// Smooth sine breathing — like a jellyfish pulse.
 /// t in [0, 1], returns 0..1.
 double _heartbeatCurve(double t) {
   return (math.sin(t * 2 * math.pi - math.pi / 2) + 1) / 2;
 }
-
