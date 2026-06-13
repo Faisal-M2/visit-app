@@ -1841,28 +1841,32 @@
         "platform": "Instagram",
         "handle": "@visit_sharqia",
         "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr",
-        "icon": "camera"
+        "icon": "camera",
+        "followers": "90.3K متابع"
       },
       {
         "id": "x",
         "platform": "X",
         "handle": "@Visit_Sharqia",
         "url": "https://x.com/Visit_Sharqia",
-        "icon": "email"
+        "icon": "email",
+        "followers": "72.1K متابع"
       },
       {
         "id": "tiktok",
         "platform": "TikTok",
         "handle": "@visit_sharqia",
         "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7",
-        "icon": "video"
+        "icon": "video",
+        "followers": "180.8K متابع"
       },
       {
         "id": "snapchat",
         "platform": "Snapchat",
         "handle": "visitsharqia",
         "url": "https://snapchat.com/t/8zHpZYwL",
-        "icon": "chat"
+        "icon": "chat",
+        "followers": "23.4K متابع"
       }
     ],
     "footer": {

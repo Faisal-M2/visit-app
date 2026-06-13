@@ -8,6 +8,7 @@ class HomeSocialLink {
     required this.handle,
     required this.url,
     required this.icon,
+    this.followers = '',
   });
 
   final String id;
@@ -15,4 +16,7 @@ class HomeSocialLink {
   final String handle;
   final String url;
   final IconData icon;
+
+  /// Follower count label shown under the handle (e.g. "90.3K Followers").
+  final String followers;
 }

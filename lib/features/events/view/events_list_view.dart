@@ -133,7 +133,10 @@ class _EventListCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        NetworkImageFill(url: item.imageUrl),
+                        NetworkImageFill(
+                          url: item.imageUrl,
+                          alignment: const Alignment(0, -0.5),
+                        ),
                         const DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(

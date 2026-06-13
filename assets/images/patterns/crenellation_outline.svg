@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- White outline (stroke) version of path2.svg's crenellation, for the
+     detail-page brand band. Same path, rendered as an outline not a fill. -->
+<svg
+   version="1.1"
+   id="svg1"
+   width="958.14392"
+   height="62.014664"
+   viewBox="0 0 958.14392 62.014664"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs id="defs1" />
+  <g id="g1" transform="translate(-46.339756,-130.9492)">
+    <g id="group-MC0">
+      <path
+         id="path2"
+         d="M 0,0 V 3.559 H -17.572 V 0 -4.62 h -9.111 v -8.431 h -20.263 v 9.024 H -56.2 V 0 4.805 H -75.54 V 0 -4.027 h -9.492 v -9.024 h -20.517 v 8.431 h -9.153 V 0 3.559 h -2.471 -15.102 -2.47 V 0 -4.62 h -9.112 v -8.431 h -20.262 v 9.024 h -9.255 V 0 4.805 h -19.339 V 0 -4.027 h -9.492 v -9.024 h -20.518 v 8.431 h -9.153 V 0 3.559 h -2.882 -14.69 -2.882 V 0 -4.62 h -9.112 v -8.431 h -20.262 v 9.024 h -9.255 V 0 4.805 h -19.339 V 0 -4.027 h -9.492 v -9.024 h -20.518 v 8.431 h -9.153 V 0 3.559 h -2.471 -15.101 -2.471 V 0 -4.62 h -9.111 v -8.431 h -20.263 v 9.024 h -9.254 V 0 4.805 h -19.34 V 0 -4.027 h -9.491 v -9.024 h -20.518 v 8.431 h -9.153 V 0 3.559 h -2.471 -15.101 -2.471 V 0 -4.62 h -9.111 v -8.431 h -20.263 v 9.024 h -9.254 V 0 4.805 h -19.34 V 0 -4.027 h -9.492 v -9.024 h -20.517 v 8.431 h -9.154 V 0 3.559 h -2.47 -15.102 -2.471 V 0 -4.62 h -9.111 v -8.431 h -20.262 v 9.024 h -9.255 V 0 4.805 h -19.339 V 0 -4.027 h -9.492 v -9.024 h -20.518 v 8.431 h -9.153 V 0 3.559 h -17.572 v -7.475 h 0.391 v -37.79 H 0.055 V 0 Z"
+         style="fill:none;stroke:#ffffff;stroke-width:2.2;stroke-opacity:1;stroke-linejoin:miter"
+         transform="matrix(1.3333333,0,0,-1.3333333,1004.4104,137.35587)" />
+    </g>
+  </g>
+</svg>

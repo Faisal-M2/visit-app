@@ -5,6 +5,7 @@ class NetworkImageFill extends StatelessWidget {
     super.key,
     required this.url,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.backgroundColor,
   });
 
@@ -13,6 +14,10 @@ class NetworkImageFill extends StatelessWidget {
   /// How the image fills its box. Defaults to [BoxFit.cover]; use
   /// [BoxFit.contain] for low-resolution art that shouldn't be cropped/zoomed.
   final BoxFit fit;
+
+  /// Which part of the image stays visible when [fit] crops it. A negative
+  /// y (towards the top) shows more of the image's top.
+  final AlignmentGeometry alignment;
 
   /// Painted behind the image — fills the letterbox gaps when [fit] is
   /// [BoxFit.contain]. Defaults to transparent.
@@ -30,6 +35,7 @@ class NetworkImageFill extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: fit,
+      alignment: alignment,
       filterQuality: FilterQuality.high,
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       errorBuilder: (_, _, _) => const _NetworkImageFallback(),

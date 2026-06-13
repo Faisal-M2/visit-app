@@ -197,6 +197,7 @@ class MockHomeContentRepository implements HomeContentRepository {
       handle: _string(item, 'handle'),
       url: _string(item, 'url'),
       icon: _icon(_string(item, 'icon')),
+      followers: _string(item, 'followers'),
     );
   }
 

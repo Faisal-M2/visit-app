@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
@@ -29,7 +31,7 @@ class PriceBadge extends StatelessWidget {
       child: Container(
         width: 96,
         height: 46,
-        color: AppColors.fuchsia,
+        color: AppColors.brandRed,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -91,36 +93,32 @@ class _PriceBadgeClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    const curveDepth = 24.0;
+    final w = size.width;
+    final h = size.height;
+    const r = 16.0; // concave scoop radius
 
-    if (isRtl) {
-      final curveStartX = size.width - curveDepth;
-      return Path()
-        ..moveTo(0, 0)
-        ..lineTo(curveStartX, 0)
-        ..quadraticBezierTo(
-          size.width - 3,
-          size.height * 0.28,
-          size.width,
-          size.height * 0.50,
-        )
-        ..quadraticBezierTo(
-          size.width - 3,
-          size.height * 0.72,
-          curveStartX,
-          size.height,
-        )
-        ..lineTo(0, size.height)
-        ..close();
-    }
-
+    // Rectangle with two diagonally-opposite corners scooped inward
+    // (concave): top-start and bottom-end.
     return Path()
-      ..moveTo(curveDepth, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(curveDepth, size.height)
-      ..quadraticBezierTo(3, size.height * 0.72, 0, size.height * 0.50)
-      ..quadraticBezierTo(3, size.height * 0.28, curveDepth, 0)
+      ..moveTo(r, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h - r)
+      // bottom-end scoop — quarter arc centred on the corner
+      ..arcTo(
+        Rect.fromCircle(center: Offset(w, h), radius: r),
+        -math.pi / 2,
+        -math.pi / 2,
+        false,
+      )
+      ..lineTo(0, h)
+      ..lineTo(0, r)
+      // top-start scoop — quarter arc centred on the corner
+      ..arcTo(
+        Rect.fromCircle(center: Offset.zero, radius: r),
+        math.pi / 2,
+        -math.pi / 2,
+        false,
+      )
       ..close();
   }
 
@@ -175,14 +173,16 @@ class DateRangeBadge extends StatelessWidget {
     if (dates == null) return HomeBadge(label: label);
 
     return ClipPath(
-      clipper: _DateRangeBadgeClipper(isRtl: isRtl),
+      clipper: const _CrenellatedBadgeClipper(),
       child: Container(
         width: 124,
-        height: 44,
+        height: 48,
         color: AppColors.fuchsia,
-        padding: EdgeInsetsDirectional.only(
-          start: isRtl ? 0 : 2,
-          end: isRtl ? 24 : 18,
+        padding: const EdgeInsetsDirectional.only(
+          top: 9,
+          start: 8,
+          end: 8,
+          bottom: 2,
         ),
         child: Row(
           children: [
@@ -240,50 +240,51 @@ class DateRangeBadge extends StatelessWidget {
   }
 }
 
-class _DateRangeBadgeClipper extends CustomClipper<Path> {
-  const _DateRangeBadgeClipper({required bool isRtl}) : _isRtl = isRtl;
+/// Clips the badge into a rectangle with a crenellated (battlement) top edge —
+/// the Visit Sharqia brand motif. The top alternates between raised merlons
+/// (y = 0) and lowered crenels (y = [crenelHeight]); sides and bottom are flat.
+class _CrenellatedBadgeClipper extends CustomClipper<Path> {
+  const _CrenellatedBadgeClipper();
 
-  final bool? _isRtl;
-  bool get isRtl => _isRtl ?? false;
+  /// Height of the crenellation teeth.
+  static const double crenelHeight = 6;
+
+  /// Approximate width of each merlon / crenel segment.
+  static const double unit = 11;
 
   @override
   Path getClip(Size size) {
-    const curveDepth = 24.0;
+    final w = size.width;
+    final h = size.height;
+    const c = crenelHeight;
 
-    if (isRtl) {
-      return Path()
-        ..moveTo(size.width, 0)
-        ..lineTo(curveDepth, 0)
-        ..quadraticBezierTo(
-          curveDepth - 3,
-          size.height * 0.58,
-          0,
-          size.height * 0.72,
-        )
-        ..lineTo(0, size.height)
-        ..lineTo(size.width, size.height)
-        ..close();
+    // Odd segment count so the edge starts and ends on a raised merlon.
+    var segments = (w / unit).round();
+    if (segments < 3) segments = 3;
+    if (segments.isEven) segments += 1;
+    final seg = w / segments;
+
+    final path = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, 0);
+
+    var x = 0.0;
+    for (var i = 0; i < segments; i++) {
+      final y = i.isEven ? 0.0 : c; // even = merlon (up), odd = crenel (down)
+      path.lineTo(x, y);
+      x += seg;
+      path.lineTo(x, y);
     }
 
-    final curveStartX = size.width - curveDepth;
-
-    return Path()
-      ..moveTo(0, 0)
-      ..lineTo(curveStartX, 0)
-      ..quadraticBezierTo(
-        curveStartX + 3,
-        size.height * 0.58,
-        size.width,
-        size.height * 0.72,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
+    path
+      ..lineTo(w, 0)
+      ..lineTo(w, h)
       ..close();
+    return path;
   }
 
   @override
-  bool shouldReclip(covariant _DateRangeBadgeClipper oldClipper) =>
-      oldClipper.isRtl != isRtl;
+  bool shouldReclip(covariant _CrenellatedBadgeClipper oldClipper) => false;
 }
 
 class _DateTile extends StatelessWidget {
