@@ -10,6 +10,9 @@ import 'package:visit_app/features/business/view/add_business_screen.dart';
 import 'package:visit_app/features/content_list/view/content_list_view.dart';
 import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
+import 'package:visit_app/features/camping/model/camping_trip.dart';
+import 'package:visit_app/features/camping/view/camping_detail_view.dart';
+import 'package:visit_app/features/camping/widgets/camping_section.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/events/view/events_list_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -171,6 +174,12 @@ class HomeView extends StatelessWidget {
           ),
           _desktopConstrained(
             isDesktop,
+            CampingSection(
+              onTripTap: (trip) => _openCampingDetail(context, trip),
+            ),
+          ),
+          _desktopConstrained(
+            isDesktop,
             OfferCardListSection(
               title: content.labels.exploreOffersTitle,
               actionLabel: content.labels.viewAllLabel,
@@ -324,6 +333,12 @@ class HomeView extends StatelessWidget {
         ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
+  }
+
+  void _openCampingDetail(BuildContext context, CampingTrip trip) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => CampingDetailView(trip: trip)));
   }
 
   void _openDeals(BuildContext context) {

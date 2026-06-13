@@ -613,6 +613,14 @@
     "gettingThere": "Getting There",
     "visitWebsite": "Website"
   },
+  "camping": {
+    "sectionTitle": "Plan Your Camping with Kashet",
+    "poweredBy": "Powered by Kashet",
+    "perNight": "per night",
+    "priceFrom": "SAR {amount}",
+    "bookNow": "Book this camp",
+    "bookingSoon": "We'll reach out shortly to confirm your camping booking."
+  },
   "detail": {
     "premiumRated": "{rating} premium rated",
     "from": "Start from",

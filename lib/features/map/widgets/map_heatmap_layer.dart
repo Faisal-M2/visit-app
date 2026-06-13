@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/data/models/map_place.dart';
 
 /// Snapchat-Map-style heat overlay. Each place contributes a warm glow whose
@@ -33,11 +34,7 @@ class MapHeatmapLayer extends StatelessWidget {
 }
 
 class _HeatPainter extends CustomPainter {
-  _HeatPainter({
-    required this.camera,
-    required this.places,
-    required this.now,
-  });
+  _HeatPainter({required this.camera, required this.places, required this.now});
 
   final MapCamera camera;
   final List<MapPlace> places;
@@ -67,14 +64,15 @@ class _HeatPainter extends CustomPainter {
         continue;
       }
 
-      // Brand magenta glow. Green channel stays 0, so additive blending tops
-      // out at hot pink/magenta at the busiest cores instead of white.
+      // Brand gold glow (AppColors.gold). Additive blending brightens the
+      // busiest cores toward warm amber — reads as "heat" and matches the app
+      // identity (replacing the old magenta).
       final paint = Paint()
         ..blendMode = BlendMode.plus
         ..shader = RadialGradient(
           colors: [
-            Color.fromRGBO(255, 0, 150, 0.16 * weight),
-            const Color.fromRGBO(154, 0, 143, 0.0),
+            AppColors.gold.withValues(alpha: 0.18 * weight),
+            AppColors.gold.withValues(alpha: 0.0),
           ],
           stops: const [0.0, 1.0],
         ).createShader(Rect.fromCircle(center: offset, radius: radius));
@@ -87,8 +85,7 @@ class _HeatPainter extends CustomPainter {
 
   /// 0..1 popularity (log-scaled review count) × time-of-day factor.
   double _weight(MapPlace place) {
-    final pop =
-        math.log(1 + place.userRatingCount) / math.log(1 + 15000);
+    final pop = math.log(1 + place.userRatingCount) / math.log(1 + 15000);
     final popN = pop.clamp(0.0, 1.0);
     return (0.15 + 0.85 * popN) * _timeFactor(place.category);
   }
@@ -106,7 +103,10 @@ class _HeatPainter extends CustomPainter {
       MapPlaceCategory.cafe =>
         (0.4 + 0.6 * math.max(bell(9, 2.2), bell(16.5, 2.6))).clamp(0.2, 1.0),
       MapPlaceCategory.restaurant =>
-        (0.3 + 0.7 * math.max(bell(13.5, 1.6), bell(20.5, 2.1))).clamp(0.2, 1.0),
+        (0.3 + 0.7 * math.max(bell(13.5, 1.6), bell(20.5, 2.1))).clamp(
+          0.2,
+          1.0,
+        ),
       MapPlaceCategory.hotel => (0.5 + 0.4 * bell(22, 4)).clamp(0.3, 1.0),
       MapPlaceCategory.attraction =>
         ((weekend ? 0.6 : 0.4) + 0.6 * bell(18.5, 3.5)).clamp(0.25, 1.0),

@@ -613,6 +613,14 @@
     "gettingThere": "الوصول إلى الوجهة",
     "visitWebsite": "الموقع الإلكتروني"
   },
+  "camping": {
+    "sectionTitle": "خطّط لرحلتك البرية مع كشّة",
+    "poweredBy": "مُقدّم من كشّة",
+    "perNight": "لليلة",
+    "priceFrom": "{amount} ريال",
+    "bookNow": "احجز هذه الرحلة",
+    "bookingSoon": "سنتواصل معك قريباً لتأكيد حجز رحلتك البرية."
+  },
   "detail": {
     "premiumRated": "تقييم مميز {rating}",
     "from": "يبدأ من",
