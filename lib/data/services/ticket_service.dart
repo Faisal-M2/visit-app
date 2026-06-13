@@ -1,3 +1,4 @@
+import 'package:visit_app/data/models/event_capacity_status.dart';
 import 'package:visit_app/data/models/ticket.dart';
 import 'package:visit_app/data/models/ticket_scan_result.dart';
 import 'package:visit_app/data/services/cache_service.dart';
@@ -123,6 +124,36 @@ class TicketService {
       },
     );
     return response as String;
+  }
+
+  Future<String> createTicketForEvent(String eventId, {String? title}) async {
+    await _supabaseService.ensureFreshSession();
+    final response = await _supabaseService.requireClient().rpc(
+      'create_ticket_for_event',
+      params: {
+        'p_event_id': eventId,
+        if (title?.trim().isNotEmpty == true) 'p_title': title!.trim(),
+      },
+    );
+    return response as String;
+  }
+
+  /// Live capacity for an event (for "sold out" UI). Returns null on error or
+  /// for events with no capacity row.
+  Future<EventCapacityStatus?> getEventCapacityStatus(String eventId) async {
+    try {
+      final response = await _supabaseService.requireClient().rpc(
+        'event_capacity_status',
+        params: {'p_event_id': eventId},
+      );
+      final rows = response as List<dynamic>;
+      if (rows.isEmpty) return null;
+      return EventCapacityStatus.fromJson(
+        Map<String, dynamic>.from(rows.first),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<String> refreshTicketQrToken(String ticketId) async {

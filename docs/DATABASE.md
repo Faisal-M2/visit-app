@@ -62,6 +62,7 @@ always running. Two reliable alternatives:
 | `mobile_promotions` (view) | Promo banner |
 | `mobile_copy` (view) | App text/copy |
 | `mobile_tickets` (view) | Ticket wallet |
+| `mobile_events` (view) | Home "What's New" / "Events for you" overlay (`SupabaseHomeContentRepository`) |
 | `mobile_destination_info_items` (table) | Destination detail info rows |
 | `mobile_map_places` (table) | Map + AI trip builder (client-side) |
 | `media_assets`, `destinations`, `destination_translations` (tables) | Fallback hydration only |
@@ -133,11 +134,28 @@ duration_minutes, price_from, is_featured`. **Not read by the app**; feeds analy
 
 **`activity_translations`** (6) — PK `(activity_id, locale)`; FK → `activities` (CASCADE).
 
-**`events`** (2) — PK `id`; unique `slug`; FKs `city_id`, `category_id` (SET NULL).
-Time-based events: `starts_at, ends_at, venue, ticket_url, is_free, is_featured`.
-**Not read by the app**; feeds `public_events_*` analytics.
+**`events`** (34) — PK `id`; unique `slug`; FKs `city_id`, `category_id` (SET NULL).
+Time-based events plus home-card fields: `starts_at` (now **nullable** — card events
+carry a localized `date_label` instead), `ends_at, venue, ticket_url, is_free,
+is_featured`, and the app fields added in the 2026-06-13 consolidation
+(`price_from, currency_code, booking_destination_slug, image_url, logo_url,
+show_in_whats_new, show_in_events_for_you, sort_order`). Read by the app via the
+`mobile_events` view (below) and feeds `public_events_*` analytics. **Was duplicated**
+by a standalone denormalized `mobile_events` table; that table was folded into
+`events` + `event_translations` and replaced with a view — see §9.6.
 
-**`event_translations`** (4) — PK `(event_id, locale)`; FK → `events` (CASCADE).
+**`event_translations`** (66) — PK `(event_id, locale)`; FK → `events` (CASCADE).
+Localized event display: `title, summary, description, seo_*` plus the home-card
+display fields added 2026-06-13 (`date_label, price_label, duration_label,
+arrival_time, age_restriction, parking, tags`).
+
+**Event booking model** (added 2026-06-13, migrations `20260613020000/21000/22000`) —
+`events` also has `booking_mode` (CHECK `ticket|external|location|info`, default
+`ticket`), `capacity` (null = unlimited), `external_url, phone, address, latitude,
+longitude`. Tickets are now bookable directly against an event: `tickets.event_id`
+and `ticket_payments.event_id` (FK → events, SET NULL). See
+`docs/EVENT_TICKETING_AND_BOOKING_MODES.md` for the full model + the still-pending
+Edge Function + Flutter work.
 
 **`trips`** (3) — PK `id`; unique `slug`. `duration_days, is_recommended`.
 **Not read by the app** (the app's AI trip builder assembles trips client-side from
@@ -220,7 +238,8 @@ scan_status, scanned_at`. Audit trail of gate scans.
 | `mobile_discover` | mobile_discover_items + translations | `is_active = true` |
 | `mobile_navigation` | mobile_navigation_items + translations | `is_active = true` |
 | `mobile_promotions` | promotions + translations | active + within start/end window |
-| `mobile_tickets` | tickets + hero media | (RLS on base `tickets` scopes to owner) |
+| `mobile_tickets` | tickets + hero media + event image | `image_url` falls back to `events.image_url`; exposes `event_id` (2026-06-13) |
+| `mobile_events` | events + event_translations | Per-locale home event cards (+ booking_mode/capacity/external_url/phone/address/lat/long + `sold_out` via `event_is_sold_out()`); filter on `locale`, order by `sort_order` |
 
 ### 5.2 Analytics (`public_*`) — aggregate only, granted to anon+authenticated
 
@@ -247,6 +266,9 @@ All functions are `SECURITY DEFINER`.
 | Function | Args | Returns | Grants | Status |
 |---|---|---|---|---|
 | `create_ticket_for_destination` | `p_destination_id, p_valid_until?, p_title?` | uuid | anon, authenticated, service_role | **Used by app** (booking) |
+| `create_ticket_for_event` | `p_event_id, p_title?, p_valid_until?` | uuid | anon, authenticated, service_role | Free event ticket; capacity-enforced (2026-06-13) |
+| `create_ticket_after_verified_moyasar_payment_for_event` | `p_user_id, p_event_id, p_payment_id, p_payment_status, p_amount_halalas, p_currency_code?, p_provider_payload?` | uuid | service_role | Paid event ticket — called by `verify-moyasar-payment` (deployed 2026-06-13) |
+| `event_capacity_status` | `p_event_id` | record | anon, authenticated, service_role | `(capacity, sold, remaining, sold_out)` for sold-out UI |
 | `create_ticket_for_destination` | `p_destination_id, p_valid_until?` | uuid | anon, authenticated, service_role | **Redundant overload** (app uses the 3-arg form) |
 | `create_ticket_after_verified_moyasar_payment` | `p_user_id, p_destination_id, p_payment_id, p_payment_status, p_amount_halalas, p_currency_code?, p_provider_payload?` | uuid | service_role | Secure payment→ticket path |
 | `create_ticket_after_moyasar_payment` | (no user_id) | uuid | service_role | **Superseded / dead** |
@@ -367,6 +389,35 @@ erDiagram
   (descriptive) — left unconstrained on purpose.
 - ✅ `ANALYZE` run 2026-06-12 (stats were stale).
 
+### 9.6 Duplicate-entity consolidation (i18n convention) — events ✅, places pending
+
+The project convention is **`<entity>` (language-neutral) + `<entity>_translations`
+(locale rows) → `mobile_<entity>` VIEW** (e.g. `destinations` → `mobile_destinations`).
+A few newer `mobile_*` tables broke it by folding both languages into duplicate
+per-locale rows in a standalone table:
+
+- **`mobile_events`** — ✅ **RESOLVED 2026-06-13** (migration
+  `20260613000000_phase1_consolidate_events.sql`). The standalone table (32 events ×
+  en/ar) duplicated the existing `events`/`event_translations` concept. It was folded
+  into `events` (+ app card columns) and `event_translations` (+ localized display
+  columns) and replaced with a `mobile_events` **view**. App code (`SupabaseHomeContentRepository`)
+  reads the view unchanged. A backup table `_backup_mobile_events_20260613` is retained
+  until the change is confirmed in the running app, then should be dropped.
+- **`mobile_map_places`** (622 rows, **`en` only** — 622 distinct slugs, `UNIQUE (slug)`)
+  and **`mobile_destination_info_items`** (8 rows, **`en` only**) — ⏳ **still
+  denormalized** (Convention B). They violate the convention *structurally* (standalone
+  table + `locale` column, read directly), but hold **no duplicate-language rows today**,
+  so there is no actual data scatter yet — only a latent risk once Arabic is added.
+  Normalizing to base + `_translations` + view requires Dart changes
+  (`map_places_service.dart`, `visit_content_service.dart`) and map/detail retesting.
+  **Deferred to Phase 2 — full handoff in `docs/PHASE2_NORMALIZE_MOBILE_TABLES.md`.**
+
+**Destinations vs `mobile_map_places`**: kept as separate tables on purpose — curated
+bookable `destinations` (11) vs the ~600-place map/POI dataset. The single shared slug
+`khobar-corniche` (a curated destination that is also a map pin) is **intentional, not a
+bug**; no FK links them by design.
+
 ---
 
-_Last verified: 2026-06-11 against project `vdsuwbpvpdzdmmexmgzz` (live)._
+_Last verified: 2026-06-13 against project `vdsuwbpvpdzdmmexmgzz` (live). Events
+consolidation applied 2026-06-13; see §9.6._

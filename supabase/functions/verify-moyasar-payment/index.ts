@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 type VerifyPaymentRequest = {
   destinationId?: unknown;
+  eventId?: unknown;
   paymentId?: unknown;
   paymentStatus?: unknown;
   amountHalalas?: unknown;
@@ -60,7 +61,13 @@ Deno.serve(async (req) => {
     }
 
     const body = await readJson(req);
-    const destinationId = requiredString(body.destinationId, "destinationId");
+    // Exactly one of destinationId / eventId — events book against the event,
+    // destinations against the destination. (Destination path unchanged.)
+    const destinationId = optionalString(body.destinationId);
+    const eventId = optionalString(body.eventId);
+    if ((destinationId && eventId) || (!destinationId && !eventId)) {
+      throw new Error("Provide exactly one of destinationId or eventId");
+    }
     const paymentId = requiredString(body.paymentId, "paymentId");
     const amountHalalas = requiredPositiveInteger(
       body.amountHalalas,
@@ -74,6 +81,7 @@ Deno.serve(async (req) => {
       amountHalalas,
       currencyCode,
       destinationId,
+      eventId,
       paymentId,
     });
 
@@ -93,18 +101,31 @@ Deno.serve(async (req) => {
       { auth: { persistSession: false } },
     );
 
-    const { data, error } = await supabaseAdmin.rpc(
-      "create_ticket_after_verified_moyasar_payment",
-      {
-        p_user_id: userData.user.id,
-        p_destination_id: destinationId,
-        p_payment_id: paymentId,
-        p_payment_status: paymentStatus,
-        p_amount_halalas: amountHalalas,
-        p_currency_code: currencyCode,
-        p_provider_payload: providerPayload,
-      },
-    );
+    const { data, error } = eventId
+      ? await supabaseAdmin.rpc(
+        "create_ticket_after_verified_moyasar_payment_for_event",
+        {
+          p_user_id: userData.user.id,
+          p_event_id: eventId,
+          p_payment_id: paymentId,
+          p_payment_status: paymentStatus,
+          p_amount_halalas: amountHalalas,
+          p_currency_code: currencyCode,
+          p_provider_payload: providerPayload,
+        },
+      )
+      : await supabaseAdmin.rpc(
+        "create_ticket_after_verified_moyasar_payment",
+        {
+          p_user_id: userData.user.id,
+          p_destination_id: destinationId,
+          p_payment_id: paymentId,
+          p_payment_status: paymentStatus,
+          p_amount_halalas: amountHalalas,
+          p_currency_code: currencyCode,
+          p_provider_payload: providerPayload,
+        },
+      );
 
     if (error) {
       console.error("Ticket RPC failed", error);
@@ -156,7 +177,8 @@ function validatePayment(
   expected: {
     amountHalalas: number;
     currencyCode: string;
-    destinationId: string;
+    destinationId?: string;
+    eventId?: string;
     paymentId: string;
   },
 ) {
@@ -181,12 +203,20 @@ function validatePayment(
   }
 
   if (isRecord(payment.metadata)) {
-    const destinationId = payment.metadata.destination_id;
-    if (
-      typeof destinationId === "string" &&
-      destinationId !== expected.destinationId
-    ) {
-      throw new Error("Payment destination mismatch");
+    if (expected.destinationId) {
+      const destinationId = payment.metadata.destination_id;
+      if (
+        typeof destinationId === "string" &&
+        destinationId !== expected.destinationId
+      ) {
+        throw new Error("Payment destination mismatch");
+      }
+    }
+    if (expected.eventId) {
+      const eventId = payment.metadata.event_id;
+      if (typeof eventId === "string" && eventId !== expected.eventId) {
+        throw new Error("Payment event mismatch");
+      }
     }
   }
 }
@@ -206,6 +236,12 @@ function requiredString(value: unknown, name: string): string {
     throw new Error(`Missing ${name}`);
   }
   return value.trim();
+}
+
+function optionalString(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? undefined : trimmed;
 }
 
 function requiredPositiveInteger(value: unknown, name: string): number {

@@ -312,15 +312,16 @@ class HomeView extends StatelessWidget {
           builder: (_) => DestinationDetailView(
             destination: detailDestination,
             copy: viewModel.copy,
+            event: event,
           ),
         ),
       );
     } catch (e, st) {
       debugPrint('Event detail navigation error: $e\n$st');
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
   }

@@ -51,6 +51,13 @@ class PaymentCheckoutViewModel extends BaseViewModel {
   /// next loads. The view should reassure the user and send them to My Tickets.
   bool get ticketPending => _ticketPending;
 
+  /// Non-empty event id when this checkout books an event (else null → the
+  /// destination path is used, unchanged).
+  String? get _eventId {
+    final id = _args.eventId;
+    return (id != null && id.isNotEmpty) ? id : null;
+  }
+
   String text(String key) {
     final value = _copy[key]?.trim();
     if (value != null && value.isNotEmpty) return value;
@@ -98,7 +105,8 @@ class PaymentCheckoutViewModel extends BaseViewModel {
       _ticketPending = false;
       setLoading();
       final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
-        destinationId: _args.destination.id,
+        destinationId: _eventId == null ? _args.destination.id : null,
+        eventId: _eventId,
         paymentId: result.id,
         paymentStatus: result.status.name,
         amountHalalas: _args.amountHalalas,
@@ -164,7 +172,8 @@ class PaymentCheckoutViewModel extends BaseViewModel {
       _ticketPending = false;
       setLoading();
       final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
-        destinationId: _args.destination.id,
+        destinationId: _eventId == null ? _args.destination.id : null,
+        eventId: _eventId,
         paymentId: paymentId,
         paymentStatus: status,
         amountHalalas: _args.amountHalalas,
@@ -209,7 +218,8 @@ class PaymentCheckoutViewModel extends BaseViewModel {
       await _pendingGrants.save(
         PendingTicketGrant(
           paymentId: paymentId,
-          destinationId: _args.destination.id,
+          destinationId: _eventId == null ? _args.destination.id : '',
+          eventId: _eventId,
           paymentStatus: status,
           amountHalalas: _args.amountHalalas,
           currencyCode: _args.currencyCode,
