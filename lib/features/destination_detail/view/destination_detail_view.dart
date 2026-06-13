@@ -144,6 +144,8 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                   width: double.infinity,
                 ),
               ),
+              // Breathing room between the band and the details content.
+              const SliverToBoxAdapter(child: SizedBox(height: 20)),
               DestinationDetailBody(
                 destinationId: widget.destination.id,
                 description: widget.destination.description,

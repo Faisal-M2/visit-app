@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/visit_glass_badge.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 
 /// Full-screen "View All" list of events, rendered as rich single-column
@@ -164,7 +165,7 @@ class _EventListCard extends StatelessWidget {
                           PositionedDirectional(
                             end: 12,
                             bottom: 12,
-                            child: _DateBadge(label: item.dateLabel),
+                            child: VisitGlassBadge(label: item.dateLabel),
                           ),
                       ],
                     ),
@@ -299,8 +300,11 @@ class _CategoryBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.local_activity_outlined,
-              size: 13, color: AppColors.gold),
+          const Icon(
+            Icons.local_activity_outlined,
+            size: 13,
+            color: AppColors.gold,
+          ),
           const SizedBox(width: 5),
           Text(
             label,
@@ -326,7 +330,9 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     const size = _EventListCard._logoSize;
     final hasLogo = url != null && url!.trim().isNotEmpty;
-    final letter = title.trim().isNotEmpty ? title.trim()[0].toUpperCase() : '?';
+    final letter = title.trim().isNotEmpty
+        ? title.trim()[0].toUpperCase()
+        : '?';
 
     return Container(
       width: size,
@@ -400,33 +406,6 @@ class _LogoNotchClipper extends CustomClipper<Path> {
       oldClipper.inset != inset ||
       oldClipper.notchRadius != notchRadius ||
       oldClipper.corner != corner;
-}
-
-/// The event period, shown as a solid SDA-blue pill on the hero image
-/// (image-2 style). Always shows the date label text as-is.
-class _DateBadge extends StatelessWidget {
-  const _DateBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.fuchsia,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
 }
 
 class _MetaRow extends StatelessWidget {
