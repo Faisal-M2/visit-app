@@ -4,7 +4,6 @@ import 'package:share_plus/share_plus.dart' show Share;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
@@ -109,8 +108,8 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                     width: double.infinity,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 9),
-                      child: SvgPicture.asset(
-                        'assets/images/patterns/crenellation_outline.svg',
+                      child: Image.asset(
+                        'assets/logos/Logo.png',
                         fit: BoxFit.fitHeight,
                         alignment: Alignment.center,
                       ),
