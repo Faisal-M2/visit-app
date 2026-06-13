@@ -88,6 +88,10 @@ class _WebCardFormState extends State<WebCardForm> {
       ..setProperty('publishable_api_key'.toJS, widget.publishableApiKey.toJS)
       // Moyasar appends ?id=&status=&message= here after card payment / 3DS.
       ..setProperty('callback_url'.toJS, web.window.location.origin.toJS)
+      // Pin the form language so name validation isn't affected by <html lang>.
+      ..setProperty('language'.toJS, 'en'.toJS)
+      // Let the form fill the available width instead of the 360px default cap.
+      ..setProperty('fixed_width'.toJS, false.toJS)
       ..setProperty('methods'.toJS, <JSAny>['creditcard'.toJS].toJS)
       ..setProperty('metadata'.toJS, widget.metadata.jsify() ?? JSObject())
       ..setProperty('on_completed'.toJS, _onCompleted.toJS)
