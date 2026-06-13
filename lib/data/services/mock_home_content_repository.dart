@@ -123,6 +123,13 @@ class MockHomeContentRepository implements HomeContentRepository {
       priceFrom: _double(item, 'priceFrom'),
       currencyCode: _string(item, 'currencyCode', fallback: 'SAR'),
       bookingDestinationSlug: _string(item, 'bookingDestinationSlug'),
+      durationLabel: item['durationLabel'] as String?,
+      arrivalTime: item['arrivalTime'] as String?,
+      ageRestriction: item['ageRestriction'] as String?,
+      parking: item['parking'] as String?,
+      logoUrl: item['logoUrl'] is String
+          ? _image(item['logoUrl'] as String)
+          : null,
     );
   }
 

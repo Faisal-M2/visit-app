@@ -12,6 +12,11 @@ class HomeEventCard {
     required this.priceFrom,
     required this.currencyCode,
     required this.bookingDestinationSlug,
+    this.durationLabel,
+    this.arrivalTime,
+    this.ageRestriction,
+    this.parking,
+    this.logoUrl,
   });
 
   final String id;
@@ -25,4 +30,11 @@ class HomeEventCard {
   final double priceFrom;
   final String currencyCode;
   final String bookingDestinationSlug;
+  final String? durationLabel;
+  final String? arrivalTime;
+  final String? ageRestriction;
+  final String? parking;
+
+  /// Square brand logo shown on the events list card. Optional.
+  final String? logoUrl;
 }

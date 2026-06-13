@@ -11,6 +11,7 @@ import 'package:visit_app/features/content_list/view/content_list_view.dart';
 import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
+import 'package:visit_app/features/events/view/events_list_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/home/widgets/home_ai_banner.dart';
 import 'package:visit_app/features/home/widgets/home_content_sections.dart';
@@ -302,24 +303,26 @@ class HomeView extends StatelessWidget {
   }
 
   void _openEventDetail(BuildContext context, HomeEventDetail event) {
-    final viewModel = context.read<HomeViewModel>();
-    final detailDestination = viewModel.detailDestinationFor(event);
-    if (detailDestination == null) {
-      _showPreparedAction(
-        context,
-        viewModel.homeContent?.labels.preparedActionMessage ?? '',
-      );
-      return;
-    }
+    try {
+      final viewModel = context.read<HomeViewModel>();
+      final detailDestination = viewModel.detailDestinationFor(event);
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => DestinationDetailView(
-          destination: detailDestination,
-          copy: viewModel.copy,
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => DestinationDetailView(
+            destination: detailDestination,
+            copy: viewModel.copy,
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e, st) {
+      debugPrint('Event detail navigation error: $e\n$st');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
   }
 
   void _openDeals(BuildContext context) {
@@ -414,21 +417,17 @@ class HomeView extends StatelessWidget {
     String title,
     List<HomeEventCard> items,
   ) {
-    _openContentList(
-      context,
-      title: title,
-      items: items
-          .map(
-            (e) => ContentListItem(
-              id: e.id,
-              title: e.title,
-              subtitle: e.description,
-              badge: e.tags.isNotEmpty ? e.tags.first : null,
-              imageUrl: e.imageUrl,
-              priceLabel: e.priceLabel.isNotEmpty ? e.priceLabel : null,
-            ),
-          )
-          .toList(),
+    final viewModel = context.read<HomeViewModel>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => EventsListView(
+          title: title,
+          items: items,
+          favoriteIds: viewModel.favoriteHomeCardIds,
+          onItemTap: (item) => _openEventDetails(context, item),
+          onFavoriteTap: viewModel.toggleHomeCardFavorite,
+        ),
+      ),
     );
   }
 

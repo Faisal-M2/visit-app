@@ -83,4 +83,35 @@ class HomeContent {
   final List<HomeSocialLink> social;
   final HomeFooterContent footer;
   final HomeTextLabels labels;
+
+  /// Returns a copy with the event lists replaced — used to overlay
+  /// Supabase-backed events on top of the JSON-sourced base content.
+  HomeContent copyWith({
+    List<HomeEventCard>? whatsNew,
+    List<HomeEventCard>? eventsForYou,
+  }) {
+    return HomeContent(
+      title: title,
+      summary: summary,
+      featured: featured,
+      quickAccessItems: quickAccessItems,
+      signInCta: signInCta,
+      promoBanner: promoBanner,
+      discoverCards: discoverCards,
+      categoryItems: categoryItems,
+      whatsNew: whatsNew ?? this.whatsNew,
+      eventsForYou: eventsForYou ?? this.eventsForYou,
+      offers: offers,
+      attractions: attractions,
+      experiences: experiences,
+      products: products,
+      storeSubtitle: storeSubtitle,
+      storePaymentLink: storePaymentLink,
+      utilityLinks: utilityLinks,
+      whatsOn: whatsOn,
+      social: social,
+      footer: footer,
+      labels: labels,
+    );
+  }
 }

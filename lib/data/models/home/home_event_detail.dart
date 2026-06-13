@@ -16,6 +16,10 @@ class HomeEventDetail {
     required this.priceFrom,
     required this.currencyCode,
     required this.bookingDestinationSlug,
+    this.durationLabel,
+    this.arrivalTime,
+    this.ageRestriction,
+    this.parking,
   });
 
   factory HomeEventDetail.fromFeature(HomeFeatureCard item) {
@@ -47,6 +51,10 @@ class HomeEventDetail {
       priceFrom: item.priceFrom,
       currencyCode: item.currencyCode,
       bookingDestinationSlug: item.bookingDestinationSlug,
+      durationLabel: item.durationLabel,
+      arrivalTime: item.arrivalTime,
+      ageRestriction: item.ageRestriction,
+      parking: item.parking,
     );
   }
 
@@ -61,4 +69,8 @@ class HomeEventDetail {
   final double priceFrom;
   final String currencyCode;
   final String bookingDestinationSlug;
+  final String? durationLabel;
+  final String? arrivalTime;
+  final String? ageRestriction;
+  final String? parking;
 }

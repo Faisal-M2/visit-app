@@ -22,7 +22,9 @@ class DestinationDetailHeader extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Hero(
-              tag: destination.id,
+              tag: destination.id.isNotEmpty
+                  ? destination.id
+                  : 'detail_${destination.slug}',
               child: NetworkImageFill(url: destination.imageUrl),
             ),
             const DecoratedBox(

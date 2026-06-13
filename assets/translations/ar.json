@@ -646,7 +646,9 @@
       "parkingQuery": "مواقف البلدة القديمة الجنوبية، الشرقية، السعودية",
       "getDirections": "الحصول على الاتجاهات",
       "perPerson": "للشخص",
-      "pricePerPerson": "من {price} للشخص"
+      "pricePerPerson": "من {price} للشخص",
+      "time": "الوقت",
+      "location": "الموقع"
     }
   },
   "ticket": {
@@ -1161,68 +1163,569 @@
     ],
     "whatsNew": [
       {
-        "id": "eid-ithra-2026",
-        "title": "من قتل ماضي مظلوم",
-        "dateLabel": "28 مايو إلى 31 مايو",
+        "id": "saudi-film-festival",
+        "title": "مهرجان أفلام السعودية",
+        "dateLabel": "26 يونيو - 2 يوليو 2026",
         "tags": [
-          "مجاني",
-          "مهرجان"
+          "ثقافة وتراث",
+          "يوجد رسوم"
         ],
-        "subtitle": "عرض مسرحي جديد",
-        "description": "عرض مشوق ضمن فعاليات المنطقة الشرقية بتجربة فنية مختلفة.",
-        "priceLabel": "دخول مجاني",
+        "subtitle": "إثراء — الخبر",
+        "description": "الدورة الـ12 من مهرجان أفلام السعودية في إثراء بالخبر.",
+        "priceLabel": "يوجد رسوم",
         "priceFrom": 0,
         "currencyCode": "SAR",
-        "bookingDestinationSlug": "khobar-corniche",
-        "imageUrl": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Saudi-Film-Festival.png",
+        "durationLabel": "7:00 مساءً - 11:00 مساءً",
+        "logoUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Logos/ithra.png"
       },
       {
-        "id": "eid-ajdan-2026",
-        "title": "مينانا بالقطيف",
-        "dateLabel": "28 مايو إلى 29 مايو",
+        "id": "qatif-cinema",
+        "title": "سينما القطيف",
+        "dateLabel": "1 - 14 يونيو 2026",
         "tags": [
-          "مهرجان"
+          "ترفيه",
+          "يوجد رسوم"
         ],
-        "subtitle": "فعالية عائلية في القطيف",
-        "description": "يعيش الزوار أجواء الميناء في القطيف مع العروض والأنشطة المناسبة للعائلة.",
-        "priceLabel": "من 75 ريال",
-        "priceFrom": 75,
+        "subtitle": "المجيدية — القطيف",
+        "description": "تجربة سينما مجتمعية في المجيدية بالقطيف.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
         "currencyCode": "SAR",
-        "bookingDestinationSlug": "khobar-corniche",
-        "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80"
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Qatif-Cinema.png",
+        "durationLabel": "5:00 مساءً - 1:00 صباحاً"
+      },
+      {
+        "id": "abdulaziz-aldhuwaihi-concert",
+        "title": "حفل الفنان عبدالعزيز الضويحي",
+        "dateLabel": "12 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "الخبر أرينا — الخبر",
+        "description": "حفل غنائي للفنان عبدالعزيز الضويحي في الخبر أرينا.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Abdulaziz-Aldhuwaihi-Concert.png",
+        "durationLabel": "10:00 مساءً - 2:00 صباحاً"
+      },
+      {
+        "id": "jam-zaberi-improv-comedy",
+        "title": "(جام) كوميديا الإرتجال",
+        "dateLabel": "8 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "مسرح فنتكة — الخبر",
+        "description": "عرض كوميديا ارتجالية في مسرح فنتكة بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Jam-Zaberi-Import-Comedy.png",
+        "durationLabel": "6:00 مساءً - 7:30 مساءً"
+      },
+      {
+        "id": "paw-patrol-show",
+        "title": "عروض باو باترول",
+        "dateLabel": "1 - 6 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "الظهران مول — الخبر",
+        "description": "عرض باو باترول للأطفال في الظهران مول.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Paw-Patrol.png",
+        "durationLabel": "5:30 مساءً - 11:00 مساءً"
+      },
+      {
+        "id": "joy-town-eid",
+        "title": "عيد جوي تاون",
+        "dateLabel": "1 - 8 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "شاطئ نصف القمر — الخبر",
+        "description": "احتفالات عيد جوي تاون على شاطئ نصف القمر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Joy-Town-Eid.jpeg.png",
+        "durationLabel": "4:00 مساءً - 12:00 صباحاً"
+      },
+      {
+        "id": "who-killed-matt-mazloom",
+        "title": "من قتل مات مازلوم",
+        "dateLabel": "11 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "مسرح فنتكة — الخبر",
+        "description": "عرض مسرحي تفاعلي غامض في مسرح فنتكة.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Who-killed-Matt-Mazloom.png",
+        "durationLabel": "7:45 مساءً - 9:00 مساءً"
+      },
+      {
+        "id": "adam-concert",
+        "title": "حفل الفنان آدم",
+        "dateLabel": "12 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "الخبر أرينا — الخبر",
+        "description": "حفل غنائي للفنان آدم في الخبر أرينا.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Adam-Concertpng.png",
+        "durationLabel": "7:00 مساءً - 10:00 مساءً"
+      },
+      {
+        "id": "tasheel-forum",
+        "title": "ملتقى ومعرض تسهيل",
+        "dateLabel": "10 يونيو 2026",
+        "tags": [
+          "فعاليات الأعمال",
+          "يوجد رسوم"
+        ],
+        "subtitle": "غرفة الشرقية — الدمام",
+        "description": "ملتقى ومعرض تسهيل في غرفة الشرقية بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Tasheel%20Forum%20%26%20Exhib.png",
+        "durationLabel": "9:00 صباحاً - 10:00 مساءً"
+      },
+      {
+        "id": "ai-applications-forum",
+        "title": "ملتقى استخدامات الذكاء الاصطناعي",
+        "dateLabel": "22 يونيو 2026",
+        "tags": [
+          "فعاليات الأعمال",
+          "يوجد رسوم"
+        ],
+        "subtitle": "غرفة الشرقية — الدمام",
+        "description": "ملتقى استخدامات الذكاء الاصطناعي في غرفة الشرقية.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Applictions-AI.png",
+        "durationLabel": "9:00 صباحاً - 10:00 مساءً"
+      },
+      {
+        "id": "supply-chain-conference",
+        "title": "مؤتمر سلاسل الإمداد والمشتريات",
+        "dateLabel": "15 - 16 يونيو 2026",
+        "tags": [
+          "فعاليات الأعمال",
+          "يوجد رسوم"
+        ],
+        "subtitle": "فندق شيراتون — الدمام",
+        "description": "مؤتمر سلاسل الإمداد والمشتريات لمدة يومين في شيراتون الدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Supply-chain.png",
+        "durationLabel": "8:00 صباحاً - 4:30 مساءً"
+      },
+      {
+        "id": "karaoke-night-english",
+        "title": "ليلة الكاريوكي (انجليزي)",
+        "dateLabel": "12 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "مسرح فنتكة — الخبر",
+        "description": "ليلة كاريوكي باللغة الإنجليزية في مسرح فنتكة.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/karaoke-Night.png",
+        "durationLabel": "8:00 مساءً - 9:15 مساءً"
+      },
+      {
+        "id": "momentum-adventure-park",
+        "title": "مركز مومنتوم للترفيه",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي الندى — الدمام",
+        "description": "مركز مغامرات وترفيه داخلي في حي الندى بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Momentum-Adventure.png",
+        "durationLabel": "3:00 مساءً - 11:00 مساءً"
+      },
+      {
+        "id": "go-4-fun",
+        "title": "جو فور فن",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "مجمع الأمواج — الخبر",
+        "description": "مدينة ترامبولين وألعاب في مجمع الأمواج بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Go-4-Fun.png",
+        "durationLabel": "3:00 مساءً - 11:00 مساءً"
+      },
+      {
+        "id": "mahara-karting",
+        "title": "مهارة كارتينج",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "رياضة",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي البساتين — الدمام",
+        "description": "حلبة كارتينج في حي البساتين بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Mahara-Karting.png",
+        "durationLabel": "3:00 مساءً - 11:00 مساءً"
+      },
+      {
+        "id": "miramar-beach-club",
+        "title": "شاطئ ميرامار",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "تجربة",
+          "يوجد رسوم"
+        ],
+        "subtitle": "منتجع شاطئ النخيل — الخبر",
+        "description": "تجربة نادٍ شاطئي في منتجع شاطئ النخيل بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/MiraMar-Baech.png",
+        "durationLabel": "7:00 صباحاً - 11:00 مساءً"
+      },
+      {
+        "id": "playtopia",
+        "title": "بلي توبيا",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي الشعلة — الدمام",
+        "description": "مركز ألعاب وترفيه داخلي في حي الشعلة بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Playtopia.png",
+        "durationLabel": "3:00 مساءً - 11:00 مساءً"
+      },
+      {
+        "id": "my-space",
+        "title": "ماي سبيس",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "الخبر سيتي ووك — الخبر",
+        "description": "مركز ترفيه عائلي في الخبر سيتي ووك.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/My-Space.png",
+        "durationLabel": "3:00 مساءً - 12:00 صباحاً"
+      },
+      {
+        "id": "heritage-village",
+        "title": "القرية الشعبية",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ثقافة وتراث",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي الشاطئ — الدمام",
+        "description": "قرية تراثية تعرض الثقافة المحلية في حي الشاطئ بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Heritage-Village.png",
+        "durationLabel": "12:00 ظهراً - 12:00 صباحاً"
+      },
+      {
+        "id": "dyno-climbing",
+        "title": "داينو للتسلق",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "طبيعة ومغامرات",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي النهضة — الدمام",
+        "description": "جدران تسلق داخلية في حي النهضة بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/DYNO-Climbing.png",
+        "durationLabel": "4:00 مساءً - 11:00 مساءً"
+      },
+      {
+        "id": "sensas",
+        "title": "سينساس",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "أوان غاليري — الخبر",
+        "description": "تجربة حسية متعددة في أوان غاليري بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/SENSAS.png",
+        "durationLabel": "9:00 صباحاً - 1:00 صباحاً"
+      },
+      {
+        "id": "jubail-waves-academy",
+        "title": "أمواج الجبيل للفروسية",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "رياضة",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي الفصل — الجبيل",
+        "description": "حصص فروسية في حي الفصل بالجبيل.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Jubail-Waves-Academy.png",
+        "durationLabel": "8:00 صباحاً - 11:00 صباحاً، 3:00 مساءً - 8:00 مساءً"
+      },
+      {
+        "id": "jawhara-club",
+        "title": "نادي الجوهرة للفروسية",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "طبيعة ومغامرات",
+          "يوجد رسوم"
+        ],
+        "subtitle": "شاطئ العزيزية — الخبر",
+        "description": "ركوب الخيل على شاطئ العزيزية بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Jawhara-Club.png",
+        "durationLabel": "5:00 صباحاً - 8:00 صباحاً، 5:00 مساءً - 10:00 مساءً"
+      },
+      {
+        "id": "sea-trip-marassi-gulf",
+        "title": "رحلة بحرية - مراسي الخليج",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "شاطئ نصف القمر — الخبر",
+        "description": "رحلات بحرية في الخليج من شاطئ نصف القمر (حسب الحجز).",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Sea-Trip.png",
+        "durationLabel": "حسب الحجز"
+      },
+      {
+        "id": "mangrove-eco-park",
+        "title": "منتزه المانجروف البيئي",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "طبيعة ومغامرات",
+          "يوجد رسوم"
+        ],
+        "subtitle": "غابات المانجروف — رأس تنورة",
+        "description": "منتزه بيئي وممرات بين غابات المانجروف في رأس تنورة.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Mangrove-Eco-Park.png",
+        "durationLabel": "9:00 صباحاً - 4:00 مساءً"
+      },
+      {
+        "id": "hoop",
+        "title": "هووب",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "حي الفيصلية — الدمام",
+        "description": "مركز ترفيه في حي الفيصلية بالدمام.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Hoop.png",
+        "durationLabel": "3:30 مساءً - 12:00 صباحاً"
+      },
+      {
+        "id": "enigma-escape-games",
+        "title": "مركز غرف المتاهة",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "طبيعة ومغامرات",
+          "يوجد رسوم"
+        ],
+        "subtitle": "شرفات بارك — الخبر",
+        "description": "غرف هروب وألعاب متاهة في شرفات بارك بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Enigma-Escape-Games.png",
+        "durationLabel": "2:00 مساءً - 11:15 مساءً"
+      },
+      {
+        "id": "loopagoon-water-park",
+        "title": "حديقة لووباجوون المائية",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "شاطئ نصف القمر — الخبر",
+        "description": "حديقة مائية على شاطئ نصف القمر بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Loopagoon-Water-Park.png",
+        "durationLabel": "1:00 مساءً - 9:00 مساءً"
+      },
+      {
+        "id": "intercontinental-beach",
+        "title": "شاطئ الانتركونتيننتال",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "فندق الانتركونتيننتال — الجبيل",
+        "description": "يوم شاطئي في فندق الانتركونتيننتال بالجبيل.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/intercontinental-beach.png",
+        "durationLabel": "8:00 صباحاً - 6:00 مساءً"
+      },
+      {
+        "id": "180-beach-female",
+        "title": "شاطئ 180 (نسائي)",
+        "dateLabel": "خلال شهر يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "شاطئ العزيزية — الخبر",
+        "description": "شاطئ مخصص للسيدات في شاطئ العزيزية بالخبر.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/180-beach-female.png",
+        "durationLabel": "10:00 صباحاً - 6:00 مساءً"
       }
     ],
     "eventsForYou": [
       {
-        "id": "candlelight-concerts",
-        "title": "حفل عبدالمجيد عبدالله",
-        "dateLabel": "29 مايو إلى 29 مايو",
+        "id": "saudi-film-festival",
+        "title": "مهرجان أفلام السعودية",
+        "dateLabel": "26 يونيو - 2 يوليو 2026",
         "tags": [
-          "مهرجان"
+          "ثقافة وتراث",
+          "يوجد رسوم"
         ],
-        "subtitle": "ليلة طربية في الشرقية",
-        "description": "عرض موسيقي حي تضيئه آلاف الشموع ليصنع أجواء حميمة وغامرة.",
-        "priceLabel": "من 180 ريال",
-        "priceFrom": 180,
-        "currencyCode": "SAR",
-        "bookingDestinationSlug": "khobar-corniche",
-        "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"
-      },
-      {
-        "id": "off-road-car-gathering",
-        "title": "حفل عبادي الجوهر",
-        "dateLabel": "8 مايو إلى 9 مايو",
-        "tags": [
-          "مجاني",
-          "معارض"
-        ],
-        "subtitle": "أمسية موسيقية مميزة",
-        "description": "تجمع مشوق لعشاق الطرق الوعرة يضم مركبات مغامرة وثقافة صحراوية وتجارب خارجية.",
-        "priceLabel": "دخول مجاني",
+        "subtitle": "إثراء — الخبر",
+        "description": "الدورة الـ12 من مهرجان أفلام السعودية في إثراء بالخبر.",
+        "priceLabel": "يوجد رسوم",
         "priceFrom": 0,
         "currencyCode": "SAR",
-        "bookingDestinationSlug": "half-moon-bay",
-        "imageUrl": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80"
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Saudi-Film-Festival.png",
+        "durationLabel": "7:00 مساءً - 11:00 مساءً",
+        "logoUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Logos/ithra.png"
+      },
+      {
+        "id": "qatif-cinema",
+        "title": "سينما القطيف",
+        "dateLabel": "1 - 14 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "المجيدية — القطيف",
+        "description": "تجربة سينما مجتمعية في المجيدية بالقطيف.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Qatif-Cinema.png",
+        "durationLabel": "5:00 مساءً - 1:00 صباحاً"
+      },
+      {
+        "id": "abdulaziz-aldhuwaihi-concert",
+        "title": "حفل الفنان عبدالعزيز الضويحي",
+        "dateLabel": "12 يونيو 2026",
+        "tags": [
+          "ترفيه",
+          "يوجد رسوم"
+        ],
+        "subtitle": "الخبر أرينا — الخبر",
+        "description": "حفل غنائي للفنان عبدالعزيز الضويحي في الخبر أرينا.",
+        "priceLabel": "يوجد رسوم",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Abdulaziz-Aldhuwaihi-Concert.png",
+        "durationLabel": "10:00 مساءً - 2:00 صباحاً"
       }
     ],
     "offers": [
@@ -1333,10 +1836,34 @@
       }
     ],
     "social": [
-      {"id": "instagram", "platform": "Instagram", "handle": "@visit_sharqia", "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr", "icon": "camera"},
-      {"id": "x", "platform": "X", "handle": "@Visit_Sharqia", "url": "https://x.com/Visit_Sharqia", "icon": "email"},
-      {"id": "tiktok", "platform": "TikTok", "handle": "@visit_sharqia", "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7", "icon": "video"},
-      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "url": "https://snapchat.com/t/8zHpZYwL", "icon": "chat"}
+      {
+        "id": "instagram",
+        "platform": "Instagram",
+        "handle": "@visit_sharqia",
+        "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr",
+        "icon": "camera"
+      },
+      {
+        "id": "x",
+        "platform": "X",
+        "handle": "@Visit_Sharqia",
+        "url": "https://x.com/Visit_Sharqia",
+        "icon": "email"
+      },
+      {
+        "id": "tiktok",
+        "platform": "TikTok",
+        "handle": "@visit_sharqia",
+        "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7",
+        "icon": "video"
+      },
+      {
+        "id": "snapchat",
+        "platform": "Snapchat",
+        "handle": "visitsharqia",
+        "url": "https://snapchat.com/t/8zHpZYwL",
+        "icon": "chat"
+      }
     ],
     "footer": {
       "poweredBy": "visitapp.sa © 2026",

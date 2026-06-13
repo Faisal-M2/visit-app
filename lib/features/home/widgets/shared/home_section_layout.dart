@@ -35,7 +35,7 @@ class HorizontalSection extends StatelessWidget {
               onAction: onViewAll,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
           SizedBox(
             height: height,
             child: ListView.separated(
@@ -135,7 +135,7 @@ class SectionShell extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
           child,
         ],
       ),

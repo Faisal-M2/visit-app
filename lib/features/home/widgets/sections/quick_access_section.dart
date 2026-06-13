@@ -49,7 +49,7 @@ class QuickAccessSection extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: selected
-                              ? AppColors.fuchsia
+                              ? AppColors.gold
                               : Colors.transparent,
                           width: 2.5,
                         ),
@@ -65,7 +65,7 @@ class QuickAccessSection extends StatelessWidget {
                     curve: Curves.easeInOut,
                     style: TextStyle(
                       color: selected
-                          ? AppColors.fuchsia
+                          ? AppColors.gold
                           : AppColors.secondaryText,
                       fontFamily: labelFontFamily,
                       fontSize: 11,

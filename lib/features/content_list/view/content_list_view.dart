@@ -55,10 +55,10 @@ class ContentListView extends StatelessWidget {
                   sliver: SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                      crossAxisCount: 1,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
-                      childAspectRatio: 0.72,
+                      childAspectRatio: 0.86,
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => _ContentCard(

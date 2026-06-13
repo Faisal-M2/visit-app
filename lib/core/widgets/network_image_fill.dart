@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
 
 class NetworkImageFill extends StatelessWidget {
-  const NetworkImageFill({super.key, required this.url});
+  const NetworkImageFill({
+    super.key,
+    required this.url,
+    this.fit = BoxFit.cover,
+    this.backgroundColor,
+  });
 
   final String url;
+
+  /// How the image fills its box. Defaults to [BoxFit.cover]; use
+  /// [BoxFit.contain] for low-resolution art that shouldn't be cropped/zoomed.
+  final BoxFit fit;
+
+  /// Painted behind the image — fills the letterbox gaps when [fit] is
+  /// [BoxFit.contain]. Defaults to transparent.
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -12,12 +25,12 @@ class NetworkImageFill extends StatelessWidget {
       return const _NetworkImageFallback();
     }
 
-    return Image.network(
+    final image = Image.network(
       imageUrl,
       width: double.infinity,
       height: double.infinity,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
+      fit: fit,
+      filterQuality: FilterQuality.high,
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       errorBuilder: (_, _, _) => const _NetworkImageFallback(),
       loadingBuilder: (context, child, progress) {
@@ -25,6 +38,9 @@ class NetworkImageFill extends StatelessWidget {
         return const _NetworkImageLoading();
       },
     );
+
+    if (backgroundColor == null) return image;
+    return ColoredBox(color: backgroundColor!, child: image);
   }
 }
 

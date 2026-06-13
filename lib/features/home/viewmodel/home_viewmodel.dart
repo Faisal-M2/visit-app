@@ -5,7 +5,7 @@ import 'package:visit_app/data/models/discover_item.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/models/promotion.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
-import 'package:visit_app/data/services/mock_home_content_repository.dart';
+import 'package:visit_app/data/services/supabase_home_content_repository.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 
 class HomeViewModel extends BaseViewModel {
@@ -14,7 +14,8 @@ class HomeViewModel extends BaseViewModel {
     HomeContentRepository? homeRepository,
     String initialLocale = 'en',
   }) : _contentService = contentService ?? VisitContentService.instance,
-       _homeRepository = homeRepository ?? const MockHomeContentRepository(),
+       _homeRepository =
+           homeRepository ?? const SupabaseHomeContentRepository(),
        _locale = initialLocale {
     loadContent();
   }
@@ -33,6 +34,7 @@ class HomeViewModel extends BaseViewModel {
   String _locale;
   String? _selectedRating;
   String? _selectedQuickAccessId;
+  final Set<String> _favoriteHomeCardIds = {};
 
   List<Destination> get destinations => _destinations;
   List<DiscoverItem> get discoverItems => _discoverItems;
@@ -128,6 +130,15 @@ class HomeViewModel extends BaseViewModel {
     await loadContent(force: true);
   }
 
+  Set<String> get favoriteHomeCardIds => _favoriteHomeCardIds;
+
+  void toggleHomeCardFavorite(String id) {
+    if (!_favoriteHomeCardIds.remove(id)) {
+      _favoriteHomeCardIds.add(id);
+    }
+    notifyListeners();
+  }
+
   void selectRating(String rating) {
     _selectedRating = rating;
     notifyListeners();
@@ -153,14 +164,15 @@ class HomeViewModel extends BaseViewModel {
     return _destinations.first;
   }
 
-  Destination? detailDestinationFor(HomeEventDetail event) {
+  /// Always returns a destination so the event detail (and its Book button)
+  /// can open. When a backing destination is available it lends its id /
+  /// booking links; otherwise the event stands on its own.
+  Destination detailDestinationFor(HomeEventDetail event) {
     final bookingDestination = bookingDestinationFor(event);
-    if (bookingDestination == null) return null;
 
     return Destination(
-      id: bookingDestination.id,
-      slug: bookingDestination.slug,
-      category: bookingDestination.category,
+      id: bookingDestination?.id ?? '',
+      slug: bookingDestination?.slug ?? event.id,
       title: event.title,
       subtitle: event.subtitle,
       summary: event.subtitle,
@@ -169,9 +181,9 @@ class HomeViewModel extends BaseViewModel {
       price: event.priceLabel,
       priceFrom: event.priceFrom,
       currencyCode: event.currencyCode,
-      rating: bookingDestination.rating,
-      bookingUrl: bookingDestination.bookingUrl,
-      websiteUrl: bookingDestination.websiteUrl,
+      rating: bookingDestination?.rating ?? 0,
+      bookingUrl: bookingDestination?.bookingUrl,
+      websiteUrl: bookingDestination?.websiteUrl,
       openingHours: [
         OpeningHours(day: event.dateLabel, time: text('home.eventSchedule')),
       ],
@@ -180,7 +192,7 @@ class HomeViewModel extends BaseViewModel {
   }
 
   List<DestinationInfoItem> _eventInfoItems(HomeEventDetail event) {
-    return [
+    final items = <DestinationInfoItem>[
       DestinationInfoItem(
         key: 'price',
         label: _copyText('detail.info.price', 'Price'),
@@ -188,80 +200,60 @@ class HomeViewModel extends BaseViewModel {
         iconKey: 'payments',
         sortOrder: 10,
       ),
-      DestinationInfoItem(
-        key: 'schedule',
-        label: _copyText('detail.info.schedule', 'Schedule'),
-        value: _template(
-          'detail.info.scheduleAvailable',
-          'Available from {date}',
-          {'date': event.dateLabel},
+      if (event.dateLabel.isNotEmpty)
+        DestinationInfoItem(
+          key: 'schedule',
+          label: _copyText('detail.info.schedule', 'Schedule'),
+          value: event.dateLabel,
+          iconKey: 'calendar',
+          sortOrder: 20,
         ),
-        iconKey: 'calendar',
-        sortOrder: 20,
-      ),
-      DestinationInfoItem(
-        key: 'booking',
-        label: _copyText('detail.info.booking', 'Booking'),
-        value: _copyText(
-          'detail.info.bookingRequired',
-          'Advanced booking required',
+      if (event.subtitle.isNotEmpty)
+        DestinationInfoItem(
+          key: 'location',
+          label: _copyText('detail.info.location', 'Location'),
+          value: event.subtitle,
+          iconKey: 'location',
+          actionLabel: _copyText('detail.info.getDirections', 'Get directions'),
+          actionQuery: '${event.subtitle}, Sharqia, Saudi Arabia',
+          sortOrder: 25,
         ),
-        iconKey: 'ticket',
-        sortOrder: 30,
-      ),
-      DestinationInfoItem(
-        key: 'experience_type',
-        label: _copyText('detail.info.experienceType', 'Experience type'),
-        value: _copyText(
-          'detail.info.guidedBilingual',
-          'Guided (English - Arabic)',
+      if (event.durationLabel != null && event.durationLabel!.isNotEmpty)
+        DestinationInfoItem(
+          key: 'time',
+          label: _copyText('detail.info.time', 'Time'),
+          value: event.durationLabel!,
+          iconKey: 'time',
+          sortOrder: 30,
         ),
-        iconKey: 'guide',
-        sortOrder: 40,
-      ),
-      DestinationInfoItem(
-        key: 'duration',
-        label: _copyText('detail.info.duration', 'Duration'),
-        value: _copyText(
-          'detail.info.durationDefault',
-          '1 hour and 30 minutes',
+      if (event.arrivalTime != null && event.arrivalTime!.isNotEmpty)
+        DestinationInfoItem(
+          key: 'arrival_time',
+          label: _copyText('detail.info.arrivalTime', 'Arrival time'),
+          value: event.arrivalTime!,
+          iconKey: 'arrival',
+          sortOrder: 40,
         ),
-        iconKey: 'duration',
-        sortOrder: 50,
-      ),
-      DestinationInfoItem(
-        key: 'arrival_time',
-        label: _copyText('detail.info.arrivalTime', 'Arrival time'),
-        value: _copyText(
-          'detail.info.arrivalDefault',
-          'At least 15 minutes before booking time',
+      if (event.ageRestriction != null && event.ageRestriction!.isNotEmpty)
+        DestinationInfoItem(
+          key: 'age_restrictions',
+          label: _copyText('detail.info.ageRestrictions', 'Age restrictions'),
+          value: event.ageRestriction!,
+          iconKey: 'age',
+          sortOrder: 50,
         ),
-        iconKey: 'arrival',
-        sortOrder: 60,
-      ),
-      DestinationInfoItem(
-        key: 'age_restrictions',
-        label: _copyText('detail.info.ageRestrictions', 'Age restrictions'),
-        value: _copyText('detail.info.ageDefault', '5 years and above'),
-        iconKey: 'age',
-        sortOrder: 70,
-      ),
-      DestinationInfoItem(
-        key: 'parking',
-        label: _copyText('detail.info.parking', 'Parking'),
-        value: _copyText(
-          'detail.info.parkingDefault',
-          'Old Town South Parking',
+      if (event.parking != null && event.parking!.isNotEmpty)
+        DestinationInfoItem(
+          key: 'parking',
+          label: _copyText('detail.info.parking', 'Parking'),
+          value: event.parking!,
+          iconKey: 'parking',
+          actionLabel: _copyText('detail.info.getDirections', 'Get directions'),
+          actionQuery: '${event.parking}, Sharqia, Saudi Arabia',
+          sortOrder: 60,
         ),
-        iconKey: 'parking',
-        actionLabel: _copyText('detail.info.getDirections', 'Get directions'),
-        actionQuery: _copyText(
-          'detail.info.parkingQuery',
-          'Old Town South Parking, Sharqia, Saudi Arabia',
-        ),
-        sortOrder: 80,
-      ),
     ];
+    return items;
   }
 
   String _eventPriceValue(HomeEventDetail event) {

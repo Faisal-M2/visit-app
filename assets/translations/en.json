@@ -226,9 +226,18 @@
         "bestSeason": "November to March for walking, waterfront visits, and outdoor events.",
         "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Dammam Corniche", "body": "A waterfront promenade for walking, sea views, family outings, and evening stops."},
-          {"title": "King Abdulaziz Center for World Culture routes", "body": "Easy access from Dammam to Dhahran cultural attractions including Ithra."},
-          {"title": "Marjan Island", "body": "A popular leisure spot connected to the coast, known for views and relaxed family visits."}
+          {
+            "title": "Dammam Corniche",
+            "body": "A waterfront promenade for walking, sea views, family outings, and evening stops."
+          },
+          {
+            "title": "King Abdulaziz Center for World Culture routes",
+            "body": "Easy access from Dammam to Dhahran cultural attractions including Ithra."
+          },
+          {
+            "title": "Marjan Island",
+            "body": "A popular leisure spot connected to the coast, known for views and relaxed family visits."
+          }
         ],
         "tips": [
           "Plan outdoor activities early morning or after sunset in summer.",
@@ -245,9 +254,18 @@
         "bestSeason": "November to April for waterfront dining, walking, and family activities.",
         "imageUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Khobar Corniche", "body": "A long waterfront area with sea views, walking routes, cafes, and family spaces."},
-          {"title": "Ajdan Walk", "body": "A modern lifestyle destination for restaurants, cafes, and evening visits."},
-          {"title": "Half Moon Bay access", "body": "Khobar is a practical starting point for beach and resort trips toward Half Moon Bay."}
+          {
+            "title": "Khobar Corniche",
+            "body": "A long waterfront area with sea views, walking routes, cafes, and family spaces."
+          },
+          {
+            "title": "Ajdan Walk",
+            "body": "A modern lifestyle destination for restaurants, cafes, and evening visits."
+          },
+          {
+            "title": "Half Moon Bay access",
+            "body": "Khobar is a practical starting point for beach and resort trips toward Half Moon Bay."
+          }
         ],
         "tips": [
           "Reserve restaurants ahead during weekends and holiday seasons.",
@@ -264,9 +282,18 @@
         "bestSeason": "October to April for outdoor movement, with indoor cultural visits available all year.",
         "imageUrl": "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Ithra", "body": "One of Saudi Arabia's major cultural landmarks, with exhibitions, theatre, library, cinema, and family programs."},
-          {"title": "Dhahran Expo", "body": "A major exhibition and events venue serving business, culture, and public events."},
-          {"title": "Mall of Dhahran area", "body": "A convenient retail and dining zone near Khobar and Dammam routes."}
+          {
+            "title": "Ithra",
+            "body": "One of Saudi Arabia's major cultural landmarks, with exhibitions, theatre, library, cinema, and family programs."
+          },
+          {
+            "title": "Dhahran Expo",
+            "body": "A major exhibition and events venue serving business, culture, and public events."
+          },
+          {
+            "title": "Mall of Dhahran area",
+            "body": "A convenient retail and dining zone near Khobar and Dammam routes."
+          }
         ],
         "tips": [
           "Check Ithra schedules before visiting because exhibitions and shows change regularly.",
@@ -283,9 +310,18 @@
         "bestSeason": "November to March for heritage routes, outdoor markets, caves, and oasis experiences.",
         "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Al Qarah Mountain", "body": "A signature natural landmark with caves, views, and a strong link to local identity."},
-          {"title": "Qaisariah Souq", "body": "A historic market for local products, traditional shopping, and cultural atmosphere."},
-          {"title": "Al Ahsa Oasis", "body": "A palm-filled landscape and UNESCO World Heritage destination with farms and heritage routes."}
+          {
+            "title": "Al Qarah Mountain",
+            "body": "A signature natural landmark with caves, views, and a strong link to local identity."
+          },
+          {
+            "title": "Qaisariah Souq",
+            "body": "A historic market for local products, traditional shopping, and cultural atmosphere."
+          },
+          {
+            "title": "Al Ahsa Oasis",
+            "body": "A palm-filled landscape and UNESCO World Heritage destination with farms and heritage routes."
+          }
         ],
         "tips": [
           "Wear comfortable shoes for souq and heritage walking routes.",
@@ -302,9 +338,18 @@
         "bestSeason": "November to April for beaches, parks, and waterfront picnics.",
         "imageUrl": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Al Nakheel Beach", "body": "A clean beach area popular for families, walking, and relaxed sea views."},
-          {"title": "Fanateer Corniche", "body": "A calm waterfront district with parks, walking areas, and dining nearby."},
-          {"title": "Jubail Mangrove and coastal areas", "body": "Natural coastal spots that show another side of Jubail beyond industry."}
+          {
+            "title": "Al Nakheel Beach",
+            "body": "A clean beach area popular for families, walking, and relaxed sea views."
+          },
+          {
+            "title": "Fanateer Corniche",
+            "body": "A calm waterfront district with parks, walking areas, and dining nearby."
+          },
+          {
+            "title": "Jubail Mangrove and coastal areas",
+            "body": "Natural coastal spots that show another side of Jubail beyond industry."
+          }
         ],
         "tips": [
           "Beach plans are best early morning or before sunset.",
@@ -321,9 +366,18 @@
         "bestSeason": "November to March for heritage walks, island visits, and markets.",
         "imageUrl": "https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Tarout Castle", "body": "A major heritage landmark on Tarout Island and one of the region's most recognizable historic sites."},
-          {"title": "Tarout Island", "body": "An island area with old neighborhoods, coastal views, and layered history."},
-          {"title": "Qatif markets", "body": "Local market areas known for traditional goods, dates, produce, and community atmosphere."}
+          {
+            "title": "Tarout Castle",
+            "body": "A major heritage landmark on Tarout Island and one of the region's most recognizable historic sites."
+          },
+          {
+            "title": "Tarout Island",
+            "body": "An island area with old neighborhoods, coastal views, and layered history."
+          },
+          {
+            "title": "Qatif markets",
+            "body": "Local market areas known for traditional goods, dates, produce, and community atmosphere."
+          }
         ],
         "tips": [
           "Respect residential heritage areas and local community spaces.",
@@ -340,9 +394,18 @@
         "bestSeason": "November to February for desert outings and cooler evenings.",
         "imageUrl": "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Desert routes", "body": "Open desert routes around the city are popular in cooler months for trips and gatherings."},
-          {"title": "Local markets", "body": "City markets offer practical shopping and a local northern Sharqia atmosphere."},
-          {"title": "King Khalid Military City area routes", "body": "A regional landmark area that shapes movement and identity around Hafar Al-Batin."}
+          {
+            "title": "Desert routes",
+            "body": "Open desert routes around the city are popular in cooler months for trips and gatherings."
+          },
+          {
+            "title": "Local markets",
+            "body": "City markets offer practical shopping and a local northern Sharqia atmosphere."
+          },
+          {
+            "title": "King Khalid Military City area routes",
+            "body": "A regional landmark area that shapes movement and identity around Hafar Al-Batin."
+          }
         ],
         "tips": [
           "Check weather before desert travel because temperatures shift sharply between day and night.",
@@ -359,9 +422,18 @@
         "bestSeason": "November to April for beach walks and relaxed coastal visits.",
         "imageUrl": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Ras Tanura Beach", "body": "A calm beach area for sea views, walking, and relaxed family time."},
-          {"title": "Coastal viewpoints", "body": "Small coastal stops around the city offer quiet Gulf views."},
-          {"title": "Nearby Safwa and Qatif routes", "body": "Good short routes connect Ras Tanura to nearby heritage and market areas."}
+          {
+            "title": "Ras Tanura Beach",
+            "body": "A calm beach area for sea views, walking, and relaxed family time."
+          },
+          {
+            "title": "Coastal viewpoints",
+            "body": "Small coastal stops around the city offer quiet Gulf views."
+          },
+          {
+            "title": "Nearby Safwa and Qatif routes",
+            "body": "Good short routes connect Ras Tanura to nearby heritage and market areas."
+          }
         ],
         "tips": [
           "Use Ras Tanura for a slower beach-focused visit.",
@@ -378,9 +450,18 @@
         "bestSeason": "November to March for beach visits and road trips.",
         "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=80",
         "places": [
-          {"title": "Khafji Corniche", "body": "A coastal walking and sea-view area suited to relaxed evening visits."},
-          {"title": "Beach areas", "body": "Simple Gulf beach spots for quiet outings and family stops."},
-          {"title": "Northern coastal route", "body": "A road-trip route with views and access toward nearby border-area destinations."}
+          {
+            "title": "Khafji Corniche",
+            "body": "A coastal walking and sea-view area suited to relaxed evening visits."
+          },
+          {
+            "title": "Beach areas",
+            "body": "Simple Gulf beach spots for quiet outings and family stops."
+          },
+          {
+            "title": "Northern coastal route",
+            "body": "A road-trip route with views and access toward nearby border-area destinations."
+          }
         ],
         "tips": [
           "Plan Khafji as a calm road-trip or beach stop.",
@@ -565,7 +646,9 @@
       "parkingQuery": "Old Town South Parking, Sharqia, Saudi Arabia",
       "getDirections": "Get directions",
       "perPerson": "per person",
-      "pricePerPerson": "From {price} per person"
+      "pricePerPerson": "From {price} per person",
+      "time": "Time",
+      "location": "Location"
     }
   },
   "ticket": {
@@ -754,7 +837,10 @@
         "subtitle": "Framing the Future of Saudi Cinema",
         "description": "A flagship cinema gathering in Sharqia with screenings, talks, workshops, and industry sessions celebrating Saudi film talent.",
         "dateLabel": "28 May to 31 May",
-        "tags": ["Cinema", "Festival"],
+        "tags": [
+          "Cinema",
+          "Festival"
+        ],
         "priceLabel": "From SAR 120",
         "priceFrom": 120,
         "currencyCode": "SAR",
@@ -767,7 +853,10 @@
         "subtitle": "Where talent meets the spotlight.",
         "description": "Watch emerging theatre performers compete on stage through short, energetic productions hosted at Ithra.",
         "dateLabel": "29 May to 29 May",
-        "tags": ["Theatre", "Festival"],
+        "tags": [
+          "Theatre",
+          "Festival"
+        ],
         "priceLabel": "From SAR 95",
         "priceFrom": 95,
         "currencyCode": "SAR",
@@ -787,7 +876,10 @@
             "id": "khobar-season-waterfront",
             "title": "Khobar Waterfront Nights",
             "dateLabel": "28 May to 31 May",
-            "tags": ["Season", "Entertainment"],
+            "tags": [
+              "Season",
+              "Entertainment"
+            ],
             "subtitle": "Live nights by the corniche",
             "description": "Outdoor performances, food pop-ups, and family activities across Khobar waterfront.",
             "priceLabel": "Free entry",
@@ -800,7 +892,10 @@
             "id": "khobar-season-film",
             "title": "Saudi Film Festival 12",
             "dateLabel": "28 May to 31 May",
-            "tags": ["Cinema", "Festival"],
+            "tags": [
+              "Cinema",
+              "Festival"
+            ],
             "subtitle": "Framing the Future of Saudi Cinema",
             "description": "Screenings, talks, workshops, and industry sessions celebrating Saudi film talent.",
             "priceLabel": "From SAR 120",
@@ -822,7 +917,10 @@
             "id": "qatif-heritage-nights",
             "title": "Qatif Heritage Nights",
             "dateLabel": "30 May to 2 Jun",
-            "tags": ["Heritage", "Family"],
+            "tags": [
+              "Heritage",
+              "Family"
+            ],
             "subtitle": "Old town stories and local crafts",
             "description": "A seasonal heritage program with traditional crafts, food stalls, and live storytelling.",
             "priceLabel": "Free entry",
@@ -835,7 +933,10 @@
             "id": "tarout-castle-tour",
             "title": "Tarout Castle Evening Tour",
             "dateLabel": "31 May to 31 May",
-            "tags": ["History", "Tour"],
+            "tags": [
+              "History",
+              "Tour"
+            ],
             "subtitle": "A guided heritage walk",
             "description": "Explore one of Sharqia's oldest landmarks with a guided evening tour and local stories.",
             "priceLabel": "From SAR 45",
@@ -857,7 +958,10 @@
             "id": "ithra-eid-celebration",
             "title": "Eid AlAdha 2026 @Ithra",
             "dateLabel": "28 May to 31 May",
-            "tags": ["Free", "Festival"],
+            "tags": [
+              "Free",
+              "Festival"
+            ],
             "subtitle": "Family Eid celebration at Ithra",
             "description": "Celebrate Eid with vibrant spaces, family activities, and cultural experiences at Ithra.",
             "priceLabel": "Free entry",
@@ -870,7 +974,10 @@
             "id": "ithra-short-play-related",
             "title": "Ithra Short Play Contest",
             "dateLabel": "29 May to 29 May",
-            "tags": ["Theatre", "Festival"],
+            "tags": [
+              "Theatre",
+              "Festival"
+            ],
             "subtitle": "Where talent meets the spotlight.",
             "description": "Watch emerging theatre performers compete through short, energetic productions.",
             "priceLabel": "From SAR 95",
@@ -892,7 +999,10 @@
             "id": "salt-al-bahar-weekend",
             "title": "Salt Al Bahar Weekend",
             "dateLabel": "30 May to 1 Jun",
-            "tags": ["Beach", "Dining"],
+            "tags": [
+              "Beach",
+              "Dining"
+            ],
             "subtitle": "Seaside food and sunset views",
             "description": "A relaxed waterfront weekend with beach seating, food concepts, and evening ambience.",
             "priceLabel": "From SAR 60",
@@ -905,7 +1015,10 @@
             "id": "half-moon-water-activities",
             "title": "Half Moon Water Activities",
             "dateLabel": "31 May to 31 May",
-            "tags": ["Outdoor", "Family"],
+            "tags": [
+              "Outdoor",
+              "Family"
+            ],
             "subtitle": "A coastal day out",
             "description": "Book a light outdoor plan near the water with family-friendly activities and views.",
             "priceLabel": "From SAR 85",
@@ -931,70 +1044,826 @@
       "imageUrl": "visit:image-11.jpeg"
     },
     "discoverCards": [
-      {"id": "events", "title": "Events", "icon": "ticket", "imageUrl": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=500&q=80"},
-      {"id": "see-do", "title": "See & Do", "icon": "explore", "imageUrl": "visit:image-05.jpeg"},
-      {"id": "deals-offers", "title": "Deals & Offers", "icon": "offer", "imageUrl": "visit:image-04.jpeg"},
-      {"id": "itineraries", "title": "Itineraries", "icon": "route", "imageUrl": "visit:image-03.jpeg"}
+      {
+        "id": "events",
+        "title": "Events",
+        "icon": "ticket",
+        "imageUrl": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "see-do",
+        "title": "See & Do",
+        "icon": "explore",
+        "imageUrl": "visit:image-05.jpeg"
+      },
+      {
+        "id": "deals-offers",
+        "title": "Deals & Offers",
+        "icon": "offer",
+        "imageUrl": "visit:image-04.jpeg"
+      },
+      {
+        "id": "itineraries",
+        "title": "Itineraries",
+        "icon": "route",
+        "imageUrl": "visit:image-03.jpeg"
+      }
     ],
     "categoryItems": [
-      {"id": "today", "label": "Today", "icon": "today", "color": "blue"},
-      {"id": "this-week", "label": "This Week", "icon": "date", "color": "pink"},
-      {"id": "seasons", "label": "Seasons", "icon": "sun", "color": "green"},
-      {"id": "entertainment", "label": "Entertainment", "icon": "theater", "color": "orange"},
-      {"id": "experiences", "label": "Experiences", "icon": "sparkle", "color": "purple"},
-      {"id": "mice", "label": "MICE", "icon": "business", "color": "cyan"},
-      {"id": "concerts", "label": "Concerts", "icon": "music", "color": "gold"},
-      {"id": "nature-outdoor", "label": "Nature & Outdoor", "icon": "terrain", "color": "coral"},
-      {"id": "sports", "label": "Sports", "icon": "sports", "color": "blue"},
-      {"id": "wellness", "label": "Wellness", "icon": "spa", "color": "green"},
-      {"id": "stay", "label": "Stay", "icon": "hotel", "color": "yellow"},
-      {"id": "food", "label": "Food", "icon": "food", "color": "fuchsia"},
-      {"id": "history-heritage", "label": "History & Heritage", "icon": "heritage", "color": "orange"},
-      {"id": "shopping", "label": "Shopping", "icon": "shopping", "color": "pink"},
-      {"id": "art-culture", "label": "Art & Culture", "icon": "art", "color": "purple"}
+      {
+        "id": "today",
+        "label": "Today",
+        "icon": "today",
+        "color": "blue"
+      },
+      {
+        "id": "this-week",
+        "label": "This Week",
+        "icon": "date",
+        "color": "pink"
+      },
+      {
+        "id": "seasons",
+        "label": "Seasons",
+        "icon": "sun",
+        "color": "green"
+      },
+      {
+        "id": "entertainment",
+        "label": "Entertainment",
+        "icon": "theater",
+        "color": "orange"
+      },
+      {
+        "id": "experiences",
+        "label": "Experiences",
+        "icon": "sparkle",
+        "color": "purple"
+      },
+      {
+        "id": "mice",
+        "label": "MICE",
+        "icon": "business",
+        "color": "cyan"
+      },
+      {
+        "id": "concerts",
+        "label": "Concerts",
+        "icon": "music",
+        "color": "gold"
+      },
+      {
+        "id": "nature-outdoor",
+        "label": "Nature & Outdoor",
+        "icon": "terrain",
+        "color": "coral"
+      },
+      {
+        "id": "sports",
+        "label": "Sports",
+        "icon": "sports",
+        "color": "blue"
+      },
+      {
+        "id": "wellness",
+        "label": "Wellness",
+        "icon": "spa",
+        "color": "green"
+      },
+      {
+        "id": "stay",
+        "label": "Stay",
+        "icon": "hotel",
+        "color": "yellow"
+      },
+      {
+        "id": "food",
+        "label": "Food",
+        "icon": "food",
+        "color": "fuchsia"
+      },
+      {
+        "id": "history-heritage",
+        "label": "History & Heritage",
+        "icon": "heritage",
+        "color": "orange"
+      },
+      {
+        "id": "shopping",
+        "label": "Shopping",
+        "icon": "shopping",
+        "color": "pink"
+      },
+      {
+        "id": "art-culture",
+        "label": "Art & Culture",
+        "icon": "art",
+        "color": "purple"
+      }
     ],
     "whatsNew": [
-      {"id": "eid-ithra-2026", "title": "Eid AlAdha 2026 @Ithra", "dateLabel": "28 May to 31 May", "tags": ["Free", "Festival"], "subtitle": "Family Eid celebration at Ithra", "description": "Enjoy the vibrant space at Ithra to celebrate Eid Al-Adha. Where brings families together and create wonderful memories.", "priceLabel": "Free entry", "priceFrom": 0, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"},
-      {"id": "eid-ajdan-2026", "title": "Eid AlAdha 2026 @Ajdan", "dateLabel": "28 May to 29 May", "tags": ["Festival"], "subtitle": "Festive Eid moments at Ajdan Walk", "description": "Celebrate Eid Al-Adha at Ajdan Walk. Enjoy festive vibes and live unforgettable experiences.", "priceLabel": "From SAR 75", "priceFrom": 75, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "saudi-film-festival",
+        "title": "Saudi Film Festival",
+        "dateLabel": "26 June - 2 July 2026",
+        "tags": [
+          "Culture",
+          "Paid"
+        ],
+        "subtitle": "Ithra — Al Khobar",
+        "description": "The 12th Saudi Film Festival — screenings, awards and talks at Ithra.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Saudi-Film-Festival.png",
+        "durationLabel": "7:00 pm - 11:00 pm",
+        "logoUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Logos/ithra.png"
+      },
+      {
+        "id": "qatif-cinema",
+        "title": "Qatif Cinema",
+        "dateLabel": "1 - 14 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Al Majidiyah — Qatif",
+        "description": "Community cinema experience in Al Majidiyah, Qatif.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Qatif-Cinema.png",
+        "durationLabel": "5:00 pm - 1:00 am"
+      },
+      {
+        "id": "abdulaziz-aldhuwaihi-concert",
+        "title": "Abdulaziz Aldhuwaihi Concert",
+        "dateLabel": "12 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Khobar Arena — Al Khobar",
+        "description": "Live concert by Saudi artist Abdulaziz Aldhuwaihi at Khobar Arena.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Abdulaziz-Aldhuwaihi-Concert.png",
+        "durationLabel": "10:00 pm - 2:00 am"
+      },
+      {
+        "id": "jam-zaberi-improv-comedy",
+        "title": "Jam Zaberi Improv Comedy",
+        "dateLabel": "8 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Fantakah Theater — Al Khobar",
+        "description": "Improv comedy show by Jam Zaberi at Fantakah Theater.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Jam-Zaberi-Import-Comedy.png",
+        "durationLabel": "6:00 pm - 7:30 pm"
+      },
+      {
+        "id": "paw-patrol-show",
+        "title": "Paw Patrol Show",
+        "dateLabel": "1 - 6 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Dhahran Mall — Al Khobar",
+        "description": "Live Paw Patrol kids show at Dhahran Mall.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Paw-Patrol.png",
+        "durationLabel": "5:30 pm - 11:00 pm"
+      },
+      {
+        "id": "joy-town-eid",
+        "title": "Joy Town Eid",
+        "dateLabel": "1 - 8 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Half Moon Beach — Al Khobar",
+        "description": "Joy Town Eid festivities by the sea at Half Moon Beach.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Joy-Town-Eid.jpeg.png",
+        "durationLabel": "4:00 pm - 12:00 am"
+      },
+      {
+        "id": "who-killed-matt-mazloom",
+        "title": "Who Killed Matt Mazloom",
+        "dateLabel": "11 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Fantakah Theater — Al Khobar",
+        "description": "Interactive mystery theatre show at Fantakah Theater.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Who-killed-Matt-Mazloom.png",
+        "durationLabel": "7:45 pm - 9:00 pm"
+      },
+      {
+        "id": "adam-concert",
+        "title": "Adam Concert",
+        "dateLabel": "12 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Khobar Arena — Al Khobar",
+        "description": "Live concert by the artist Adam at Khobar Arena.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Adam-Concertpng.png",
+        "durationLabel": "7:00 pm - 10:00 pm"
+      },
+      {
+        "id": "tasheel-forum",
+        "title": "Tasheel Forum & Exhibition",
+        "dateLabel": "10 June 2026",
+        "tags": [
+          "MICE",
+          "Paid"
+        ],
+        "subtitle": "Sharqia Chamber — Dammam",
+        "description": "Tasheel forum and exhibition at the Sharqia Chamber.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Tasheel%20Forum%20%26%20Exhib.png",
+        "durationLabel": "9:00 am - 10:00 pm"
+      },
+      {
+        "id": "ai-applications-forum",
+        "title": "Applications of AI Forum",
+        "dateLabel": "22 June 2026",
+        "tags": [
+          "MICE",
+          "Paid"
+        ],
+        "subtitle": "Sharqia Chamber — Dammam",
+        "description": "Forum on applications of artificial intelligence at the Sharqia Chamber.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Applictions-AI.png",
+        "durationLabel": "9:00 am - 10:00 pm"
+      },
+      {
+        "id": "supply-chain-conference",
+        "title": "Supply Chain and Procurement Conference",
+        "dateLabel": "15 - 16 June 2026",
+        "tags": [
+          "MICE",
+          "Paid"
+        ],
+        "subtitle": "Sheraton Hotel — Dammam",
+        "description": "Two-day supply chain and procurement conference at Sheraton Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Supply-chain.png",
+        "durationLabel": "8:00 am - 4:30 pm"
+      },
+      {
+        "id": "karaoke-night-english",
+        "title": "Karaoke Night (English)",
+        "dateLabel": "12 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Fantakah Theater — Al Khobar",
+        "description": "English karaoke night at Fantakah Theater.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/karaoke-Night.png",
+        "durationLabel": "8:00 pm - 9:15 pm"
+      },
+      {
+        "id": "momentum-adventure-park",
+        "title": "Momentum Adventure Park",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Al Nada — Dammam",
+        "description": "Indoor adventure and entertainment park in Al Nada, Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Momentum-Adventure.png",
+        "durationLabel": "3:00 pm - 11:00 pm"
+      },
+      {
+        "id": "go-4-fun",
+        "title": "Go 4 Fun",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Amwaj Mall — Al Khobar",
+        "description": "Trampoline and non-stop fun park at Amwaj Mall, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Go-4-Fun.png",
+        "durationLabel": "3:00 pm - 11:00 pm"
+      },
+      {
+        "id": "mahara-karting",
+        "title": "Mahara Karting",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Sports",
+          "Paid"
+        ],
+        "subtitle": "Al Basatin — Dammam",
+        "description": "Go-karting track in Al Basatin, Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Mahara-Karting.png",
+        "durationLabel": "3:00 pm - 11:00 pm"
+      },
+      {
+        "id": "miramar-beach-club",
+        "title": "MiraMar Beach Club",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Experience",
+          "Paid"
+        ],
+        "subtitle": "Palm Beach Resort — Al Khobar",
+        "description": "Beach club tasting experience at Palm Beach Resort, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/MiraMar-Baech.png",
+        "durationLabel": "7:00 am - 11:00 pm"
+      },
+      {
+        "id": "playtopia",
+        "title": "Playtopia",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Ash Shulah — Dammam",
+        "description": "Indoor play and entertainment center in Ash Shulah, Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Playtopia.png",
+        "durationLabel": "3:00 pm - 11:00 pm"
+      },
+      {
+        "id": "my-space",
+        "title": "My Space",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Khobar City Walk — Al Khobar",
+        "description": "Family entertainment center at Khobar City Walk.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/My-Space.png",
+        "durationLabel": "3:00 pm - 12:00 am"
+      },
+      {
+        "id": "heritage-village",
+        "title": "Heritage Village",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Culture",
+          "Paid"
+        ],
+        "subtitle": "AlShati — Dammam",
+        "description": "Traditional heritage village showcasing local culture in AlShati, Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Heritage-Village.png",
+        "durationLabel": "12:00 pm - 12:00 am"
+      },
+      {
+        "id": "dyno-climbing",
+        "title": "DYNO Climbing",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Nature & Adventure",
+          "Paid"
+        ],
+        "subtitle": "Al Nahdah — Dammam",
+        "description": "Indoor climbing walls and bouldering in Al Nahdah, Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/DYNO-Climbing.png",
+        "durationLabel": "4:00 pm - 11:00 pm"
+      },
+      {
+        "id": "sensas",
+        "title": "SENSAS",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Awan Gallery — Al Khobar",
+        "description": "Multi-sensory experience at Awan Gallery, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/SENSAS.png",
+        "durationLabel": "9:00 am - 1:00 am"
+      },
+      {
+        "id": "jubail-waves-academy",
+        "title": "Jubail Waves Academy",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Sports",
+          "Paid"
+        ],
+        "subtitle": "Al Fasl — Jubail",
+        "description": "Equestrian academy sessions in Al Fasl, Jubail.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Jubail-Waves-Academy.png",
+        "durationLabel": "8:00 am - 11:00 am, 3:00 pm - 8:00 pm"
+      },
+      {
+        "id": "jawhara-club",
+        "title": "Jawhara Club",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Nature & Adventure",
+          "Paid"
+        ],
+        "subtitle": "Aziziah Beach — Al Khobar",
+        "description": "Horse riding by the sea at Aziziah Beach, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Jawhara-Club.png",
+        "durationLabel": "5:00 am - 8:00 am, 5:00 pm - 10:00 pm"
+      },
+      {
+        "id": "sea-trip-marassi-gulf",
+        "title": "Sea Trip - Marassi Gulf",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Half Moon Beach — Al Khobar",
+        "description": "Gulf sea trips and cruises from Half Moon Beach (by reservation).",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Sea-Trip.png",
+        "durationLabel": "As per Reservation"
+      },
+      {
+        "id": "mangrove-eco-park",
+        "title": "Mangrove Eco Park",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Nature & Adventure",
+          "Paid"
+        ],
+        "subtitle": "Mangrove Eco Park — Ras Tanura",
+        "description": "Eco park and mangrove forest walks in Ras Tanura.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Mangrove-Eco-Park.png",
+        "durationLabel": "9:00 am - 4:00 pm"
+      },
+      {
+        "id": "hoop",
+        "title": "Hoop",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Al Faisaliyah — Dammam",
+        "description": "Entertainment center in Al Faisaliyah, Dammam.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Hoop.png",
+        "durationLabel": "3:30 pm - 12:00 am"
+      },
+      {
+        "id": "enigma-escape-games",
+        "title": "Enigma Escape Games",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Nature & Adventure",
+          "Paid"
+        ],
+        "subtitle": "Shorofat Park — Al Khobar",
+        "description": "Escape room and maze games at Shorofat Park, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Enigma-Escape-Games.png",
+        "durationLabel": "2:00 pm - 11:15 pm"
+      },
+      {
+        "id": "loopagoon-water-park",
+        "title": "Loopagoon Water Park",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Half Moon Beach — Al Khobar",
+        "description": "Water park at Half Moon Beach, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Loopagoon-Water-Park.png",
+        "durationLabel": "1:00 pm - 9:00 pm"
+      },
+      {
+        "id": "intercontinental-beach",
+        "title": "Intercontinental Beach",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Intercontinental Hotel — Jubail",
+        "description": "Beach day access at the Intercontinental Hotel, Jubail.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/intercontinental-beach.png",
+        "durationLabel": "8:00 am - 6:00 pm"
+      },
+      {
+        "id": "180-beach-female",
+        "title": "180 Beach (Female)",
+        "dateLabel": "During June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Aziziah Beach — Al Khobar",
+        "description": "Ladies-only beach at Aziziah Beach, Khobar.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/180-beach-female.png",
+        "durationLabel": "10:00 am - 6:00 pm"
+      }
     ],
     "eventsForYou": [
-      {"id": "candlelight-concerts", "title": "Candlelight Concerts", "dateLabel": "29 May to 29 May", "tags": ["Festival"], "subtitle": "An intimate candlelit music night", "description": "A live musical performance illuminated by thousands of candles, creating an intimate and immersive atmosphere.", "priceLabel": "From SAR 180", "priceFrom": 180, "currencyCode": "SAR", "bookingDestinationSlug": "khobar-corniche", "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"},
-      {"id": "off-road-car-gathering", "title": "Off Road Car Gathering", "dateLabel": "8 May to 9 May", "tags": ["Free", "Exhibitions"], "subtitle": "Adventure vehicles and desert culture", "description": "An exciting gathering for off-road enthusiasts featuring adventure vehicles, desert culture, and thrilling outdoor experiences.", "priceLabel": "Free entry", "priceFrom": 0, "currencyCode": "SAR", "bookingDestinationSlug": "half-moon-bay", "imageUrl": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "saudi-film-festival",
+        "title": "Saudi Film Festival",
+        "dateLabel": "26 June - 2 July 2026",
+        "tags": [
+          "Culture",
+          "Paid"
+        ],
+        "subtitle": "Ithra — Al Khobar",
+        "description": "The 12th Saudi Film Festival — screenings, awards and talks at Ithra.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Saudi-Film-Festival.png",
+        "durationLabel": "7:00 pm - 11:00 pm",
+        "logoUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Logos/ithra.png"
+      },
+      {
+        "id": "qatif-cinema",
+        "title": "Qatif Cinema",
+        "dateLabel": "1 - 14 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Al Majidiyah — Qatif",
+        "description": "Community cinema experience in Al Majidiyah, Qatif.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Qatif-Cinema.png",
+        "durationLabel": "5:00 pm - 1:00 am"
+      },
+      {
+        "id": "abdulaziz-aldhuwaihi-concert",
+        "title": "Abdulaziz Aldhuwaihi Concert",
+        "dateLabel": "12 June 2026",
+        "tags": [
+          "Entertainment",
+          "Paid"
+        ],
+        "subtitle": "Khobar Arena — Al Khobar",
+        "description": "Live concert by Saudi artist Abdulaziz Aldhuwaihi at Khobar Arena.",
+        "priceLabel": "Ticketed",
+        "priceFrom": 0,
+        "currencyCode": "SAR",
+        "bookingDestinationSlug": "",
+        "imageUrl": "https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/events/Abdulaziz-Aldhuwaihi-Concert.png",
+        "durationLabel": "10:00 pm - 2:00 am"
+      }
     ],
     "offers": [
-      {"id": "grand-hyatt", "title": "Grand Hyatt", "category": "Accommodation", "priceLabel": "Starting from SAR 783", "oldPriceLabel": "SAR 930", "description": "Experience world-class luxury at Grand Hyatt, offering elegant accommodations, fine dining, and exceptional hospitality in the heart of Al Khobar.", "imageUrl": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"},
-      {"id": "jareed-restaurant", "title": "Jareed Restaurant", "category": "Food", "priceLabel": "Starting from SAR 160 per person", "oldPriceLabel": "", "description": "Where exceptional flavors meet a calm atmosphere, offering a rich dining experience inspired by local tastes in a warm and welcoming setting.", "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "grand-hyatt",
+        "title": "Grand Hyatt",
+        "category": "Accommodation",
+        "priceLabel": "Starting from SAR 783",
+        "oldPriceLabel": "SAR 930",
+        "description": "Experience world-class luxury at Grand Hyatt, offering elegant accommodations, fine dining, and exceptional hospitality in the heart of Al Khobar.",
+        "imageUrl": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": "jareed-restaurant",
+        "title": "Jareed Restaurant",
+        "category": "Food",
+        "priceLabel": "Starting from SAR 160 per person",
+        "oldPriceLabel": "",
+        "description": "Where exceptional flavors meet a calm atmosphere, offering a rich dining experience inspired by local tastes in a warm and welcoming setting.",
+        "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"
+      }
     ],
     "attractions": [
-      {"id": "tarout-castle", "title": "Tarout Castle", "category": "Places to go", "badge": "Popular", "description": "One of the oldest historical landmarks in Sharqia, located on Tarout Island and rich in heritage and cultural significance.", "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80"},
-      {"id": "ithra", "title": "Ithra", "category": "Places to go", "badge": "Popular", "description": "Enjoy a unique family experience filled with adventures and new discoveries designed to spark creativity, inspire imagination, and nurture a passion for learning.", "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80"}
+      {
+        "id": "tarout-castle",
+        "title": "Tarout Castle",
+        "category": "Places to go",
+        "badge": "Popular",
+        "description": "One of the oldest historical landmarks in Sharqia, located on Tarout Island and rich in heritage and cultural significance.",
+        "imageUrl": "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        "id": "ithra",
+        "title": "Ithra",
+        "category": "Places to go",
+        "badge": "Popular",
+        "description": "Enjoy a unique family experience filled with adventures and new discoveries designed to spark creativity, inspire imagination, and nurture a passion for learning.",
+        "imageUrl": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80"
+      }
     ],
     "experiences": [
-      {"id": "couples", "title": "Couples", "imageUrl": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"},
-      {"id": "families", "title": "Families", "imageUrl": "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=500&q=80"},
-      {"id": "kids", "title": "Kids", "imageUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=500&q=80"},
-      {"id": "ladies", "title": "Ladies", "imageUrl": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"}
+      {
+        "id": "couples",
+        "title": "Couples",
+        "imageUrl": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "families",
+        "title": "Families",
+        "imageUrl": "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "kids",
+        "title": "Kids",
+        "imageUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        "id": "ladies",
+        "title": "Ladies",
+        "imageUrl": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"
+      }
     ],
     "storeSubtitle": "Featured products selected for you",
     "products": [
-      {"id": "t-shirt-dammam-female", "title": "T-Shirt Dammam for Female", "priceLabel": "90 SAR", "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"},
-      {"id": "t-shirt-visit-khobar", "title": "T-Shirt Visit Al-Khobar", "priceLabel": "60 SAR", "imageUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=600&q=80"}
+      {
+        "id": "t-shirt-dammam-female",
+        "title": "T-Shirt Dammam for Female",
+        "priceLabel": "90 SAR",
+        "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        "id": "t-shirt-visit-khobar",
+        "title": "T-Shirt Visit Al-Khobar",
+        "priceLabel": "60 SAR",
+        "imageUrl": "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=600&q=80"
+      }
     ],
     "storePaymentLink": "Shop with us using Tabby and Tamara!",
     "utilityLinks": [
-      {"id": "feedback-destination", "title": "Feedback about Destination", "icon": "feedback"},
-      {"id": "travel-guides", "title": "Travel Guides", "icon": "book"},
-      {"id": "tourism-call-center", "title": "Tourism Call Center", "icon": "support"}
+      {
+        "id": "feedback-destination",
+        "title": "Feedback about Destination",
+        "icon": "feedback"
+      },
+      {
+        "id": "travel-guides",
+        "title": "Travel Guides",
+        "icon": "book"
+      },
+      {
+        "id": "tourism-call-center",
+        "title": "Tourism Call Center",
+        "icon": "support"
+      }
     ],
     "whatsOn": [
-      {"id": "khobar-season-2026", "title": "Experience Khobar Season 2026", "description": "A citywide celebration bringing together entertainment, culture, and lifestyle across Khobar.", "linkLabel": "Learn more"},
-      {"id": "launching-bayfront", "title": "Launching BayFront", "description": "A perfect waterfront destination where stunning sea views meet excitement, dining, and family moments.", "linkLabel": "Learn more"}
+      {
+        "id": "khobar-season-2026",
+        "title": "Experience Khobar Season 2026",
+        "description": "A citywide celebration bringing together entertainment, culture, and lifestyle across Khobar.",
+        "linkLabel": "Learn more"
+      },
+      {
+        "id": "launching-bayfront",
+        "title": "Launching BayFront",
+        "description": "A perfect waterfront destination where stunning sea views meet excitement, dining, and family moments.",
+        "linkLabel": "Learn more"
+      }
     ],
     "social": [
-      {"id": "instagram", "platform": "Instagram", "handle": "@visit_sharqia", "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr", "icon": "camera"},
-      {"id": "x", "platform": "X", "handle": "@Visit_Sharqia", "url": "https://x.com/Visit_Sharqia", "icon": "email"},
-      {"id": "tiktok", "platform": "TikTok", "handle": "@visit_sharqia", "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7", "icon": "video"},
-      {"id": "snapchat", "platform": "Snapchat", "handle": "visitsharqia", "url": "https://snapchat.com/t/8zHpZYwL", "icon": "chat"}
+      {
+        "id": "instagram",
+        "platform": "Instagram",
+        "handle": "@visit_sharqia",
+        "url": "https://www.instagram.com/visit_sharqia?igsh=MWVuOHRscTBvZDB0MA%3D%3D&utm_source=qr",
+        "icon": "camera"
+      },
+      {
+        "id": "x",
+        "platform": "X",
+        "handle": "@Visit_Sharqia",
+        "url": "https://x.com/Visit_Sharqia",
+        "icon": "email"
+      },
+      {
+        "id": "tiktok",
+        "platform": "TikTok",
+        "handle": "@visit_sharqia",
+        "url": "https://www.tiktok.com/@visit_sharqia?_r=1&_t=ZS-96zHXSVXoH7",
+        "icon": "video"
+      },
+      {
+        "id": "snapchat",
+        "platform": "Snapchat",
+        "handle": "visitsharqia",
+        "url": "https://snapchat.com/t/8zHpZYwL",
+        "icon": "chat"
+      }
     ],
     "footer": {
       "poweredBy": "Powered by visitapp.sa",
@@ -1002,7 +1871,13 @@
       "addBusinessSubtitle": "Sign up or refer a business",
       "ratingTitle": "Rate your 'Visit' app experience",
       "ratingSubtitle": "Help us to improve your Visit experience!",
-      "ratingOptions": ["Love it!", "Like it", "Not Mind", "Don't Like", "Poor"],
+      "ratingOptions": [
+        "Love it!",
+        "Like it",
+        "Not Mind",
+        "Don't Like",
+        "Poor"
+      ],
       "partnerLogosLabel": "Partner logos",
       "copyright": "Copyright @2026 visitapp.sa. All rights reserved.",
       "appVersion": "App version 1.1.1",
