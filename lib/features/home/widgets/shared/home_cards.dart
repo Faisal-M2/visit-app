@@ -44,7 +44,12 @@ class EventCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    NetworkImageFill(url: item.imageUrl),
+                    // Nudge the crop down a touch so the subject isn't cut
+                    // tight at the top of the card.
+                    NetworkImageFill(
+                      url: item.imageUrl,
+                      alignment: const Alignment(0, -0.35),
+                    ),
                     // Dim the image and badge it when the event is sold out.
                     if (item.soldOut)
                       const Positioned.fill(
