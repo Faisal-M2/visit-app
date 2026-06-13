@@ -364,7 +364,7 @@ class HomeTag extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          color: AppColors.fuchsia,
+          color: AppColors.secondaryText,
           fontSize: 11,
           fontWeight: FontWeight.w800,
         ),

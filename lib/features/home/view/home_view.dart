@@ -448,6 +448,8 @@ class HomeView extends StatelessWidget {
               badge: e.category,
               imageUrl: e.imageUrl,
               priceLabel: e.priceLabel,
+              oldPriceLabel: e.oldPriceLabel,
+              priceBadge: true,
             ),
           )
           .toList(),

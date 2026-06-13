@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -39,9 +37,9 @@ class SocialFollowSection extends StatelessWidget {
         ),
         child: Column(
           children: [
-            // Hero image with two concave-scooped corners.
-            ClipPath(
-              clipper: const _ScoopClipper(scoop: 42, round: 18),
+            // Hero image — full rounded rectangle.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
               child: const SizedBox(
                 height: 150,
                 width: double.infinity,
@@ -134,13 +132,6 @@ class _SocialColumn extends StatelessWidget {
               const Icon(Icons.verified, color: AppColors.fuchsia, size: 12),
             ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            item.followers,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.secondaryText, fontSize: 9),
-          ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -194,47 +185,4 @@ class _SocialColumn extends StatelessWidget {
 /// Rounded rectangle with two diagonally-opposite corners scooped inward
 /// (concave) at the top-start and bottom-end, and the other two gently
 /// rounded — the brand image frame.
-class _ScoopClipper extends CustomClipper<Path> {
-  const _ScoopClipper({required this.scoop, required this.round});
-
-  final double scoop;
-  final double round;
-
-  @override
-  Path getClip(Size size) {
-    final w = size.width;
-    final h = size.height;
-    final s = scoop;
-    final r = round;
-
-    return Path()
-      ..moveTo(s, 0)
-      ..lineTo(w - r, 0)
-      // top-end corner — convex round
-      ..arcToPoint(Offset(w, r), radius: Radius.circular(r), clockwise: true)
-      ..lineTo(w, h - s)
-      // bottom-end corner — concave scoop
-      ..arcTo(
-        Rect.fromCircle(center: Offset(w, h), radius: s),
-        -math.pi / 2,
-        -math.pi / 2,
-        false,
-      )
-      ..lineTo(r, h)
-      // bottom-start corner — convex round
-      ..arcToPoint(Offset(0, h - r), radius: Radius.circular(r), clockwise: true)
-      ..lineTo(0, s)
-      // top-start corner — concave scoop
-      ..arcTo(
-        Rect.fromCircle(center: Offset.zero, radius: s),
-        math.pi / 2,
-        -math.pi / 2,
-        false,
-      )
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(_ScoopClipper oldClipper) =>
-      oldClipper.scoop != scoop || oldClipper.round != round;
-}
+// (Hero image is a plain rounded rectangle — no custom clipper needed.)

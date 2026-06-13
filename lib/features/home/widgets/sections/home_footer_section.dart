@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
+import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
+
+/// Partner / sponsor logos shown in the footer bar. Add more URLs here.
+const List<String> _sponsorLogos = [
+  'https://vdsuwbpvpdzdmmexmgzz.supabase.co/storage/v1/object/public/visit-images/SPONSORS/sharqia-Devolpment.png',
+];
 
 class HomeFooterSection extends StatelessWidget {
   const HomeFooterSection({
@@ -40,12 +46,28 @@ class HomeFooterSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.border),
             ),
-            child: Center(
-              child: Text(
-                footer.partnerLogosLabel,
-                style: const TextStyle(color: AppColors.mutedText),
-              ),
-            ),
+            child: _sponsorLogos.isEmpty
+                ? Center(
+                    child: Text(
+                      footer.partnerLogosLabel,
+                      style: const TextStyle(color: AppColors.mutedText),
+                    ),
+                  )
+                : Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    child: Row(
+                      children: [
+                        for (final url in _sponsorLogos)
+                          Expanded(
+                            child: NetworkImageFill(
+                              url: url,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
           ),
           const SizedBox(height: 14),
           GestureDetector(

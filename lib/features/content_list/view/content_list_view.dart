@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/features/home/widgets/shared/home_badges.dart';
 
 /// Generic content list page used for "View All" and category browsing.
 class ContentListView extends StatelessWidget {
@@ -84,6 +85,8 @@ class ContentListItem {
     this.badge,
     this.imageUrl = '',
     this.priceLabel,
+    this.oldPriceLabel,
+    this.priceBadge = false,
   });
 
   final String id;
@@ -92,6 +95,11 @@ class ContentListItem {
   final String? badge;
   final String imageUrl;
   final String? priceLabel;
+  final String? oldPriceLabel;
+
+  /// When true, the price renders as the maroon [PriceBadge] on the image
+  /// (offers) instead of a plain gold label.
+  final bool priceBadge;
 }
 
 class _ContentCard extends StatelessWidget {
@@ -143,6 +151,15 @@ class _ContentCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (item.priceBadge && (item.priceLabel?.isNotEmpty ?? false))
+                    PositionedDirectional(
+                      start: 10,
+                      bottom: 8,
+                      child: PriceBadge(
+                        priceLabel: item.priceLabel!,
+                        oldPriceLabel: item.oldPriceLabel ?? '',
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -179,7 +196,7 @@ class _ContentCard extends StatelessWidget {
                     ),
                   ],
                   const Spacer(),
-                  if (item.priceLabel != null)
+                  if (!item.priceBadge && item.priceLabel != null)
                     Text(
                       item.priceLabel!,
                       style: const TextStyle(
