@@ -65,7 +65,7 @@ class QuickAccessSection extends StatelessWidget {
                     curve: Curves.easeInOut,
                     style: TextStyle(
                       color: selected
-                          ? AppColors.gold
+                          ? AppColors.primaryText
                           : AppColors.secondaryText,
                       fontFamily: labelFontFamily,
                       fontSize: 11,
