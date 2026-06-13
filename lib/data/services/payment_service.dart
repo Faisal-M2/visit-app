@@ -7,8 +7,12 @@ class PaymentService {
 
   final SupabaseService _supabaseService = SupabaseService.instance;
 
+  /// Verifies a Moyasar payment server-side and issues a ticket. Provide exactly
+  /// one of [destinationId] or [eventId] — the Edge Function books against that
+  /// entity. (Destination path unchanged; events added 2026-06-13.)
   Future<String> createTicketAfterMoyasarPayment({
-    required String destinationId,
+    String? destinationId,
+    String? eventId,
     required String paymentId,
     required String paymentStatus,
     required int amountHalalas,
@@ -29,7 +33,8 @@ class PaymentService {
       'verify-moyasar-payment',
       headers: {'Authorization': 'Bearer $accessToken'},
       body: {
-        'destinationId': destinationId,
+        if (destinationId != null) 'destinationId': destinationId,
+        if (eventId != null) 'eventId': eventId,
         'paymentId': paymentId,
         'paymentStatus': paymentStatus,
         'amountHalalas': amountHalalas,

@@ -45,6 +45,11 @@ class EventCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     NetworkImageFill(url: item.imageUrl),
+                    // Dim the image and badge it when the event is sold out.
+                    if (item.soldOut)
+                      const Positioned.fill(
+                        child: ColoredBox(color: Color(0x73000000)),
+                      ),
                     Positioned(
                       left: isRtl ? null : 0,
                       right: isRtl ? 0 : null,
@@ -64,6 +69,13 @@ class EventCard extends StatelessWidget {
                         color: isFavorite ? AppColors.fuchsia : Colors.white,
                       ),
                     ),
+                    if (item.soldOut)
+                      Positioned(
+                        left: isRtl ? null : 8,
+                        right: isRtl ? 8 : null,
+                        top: 8,
+                        child: const SoldOutBadge(),
+                      ),
                   ],
                 ),
               ),

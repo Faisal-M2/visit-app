@@ -348,6 +348,38 @@ class _DateRange {
   final String endMonth;
 }
 
+/// Red pill shown on a card whose event is sold out.
+class SoldOutBadge extends StatelessWidget {
+  const SoldOutBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.brandRed,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Text(
+        context.t('detail.soldOut'),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+}
+
 class HomeTag extends StatelessWidget {
   const HomeTag({super.key, required this.label});
 

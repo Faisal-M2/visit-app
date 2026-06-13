@@ -14,11 +14,16 @@ class PendingTicketGrant {
     required this.title,
     required this.imageUrl,
     required this.createdAt,
+    this.eventId,
     this.attempts = 0,
   });
 
   final String paymentId;
+
+  /// Exactly one of [destinationId] / [eventId] identifies what was booked.
+  /// (Destination is `''` for event grants.)
   final String destinationId;
+  final String? eventId;
   final String paymentStatus;
   final int amountHalalas;
   final String currencyCode;
@@ -37,6 +42,7 @@ class PendingTicketGrant {
   PendingTicketGrant incrementAttempt() => PendingTicketGrant(
     paymentId: paymentId,
     destinationId: destinationId,
+    eventId: eventId,
     paymentStatus: paymentStatus,
     amountHalalas: amountHalalas,
     currencyCode: currencyCode,
@@ -50,6 +56,7 @@ class PendingTicketGrant {
   Map<String, dynamic> toJson() => {
     'paymentId': paymentId,
     'destinationId': destinationId,
+    if (eventId != null) 'eventId': eventId,
     'paymentStatus': paymentStatus,
     'amountHalalas': amountHalalas,
     'currencyCode': currencyCode,
@@ -62,17 +69,19 @@ class PendingTicketGrant {
 
   static PendingTicketGrant? fromJson(Map<String, dynamic> json) {
     final paymentId = json['paymentId'];
-    final destinationId = json['destinationId'];
+    final destinationId = json['destinationId'] as String? ?? '';
+    final eventId = json['eventId'] as String?;
+    // Need a payment id and exactly one bookable target.
     if (paymentId is! String ||
         paymentId.isEmpty ||
-        destinationId is! String ||
-        destinationId.isEmpty) {
+        (destinationId.isEmpty && (eventId == null || eventId.isEmpty))) {
       return null;
     }
     final payload = json['providerPayload'];
     return PendingTicketGrant(
       paymentId: paymentId,
       destinationId: destinationId,
+      eventId: eventId,
       paymentStatus: json['paymentStatus'] as String? ?? 'paid',
       amountHalalas: (json['amountHalalas'] as num?)?.toInt() ?? 0,
       currencyCode: json['currencyCode'] as String? ?? 'SAR',

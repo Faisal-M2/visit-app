@@ -30,7 +30,7 @@ void main() async {
     authOptions: const FlutterAuthClientOptions(
       autoRefreshToken: true,
       // On web, use the implicit flow so OAuth redirects return the tokens
-      // directly in the URL fragment. The PKCE flow relies on a code verifier
+      // directly in the URL fragment. The PKCE flow relies on a code verifierx`
       // that can fail to persist across the full-page redirect on web, leaving
       // the user stuck on `?code=` and signed out. Mobile keeps PKCE.
       authFlowType: kIsWeb ? AuthFlowType.implicit : AuthFlowType.pkce,

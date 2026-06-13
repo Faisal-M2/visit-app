@@ -16,6 +16,14 @@ class HomeEventDetail {
     required this.priceFrom,
     required this.currencyCode,
     required this.bookingDestinationSlug,
+    this.eventId = '',
+    this.bookingMode = 'ticket',
+    this.capacity,
+    this.externalUrl,
+    this.phone,
+    this.address,
+    this.latitude,
+    this.longitude,
     this.durationLabel,
     this.arrivalTime,
     this.ageRestriction,
@@ -51,6 +59,14 @@ class HomeEventDetail {
       priceFrom: item.priceFrom,
       currencyCode: item.currencyCode,
       bookingDestinationSlug: item.bookingDestinationSlug,
+      eventId: item.eventId,
+      bookingMode: item.bookingMode,
+      capacity: item.capacity,
+      externalUrl: item.externalUrl,
+      phone: item.phone,
+      address: item.address,
+      latitude: item.latitude,
+      longitude: item.longitude,
       durationLabel: item.durationLabel,
       arrivalTime: item.arrivalTime,
       ageRestriction: item.ageRestriction,
@@ -59,6 +75,18 @@ class HomeEventDetail {
   }
 
   final String id;
+
+  /// Event UUID for real event-ticket booking; empty for featured/mock items.
+  final String eventId;
+
+  /// ticket | external | location | info — drives the detail screen's action.
+  final String bookingMode;
+  final int? capacity;
+  final String? externalUrl;
+  final String? phone;
+  final String? address;
+  final double? latitude;
+  final double? longitude;
   final String title;
   final String subtitle;
   final String description;

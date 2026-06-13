@@ -27,11 +27,13 @@ class SupabaseHomeContentRepository implements HomeContentRepository {
     if (client == null) return base;
 
     try {
-      final response = await client
-          .from('mobile_events')
-          .select()
-          .eq('locale', locale)
-          .order('sort_order') as List;
+      final response =
+          await client
+                  .from('mobile_events')
+                  .select()
+                  .eq('locale', locale)
+                  .order('sort_order')
+              as List;
 
       if (response.isEmpty) return base;
 
@@ -59,10 +61,19 @@ class SupabaseHomeContentRepository implements HomeContentRepository {
   HomeEventCard _toEventCard(Map<String, dynamic> row) {
     return HomeEventCard(
       id: row['slug'] as String? ?? '',
+      eventId: row['id'] as String? ?? '',
+      bookingMode: row['booking_mode'] as String? ?? 'ticket',
+      soldOut: row['sold_out'] == true,
+      capacity: (row['capacity'] as num?)?.toInt(),
+      externalUrl: row['external_url'] as String?,
+      phone: row['phone'] as String?,
+      address: row['address'] as String?,
+      latitude: (row['latitude'] as num?)?.toDouble(),
+      longitude: (row['longitude'] as num?)?.toDouble(),
       title: row['title'] as String? ?? '',
       dateLabel: row['date_label'] as String? ?? '',
-      tags: (row['tags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+      tags:
+          (row['tags'] as List?)?.map((e) => e.toString()).toList() ?? const [],
       description: row['description'] as String? ?? '',
       imageUrl: row['image_url'] as String? ?? '',
       subtitle: row['subtitle'] as String? ?? '',

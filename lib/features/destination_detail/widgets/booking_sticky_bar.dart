@@ -9,6 +9,9 @@ class BookingStickyBar extends StatelessWidget {
     required this.bookNowLabel,
     required this.onBookNow,
     this.isBooking = false,
+    this.loading = false,
+    this.soldOut = false,
+    this.soldOutLabel = 'Sold out',
   });
 
   final String price;
@@ -17,8 +20,18 @@ class BookingStickyBar extends StatelessWidget {
   final VoidCallback onBookNow;
   final bool isBooking;
 
+  /// True while availability is still being resolved — shows a spinner so the
+  /// label doesn't flip from "Book now" to "Sold out" after the screen opens.
+  final bool loading;
+
+  /// When true the action is disabled and shows [soldOutLabel] (grayed out).
+  final bool soldOut;
+  final String soldOutLabel;
+
   @override
   Widget build(BuildContext context) {
+    final showSpinner = isBooking || loading;
+    final disabled = showSpinner || soldOut;
     return Positioned(
       left: 0,
       right: 0,
@@ -55,10 +68,14 @@ class BookingStickyBar extends StatelessWidget {
               ),
             ),
             FilledButton(
-              onPressed: isBooking ? null : onBookNow,
+              onPressed: disabled ? null : onBookNow,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.blue,
                 foregroundColor: Colors.white,
+                disabledBackgroundColor: soldOut
+                    ? AppColors.border
+                    : AppColors.blue.withValues(alpha: 0.6),
+                disabledForegroundColor: AppColors.secondaryText,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 30,
                   vertical: 16,
@@ -69,7 +86,7 @@ class BookingStickyBar extends StatelessWidget {
               ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
-                child: isBooking
+                child: showSpinner
                     ? const SizedBox(
                         key: ValueKey('booking'),
                         width: 20,
@@ -80,7 +97,7 @@ class BookingStickyBar extends StatelessWidget {
                         ),
                       )
                     : Text(
-                        bookNowLabel,
+                        soldOut ? soldOutLabel : bookNowLabel,
                         key: const ValueKey('bookNow'),
                         style: const TextStyle(
                           fontSize: 16,

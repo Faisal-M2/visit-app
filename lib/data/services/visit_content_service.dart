@@ -133,6 +133,87 @@ class VisitContentService {
     }
   }
 
+  /// Fetches a single destination by [slug] for deep-link navigation. Tries the
+  /// `mobile_destinations` view first; falls back to the normalized base tables
+  /// so destinations outside the Sharqia feed still resolve. Returns `null` when
+  /// no destination matches the slug.
+  Future<Destination?> getDestinationBySlug({
+    required String slug,
+    String locale = 'en',
+  }) async {
+    try {
+      final row = await _supabaseService
+          .requireClient()
+          .from('mobile_destinations')
+          .select()
+          .eq('slug', slug)
+          .eq('locale', locale)
+          .maybeSingle();
+      if (row != null) {
+        return Destination.fromJson(Map<String, dynamic>.from(row));
+      }
+    } catch (_) {
+      // Fall through to the normalized base-table lookup.
+    }
+
+    try {
+      final dest = await _supabaseService
+          .requireClient()
+          .from('destinations')
+          .select(
+            'id, slug, destination_type, price_from, currency_code, booking_url, website_url, rating',
+          )
+          .eq('slug', slug)
+          .maybeSingle();
+      if (dest == null) return null;
+      final destId = dest['id'] as String;
+
+      final trans = await _supabaseService
+          .requireClient()
+          .from('destination_translations')
+          .select('title, subtitle, summary, description')
+          .eq('destination_id', destId)
+          .eq('locale', locale)
+          .maybeSingle();
+
+      final mediaResponse =
+          await _supabaseService
+                  .requireClient()
+                  .from('media_assets')
+                  .select('url, role, sort_order')
+                  .eq('entity_type', 'destination')
+                  .eq('entity_id', destId)
+                  .inFilter('role', ['hero', 'primary', 'thumbnail'])
+                  .order('sort_order')
+              as List;
+      String imageUrl = '';
+      for (final media in mediaResponse) {
+        final url = (media['url'] as String?)?.trim() ?? '';
+        if (url.isEmpty) continue;
+        if (imageUrl.isEmpty || media['role'] == 'hero') imageUrl = url;
+      }
+
+      final translation = trans ?? const <String, dynamic>{};
+      return Destination.fromJson({
+        'id': dest['id'],
+        'slug': dest['slug'],
+        'category': _categoryForType(dest['destination_type'] as String?),
+        'title': translation['title'],
+        'subtitle': translation['subtitle'],
+        'summary': translation['summary'],
+        'description': translation['description'],
+        'image_url': imageUrl,
+        'price_from': dest['price_from'],
+        'currency_code': dest['currency_code'],
+        'rating': dest['rating'],
+        'booking_url': dest['booking_url'],
+        'website_url': dest['website_url'],
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
   List<Destination> getCachedDestinations({String locale = 'en'}) {
     final cached = _cache.getList(_localizedKey(_destinationsCacheKey, locale));
     if (cached == null) return [];

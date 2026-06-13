@@ -7,6 +7,7 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/data/models/destination.dart';
+import 'package:visit_app/data/models/home/home_event_detail.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
@@ -27,10 +28,17 @@ class DestinationDetailView extends StatefulWidget {
     super.key,
     required this.destination,
     required this.copy,
+    this.event,
   });
 
   final Destination destination;
   final Map<String, String> copy;
+
+  /// When this screen is showing an event (not a real destination), this carries
+  /// the event's booking mode + ids so the action button books a real event
+  /// ticket, opens an external link, or shows location — instead of the
+  /// destination booking path. Null for real destinations.
+  final HomeEventDetail? event;
 
   @override
   State<DestinationDetailView> createState() => _DestinationDetailViewState();
@@ -38,6 +46,9 @@ class DestinationDetailView extends StatefulWidget {
 
 class _DestinationDetailViewState extends State<DestinationDetailView> {
   bool _isBooking = false;
+  bool _soldOut = false;
+  bool _capacityLoaded = false;
+  bool _capacityLoading = false;
   List<DestinationInfoItem> _infoItems = const [];
   String? _loadedInfoLocale;
 
@@ -50,6 +61,31 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     if (_loadedInfoLocale != locale) {
       _loadInfoItems(locale);
     }
+    _maybeLoadCapacity();
+  }
+
+  // For capacity-limited ticket events, reflect "sold out" on the booking bar.
+  void _maybeLoadCapacity() {
+    if (_capacityLoaded) return;
+    final event = widget.event;
+    if (event == null ||
+        event.bookingMode != 'ticket' ||
+        event.capacity == null ||
+        event.eventId.isEmpty) {
+      return;
+    }
+    _capacityLoaded = true;
+    _capacityLoading = true; // pre-build: button shows a spinner immediately
+    context
+        .read<TicketWalletViewModel>()
+        .eventCapacityStatus(event.eventId)
+        .then((status) {
+          if (!mounted) return;
+          setState(() {
+            _capacityLoading = false;
+            _soldOut = status?.soldOut ?? false;
+          });
+        });
   }
 
   @override
@@ -136,17 +172,24 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
               ),
             ],
           ),
-          BookingStickyBar(
-            price: widget.destination.price,
-            fromLabel: text('detail.from').isNotEmpty
-                ? text('detail.from')
-                : context.t('detail.from'),
-            bookNowLabel: text('detail.bookNow').isNotEmpty
-                ? text('detail.bookNow')
-                : context.t('detail.bookNow'),
-            isBooking: _isBooking,
-            onBookNow: () => _bookTicket(context),
-          ),
+          // Announcement-only events ('info') have no action — hide the bar.
+          if (widget.event?.bookingMode != 'info')
+            BookingStickyBar(
+              price: widget.destination.price,
+              fromLabel: text('detail.from').isNotEmpty
+                  ? text('detail.from')
+                  : context.t('detail.from'),
+              bookNowLabel: text('detail.bookNow').isNotEmpty
+                  ? text('detail.bookNow')
+                  : context.t('detail.bookNow'),
+              isBooking: _isBooking,
+              loading: _capacityLoading,
+              soldOut: _soldOut,
+              soldOutLabel: text('detail.soldOut').isNotEmpty
+                  ? text('detail.soldOut')
+                  : context.t('detail.soldOut'),
+              onBookNow: () => _bookTicket(context),
+            ),
         ],
       ),
     );
@@ -286,6 +329,26 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
   }
 
   Future<void> _bookTicket(BuildContext context) async {
+    final event = widget.event;
+
+    // Non-ticket event actions need no auth — open a link or show location.
+    if (event != null && event.bookingMode != 'ticket') {
+      if (event.bookingMode == 'external') {
+        final url = event.externalUrl?.trim() ?? '';
+        if (url.isNotEmpty) {
+          await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        }
+      } else if (event.bookingMode == 'location') {
+        final query = (event.address?.trim().isNotEmpty ?? false)
+            ? event.address!.trim()
+            : (event.latitude != null && event.longitude != null)
+            ? '${event.latitude},${event.longitude}'
+            : event.subtitle;
+        _launchGoogleMapsQuery(query);
+      }
+      return;
+    }
+
     final ticketViewModel = context.read<TicketWalletViewModel>();
     final messenger = ScaffoldMessenger.of(context);
 
@@ -312,15 +375,29 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     if (amountHalalas <= 0) {
       setState(() => _isBooking = true);
       try {
-        final created = await ticketViewModel.createTicketForDestination(
-          widget.destination.id,
-          title: widget.destination.title,
-          imageUrl: widget.destination.imageUrl,
-        );
+        final created = (event != null && event.eventId.isNotEmpty)
+            ? await ticketViewModel.createTicketForEvent(
+                event.eventId,
+                title: widget.destination.title,
+                imageUrl: widget.destination.imageUrl,
+              )
+            : await ticketViewModel.createTicketForDestination(
+                widget.destination.id,
+                title: widget.destination.title,
+                imageUrl: widget.destination.imageUrl,
+              );
         if (created && context.mounted) {
           final mainTabsViewModel = context.read<MainTabsViewModel>();
           Navigator.of(context).popUntil((route) => route.isFirst);
           mainTabsViewModel.openRoute('tickets');
+        } else if (!created &&
+            context.mounted &&
+            ticketViewModel.lastBookingSoldOut) {
+          // Capacity hit between page load and tap — reflect it and explain.
+          setState(() => _soldOut = true);
+          messenger.showSnackBar(
+            SnackBar(content: Text(context.t('detail.eventSoldOut'))),
+          );
         } else if (!created &&
             context.mounted &&
             ticketViewModel.requiresReauth) {
@@ -337,6 +414,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
       return;
     }
 
+    // Paid ticket events book against the event; real destinations unchanged.
+    final paidEventId = (event != null && event.eventId.isNotEmpty)
+        ? event.eventId
+        : null;
+
     setState(() => _isBooking = true);
     try {
       final success = await Navigator.of(context).push<bool>(
@@ -350,12 +432,19 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
                 namedArgs: {'destination': widget.destination.title},
               ),
               currencyCode: widget.destination.currencyCode,
-              metadata: {
-                'destination_id': widget.destination.id,
-                'destination_slug': widget.destination.slug,
-                'destination_title': widget.destination.title,
-                'product_type': 'ticket',
-              },
+              eventId: paidEventId,
+              metadata: paidEventId != null
+                  ? {
+                      'event_id': paidEventId,
+                      'event_title': widget.destination.title,
+                      'product_type': 'ticket',
+                    }
+                  : {
+                      'destination_id': widget.destination.id,
+                      'destination_slug': widget.destination.slug,
+                      'destination_title': widget.destination.title,
+                      'product_type': 'ticket',
+                    },
             ),
           ),
         ),

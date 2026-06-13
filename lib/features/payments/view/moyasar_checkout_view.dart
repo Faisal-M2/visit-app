@@ -8,6 +8,7 @@ import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/data/models/payment_checkout_args.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
+import 'package:visit_app/features/payments/view/payment_success_view.dart';
 import 'package:visit_app/features/payments/view/web_apple_pay/web_apple_pay_form.dart';
 import 'package:visit_app/features/payments/viewmodel/payment_checkout_viewmodel.dart';
 import 'package:visit_app/features/payments/widgets/card_payment_form.dart';
@@ -202,17 +203,16 @@ class _MoyasarCheckoutBody extends StatelessWidget {
       return;
     }
 
-    final message = success
-        ? viewModel.successMessage ??
-              _text(context, viewModel, 'payment.success')
-        : viewModel.errorMessage ?? _text(context, viewModel, 'payment.failed');
+    if (success) {
+      _showSuccess(context);
+      return;
+    }
 
+    final message =
+        viewModel.errorMessage ?? _text(context, viewModel, 'payment.failed');
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
-    if (success) {
-      Navigator.of(context).pop(true);
-    }
   }
 
   void _handleWebFailure(
@@ -245,17 +245,28 @@ class _MoyasarCheckoutBody extends StatelessWidget {
       return;
     }
 
-    final message = success
-        ? viewModel.successMessage ??
-              _text(context, viewModel, 'payment.success')
-        : viewModel.errorMessage ?? _text(context, viewModel, 'payment.failed');
+    if (success) {
+      _showSuccess(context);
+      return;
+    }
 
+    final message =
+        viewModel.errorMessage ?? _text(context, viewModel, 'payment.failed');
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
-    if (success) {
-      Navigator.of(context).pop(true);
-    }
+  }
+
+  /// Replaces the checkout screen with a clean success confirmation. The ticket
+  /// is already issued and the wallet refreshed by the ViewModel, so the screen's
+  /// "View my ticket" CTA is instant. Replacing (not pushing) also lets the
+  /// destination screen's awaited result resolve without a second navigation.
+  void _showSuccess(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => PaymentSuccessView(title: args.destination.title),
+      ),
+    );
   }
 
   /// Shown when a payment succeeded at Moyasar but the session died before the

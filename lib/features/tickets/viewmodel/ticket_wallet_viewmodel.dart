@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:visit_app/core/base/base_view_model.dart';
+import 'package:visit_app/data/models/event_capacity_status.dart';
 import 'package:visit_app/data/models/ticket.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 import 'package:visit_app/data/services/payment_service.dart';
@@ -41,6 +42,7 @@ class TicketWalletViewModel extends BaseViewModel {
   bool _isCreating = false;
   bool _isRefreshingQr = false;
   bool _requiresReauth = false;
+  bool _lastBookingSoldOut = false;
   DateTime? _lastRefreshRequest;
   String _locale;
 
@@ -53,7 +55,14 @@ class TicketWalletViewModel extends BaseViewModel {
   /// True when the last booking failed because the Supabase session is dead —
   /// the view should route the user to re-authenticate.
   bool get requiresReauth => _requiresReauth;
+
+  /// True when the last event booking failed because the event is sold out.
+  bool get lastBookingSoldOut => _lastBookingSoldOut;
   String get locale => _locale;
+
+  Future<EventCapacityStatus?> eventCapacityStatus(String eventId) {
+    return _ticketService.getEventCapacityStatus(eventId);
+  }
 
   String text(String key) => _copy[key] ?? '';
 
@@ -178,6 +187,35 @@ class TicketWalletViewModel extends BaseViewModel {
     }
   }
 
+  Future<bool> createTicketForEvent(
+    String eventId, {
+    String? title,
+    String? imageUrl,
+  }) async {
+    if (_isCreating || !_ticketService.isAuthenticated) return false;
+
+    _isCreating = true;
+    _requiresReauth = false;
+    _lastBookingSoldOut = false;
+    notifyListeners();
+
+    try {
+      await _createTicketForEventId(eventId, title: title, imageUrl: imageUrl);
+      return true;
+    } on SessionExpiredException {
+      _requiresReauth = true;
+      setError(_message('ticket.creationFailed'));
+      return false;
+    } catch (e) {
+      if (e.toString().contains('event_sold_out')) _lastBookingSoldOut = true;
+      setError(_message('ticket.creationFailed'));
+      return false;
+    } finally {
+      _isCreating = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> refreshQrToken(Ticket ticket) async {
     if (_isRefreshingQr || !_ticketService.isAuthenticated) return;
 
@@ -236,8 +274,10 @@ class TicketWalletViewModel extends BaseViewModel {
         continue;
       }
       try {
+        final isEvent = grant.eventId != null && grant.eventId!.isNotEmpty;
         final ticketId = await _paymentService.createTicketAfterMoyasarPayment(
-          destinationId: grant.destinationId,
+          destinationId: isEvent ? null : grant.destinationId,
+          eventId: isEvent ? grant.eventId : null,
           paymentId: grant.paymentId,
           paymentStatus: grant.paymentStatus,
           amountHalalas: grant.amountHalalas,
@@ -267,6 +307,24 @@ class TicketWalletViewModel extends BaseViewModel {
   }) async {
     final ticketId = await _ticketService.createTicketForDestination(
       destinationId,
+      title: title,
+    );
+    await _ticketService.saveTicketDisplayOverride(
+      ticketId: ticketId,
+      title: title ?? '',
+      imageUrl: imageUrl ?? '',
+    );
+    _tickets = await _ticketService.getMyTickets();
+    setSuccess();
+  }
+
+  Future<void> _createTicketForEventId(
+    String eventId, {
+    String? title,
+    String? imageUrl,
+  }) async {
+    final ticketId = await _ticketService.createTicketForEvent(
+      eventId,
       title: title,
     );
     await _ticketService.saveTicketDisplayOverride(

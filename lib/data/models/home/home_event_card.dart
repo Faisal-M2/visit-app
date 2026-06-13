@@ -12,6 +12,15 @@ class HomeEventCard {
     required this.priceFrom,
     required this.currencyCode,
     required this.bookingDestinationSlug,
+    this.eventId = '',
+    this.bookingMode = 'ticket',
+    this.soldOut = false,
+    this.capacity,
+    this.externalUrl,
+    this.phone,
+    this.address,
+    this.latitude,
+    this.longitude,
     this.durationLabel,
     this.arrivalTime,
     this.ageRestriction,
@@ -20,6 +29,22 @@ class HomeEventCard {
   });
 
   final String id;
+
+  /// The event's database UUID (from `mobile_events.id`), used to book a real
+  /// event ticket. Empty for non-event (mock/featured) cards.
+  final String eventId;
+
+  /// Drives the primary action: ticket | external | location | info.
+  final String bookingMode;
+
+  /// True when a capacity-limited ticket event is full (from `mobile_events`).
+  final bool soldOut;
+  final int? capacity;
+  final String? externalUrl;
+  final String? phone;
+  final String? address;
+  final double? latitude;
+  final double? longitude;
   final String title;
   final String dateLabel;
   final List<String> tags;

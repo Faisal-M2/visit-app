@@ -6,6 +6,9 @@ import 'package:visit_app/core/widgets/custom_error_widget.dart';
 import 'package:visit_app/core/widgets/shimmer_loading.dart';
 import 'package:visit_app/core/widgets/visit_top_app_bar.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
+import 'package:visit_app/data/services/deep_link_service.dart';
+import 'package:visit_app/data/services/visit_content_service.dart';
+import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
@@ -43,6 +46,32 @@ class _MainTabsViewState extends State<MainTabsView>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Open an event detail directly when launched via a `?event=<slug>` deep
+    // link (web). Runs once after the first frame so providers are available.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _handleInitialDeepLink(),
+    );
+  }
+
+  /// Resolves the launch deep link (if any) and pushes the matching event's
+  /// detail page on top of the tab shell. No-op when there is no link or the
+  /// slug does not resolve to a destination.
+  Future<void> _handleInitialDeepLink() async {
+    final slug = DeepLinkService.instance.consumeInitialEventSlug();
+    if (slug == null || !mounted) return;
+    final locale = context.localeCode;
+    final destination = await VisitContentService.instance.getDestinationBySlug(
+      slug: slug,
+      locale: locale,
+    );
+    if (destination == null || !mounted) return;
+    final copy = VisitContentService.instance.getCachedCopy(locale: locale);
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            DestinationDetailView(destination: destination, copy: copy),
+      ),
+    );
   }
 
   @override
