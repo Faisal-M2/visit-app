@@ -36,9 +36,11 @@ class _MapViewState extends State<MapView> {
       'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png';
   static const String _userAgent = 'com.kashet.visit_app';
 
-  // Subtle translucent tint drawn once over the basemap. Must stay low-alpha
-  // (it sits on top of the tiles). Higher alpha = darker/more tinted.
-  static const Color _mapTint = Color(0x1A140A16);
+  // Translucent app-background tint drawn over the basemap so the map blends
+  // with the app's dark navy theme. It sits above the tiles but below the place
+  // markers, so dots/photos stay fully visible. This is AppColors.background
+  // (#0A1C28) at ~70% — raise/lower the alpha for a stronger/weaker app cast.
+  static const Color _mapTint = Color(0xB30A1C28);
 
   // Fallback camera if there are no places to fit (centre of the province).
   static final LatLng _provinceCenter = LatLng(26.45, 50.05);
