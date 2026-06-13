@@ -24,7 +24,26 @@ class PaymentCheckoutViewModel extends BaseViewModel {
        _pendingGrants = pendingGrants ?? PendingTicketGrantService.instance,
        _locale = initialLocale {
     loadCopy();
+    // On web, card 3-D Secure redirects the page away (wiping app state). Persist
+    // the booking context now so the paid ticket can be recovered on return.
+    if (kIsWeb) _saveInFlightWebContext();
   }
+
+  void _saveInFlightWebContext() {
+    _pendingGrants.saveInFlightContext({
+      'eventId': _eventId,
+      'destinationId': _eventId == null ? _args.destination.id : '',
+      'amountHalalas': _args.amountHalalas,
+      'currencyCode': _args.currencyCode,
+      'title': _args.destination.title,
+      'imageUrl': _args.destination.imageUrl,
+    });
+  }
+
+  /// Clears the saved web checkout context after an in-page success (Apple Pay /
+  /// non-3DS), so a later redirect-return doesn't re-issue.
+  Future<void> clearInFlightWebContext() =>
+      _pendingGrants.clearInFlightContext();
 
   final PaymentCheckoutArgs _args;
   final TicketWalletViewModel _ticketWalletViewModel;

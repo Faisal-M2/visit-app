@@ -95,14 +95,6 @@ class _MapViewState extends State<MapView> {
 
     final places = viewModel.filteredPlaces;
 
-    // Fit to all places once, after the first load.
-    if (!_didInitialFit && viewModel.places.isNotEmpty) {
-      _didInitialFit = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _fitTo(viewModel.places);
-      });
-    }
-
     return Stack(
       children: [
         FlutterMap(
@@ -119,6 +111,17 @@ class _MapViewState extends State<MapView> {
             cameraConstraint: CameraConstraint.containCenter(
               bounds: _easternBounds,
             ),
+            // Drive the initial camera only once the map is ready. Doing this in
+            // a post-frame callback (before the controller is ready, while the
+            // map builds off-screen in the tab PageView) left tiles unpainted
+            // until a gesture — the "map only loads after I touch it" bug.
+            onMapReady: () {
+              if (_didInitialFit) return;
+              final all = context.read<MapViewModel>().places;
+              if (all.isEmpty) return;
+              _didInitialFit = true;
+              _fitTo(all);
+            },
           ),
           children: [
             TileLayer(

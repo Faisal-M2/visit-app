@@ -103,14 +103,19 @@ class _WebApplePayFormState extends State<WebApplePayForm> {
     _initialized = true;
 
     if (!web.window.has('Moyasar')) {
-      widget.onFailure('Apple Pay is unavailable: payment library failed to load.');
+      widget.onFailure(
+        'Apple Pay is unavailable: payment library failed to load.',
+      );
       return;
     }
 
     final applePay = JSObject()
       ..setProperty('country'.toJS, widget.country.toJS)
       ..setProperty('label'.toJS, widget.merchantLabel.toJS)
-      ..setProperty('validate_merchant_url'.toJS, widget.validateMerchantUrl.toJS);
+      ..setProperty(
+        'validate_merchant_url'.toJS,
+        widget.validateMerchantUrl.toJS,
+      );
 
     final config = JSObject()
       ..setProperty('element'.toJS, element)
@@ -133,7 +138,10 @@ class _WebApplePayFormState extends State<WebApplePayForm> {
   }
 
   void _onCompleted(JSObject payment) {
-    widget.onCompleted(_readString(payment, 'id'), _readString(payment, 'status'));
+    widget.onCompleted(
+      _readString(payment, 'id'),
+      _readString(payment, 'status'),
+    );
   }
 
   void _onFailure(JSAny message) {

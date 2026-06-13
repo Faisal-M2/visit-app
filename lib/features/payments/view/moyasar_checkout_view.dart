@@ -10,6 +10,7 @@ import 'package:visit_app/data/models/payment_checkout_args.dart';
 import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/payments/view/payment_success_view.dart';
 import 'package:visit_app/features/payments/view/web_apple_pay/web_apple_pay_form.dart';
+import 'package:visit_app/features/payments/view/web_card/web_card_form.dart';
 import 'package:visit_app/features/payments/viewmodel/payment_checkout_viewmodel.dart';
 import 'package:visit_app/features/payments/widgets/card_payment_form.dart';
 import 'package:visit_app/features/payments/widgets/checkout_messages.dart';
@@ -125,12 +126,27 @@ class _MoyasarCheckoutBody extends StatelessWidget {
             ],
             const SizedBox(height: 22),
             _applePaySection(context, viewModel, paymentConfig),
-            VisitCardPaymentForm(
-              paymentConfig: paymentConfig,
-              viewModel: viewModel,
-              onPaymentResult: (result) =>
-                  _handleResult(context, viewModel, result),
-            ),
+            // Card entry: web uses Moyasar's moyasar.js form (handles 3DS in the
+            // browser via redirect); native keeps the Flutter card form + webview.
+            if (kIsWeb)
+              WebCardForm(
+                amountHalalas: args.amountHalalas,
+                currencyCode: args.currencyCode,
+                description: args.description,
+                publishableApiKey: MoyasarKeys.publishableKey,
+                metadata: args.metadata,
+                onCompleted: (paymentId, status) =>
+                    _handleWebResult(context, viewModel, paymentId, status),
+                onFailure: (message) =>
+                    _handleWebFailure(context, viewModel, message),
+              )
+            else
+              VisitCardPaymentForm(
+                paymentConfig: paymentConfig,
+                viewModel: viewModel,
+                onPaymentResult: (result) =>
+                    _handleResult(context, viewModel, result),
+              ),
           ],
         ),
       ),
@@ -187,6 +203,14 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     String paymentId,
     String status,
   ) async {
+    // Card payments are not yet final here: moyasar.js calls on_completed, then
+    // redirects the page to 3-D Secure and back to callback_url. The booking
+    // context was saved when checkout opened, so the paid ticket is recovered on
+    // return (see MainTabsView). Let the redirect proceed.
+    final completedInPage = status == 'paid' || status == 'authorized';
+    if (!completedInPage) return;
+
+    // In-page completion (Apple Pay / non-3DS) — verify + issue now.
     final success = await viewModel.handleWebPaymentResult(
       paymentId: paymentId,
       status: status,
@@ -204,6 +228,8 @@ class _MoyasarCheckoutBody extends StatelessWidget {
     }
 
     if (success) {
+      await viewModel.clearInFlightWebContext();
+      if (!context.mounted) return;
       _showSuccess(context);
       return;
     }

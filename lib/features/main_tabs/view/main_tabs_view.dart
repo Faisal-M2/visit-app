@@ -16,6 +16,8 @@ import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/view/home_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visit_app/data/services/pending_ticket_grant_service.dart';
+import 'package:visit_app/data/services/web_payment_return.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/widgets/desktop_nav_bar.dart';
 import 'package:visit_app/features/map/view/map_view.dart';
@@ -48,9 +50,26 @@ class _MainTabsViewState extends State<MainTabsView>
     WidgetsBinding.instance.addObserver(this);
     // Open an event detail directly when launched via a `?event=<slug>` deep
     // link (web). Runs once after the first frame so providers are available.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _handleInitialDeepLink(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handlePaymentReturn();
+      _handleInitialDeepLink();
+    });
+  }
+
+  /// After a web card payment, Moyasar redirects back with `?id=&status=`.
+  /// Promote the saved checkout context into a pending grant and open My Tickets,
+  /// where the existing recovery redeems it idempotently. No-op on native / when
+  /// there's no payment return in the URL.
+  Future<void> _handlePaymentReturn() async {
+    final ret = readWebPaymentReturn();
+    if (ret == null) return;
+    clearWebPaymentReturnUrl();
+    final created = await PendingTicketGrantService.instance
+        .promoteInFlightToGrant(paymentId: ret.id, status: ret.status);
+    if (!mounted) return;
+    if (created) {
+      context.read<MainTabsViewModel>().openRoute('tickets');
+    }
   }
 
   /// Resolves the launch deep link (if any) and pushes the matching event's

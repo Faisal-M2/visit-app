@@ -100,6 +100,27 @@ The event detail screen now branches on `booking_mode` (event payload threaded
 `flutter analyze lib/` = 0 new issues. **Not yet runtime-tested** with a real paid
 Moyasar transaction (test card + 3DS + double-submit idempotency) — do this before relying on it.
 
+## Web card payments (2026-06-14) — moyasar.js redirect flow
+
+`webview_flutter` (the native 3DS path) has **no web implementation** and banks block
+3DS in iframes, so web card payments use **Moyasar's `moyasar.js` form** instead:
+- **`WebCardForm`** (`payments/view/web_card/*`, conditional web import) renders the
+  card fields via `HtmlElementView` + `Moyasar.init({ methods: ['creditcard'], … })`.
+  On web the checkout shows this instead of the native `VisitCardPaymentForm`.
+  **Apple Pay (`WebApplePayForm`) is unchanged** — it's a separate form.
+- **Redirect survival:** per Moyasar's docs, card submit fires `on_completed` then
+  **redirects the whole page** to 3-D Secure and back to `callback_url?id=&status=&message=`.
+  To survive that: the booking context is saved to Hive when checkout opens
+  (`PaymentCheckoutViewModel._saveInFlightWebContext` → `PendingTicketGrantService`); on
+  return, `MainTabsView._handlePaymentReturn` reads the URL (`web_payment_return.dart`),
+  `promoteInFlightToGrant` turns it into a `PendingTicketGrant`, and opening **My Tickets**
+  triggers the existing idempotent recovery (`verify-moyasar-payment`) to issue the ticket.
+- Apple Pay / non-3DS still complete in-page via `on_completed` (status `paid`/`authorized`).
+
+**Needs live testing** on the deployed web domain with a Moyasar **test card** (incl. a
+3DS card). Prereq: the deploy domain must be whitelisted in the **Moyasar dashboard**
+(and is the `callback_url` origin). Verify: ticket issued once, no double-issue on refresh.
+
 ## PENDING
 
 - **Booking-bar labels**: localized labels per mode (e.g. "Get tickets" / "Directions")
