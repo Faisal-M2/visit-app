@@ -101,20 +101,11 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
             slivers: [
               DestinationDetailHeader(destination: widget.destination),
               SliverToBoxAdapter(
-                child: ColoredBox(
-                  color: AppColors.fuchsiaDark,
-                  child: SizedBox(
-                    height: 54,
-                    width: double.infinity,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      child: Image.asset(
-                        'assets/logos/Logo.png',
-                        fit: BoxFit.fitHeight,
-                        alignment: Alignment.center,
-                      ),
-                    ),
-                  ),
+                // Decorative band between the image header and the details.
+                child: Image.asset(
+                  'assets/images/patterns/undertheimage.png',
+                  fit: BoxFit.fitWidth,
+                  width: double.infinity,
                 ),
               ),
               DestinationDetailBody(
