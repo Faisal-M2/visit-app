@@ -254,11 +254,17 @@ class VisitContentService {
           .select('key,value')
           .eq('locale', locale);
 
-      final copy = {
+      final remote = {
         for (final json in response)
           json['key'] as String: json['value'] as String? ?? '',
       };
-      if (copy.isNotEmpty) {
+      if (remote.isNotEmpty) {
+        // Remote copy is a partial override: layer it over the complete
+        // bundled set so keys absent from `mobile_copy` (e.g. detail.info.*)
+        // still resolve to the localized bundled value, not an English
+        // fallback baked into the calling code.
+        final bundled = await TranslationAssets.loadFlatCopy(locale);
+        final copy = {...bundled, ...remote};
         await _cache.saveData(_localizedKey(_copyCacheKey, locale), copy);
         return copy;
       }

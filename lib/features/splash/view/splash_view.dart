@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/features/main_tabs/view/main_tabs_view.dart';
 
@@ -86,52 +87,61 @@ class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: AnimatedBuilder(
-        animation: _fadeOutController,
-        builder: (context, child) {
-          final v = Curves.easeIn.transform(_fadeOutController.value);
-          return Opacity(opacity: 1.0 - v, child: child);
-        },
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const Image(
-              image: AssetImage(_backgroundAsset),
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-            Center(
-              child: AnimatedBuilder(
-                animation: Listenable.merge([
-                  _wordmarkController,
-                  _beatController,
-                ]),
-                builder: (context, child) {
-                  final fade = Curves.easeOut.transform(
-                    _wordmarkController.value,
-                  );
-                  final beat = _heartbeatCurve(_beatController.value);
-                  final textScale = 1.0 + 0.04 * beat;
-                  return Opacity(
-                    opacity: fade,
-                    child: Transform.scale(scale: textScale, child: child),
-                  );
-                },
-                // Combined Arabic-above-English wordmark, same as the home
-                // app bar — shown regardless of the active locale.
-                child: SizedBox(
-                  width: 240,
-                  child: Image.asset(
-                    'assets/logos/Logo.png',
-                    fit: BoxFit.contain,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Transparent system bars so the photo runs edge-to-edge behind the
+      // status bar / Dynamic Island instead of a navy strip.
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: AnimatedBuilder(
+          animation: _fadeOutController,
+          builder: (context, child) {
+            final v = Curves.easeIn.transform(_fadeOutController.value);
+            return Opacity(opacity: 1.0 - v, child: child);
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // BoxFit.cover scales the photo to fill any aspect ratio,
+              // cropping the overflow — no letterbox bars on any screen size.
+              Positioned.fill(
+                child: Image.asset(_backgroundAsset, fit: BoxFit.cover),
+              ),
+              Center(
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([
+                    _wordmarkController,
+                    _beatController,
+                  ]),
+                  builder: (context, child) {
+                    final fade = Curves.easeOut.transform(
+                      _wordmarkController.value,
+                    );
+                    final beat = _heartbeatCurve(_beatController.value);
+                    final textScale = 1.0 + 0.04 * beat;
+                    return Opacity(
+                      opacity: fade,
+                      child: Transform.scale(scale: textScale, child: child),
+                    );
+                  },
+                  // Combined Arabic-above-English wordmark, same as the home
+                  // app bar — shown regardless of the active locale.
+                  child: SizedBox(
+                    width: 240,
+                    child: Image.asset(
+                      'assets/logos/Logo.png',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -82,7 +82,10 @@ class SocialFollowSection extends StatelessWidget {
               children: items
                   .map(
                     (item) => Expanded(
-                      child: _SocialColumn(item: item, followLabel: followLabel),
+                      child: _SocialColumn(
+                        item: item,
+                        followLabel: followLabel,
+                      ),
                     ),
                   )
                   .toList(growable: false),
@@ -102,10 +105,9 @@ class _SocialColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final handle = item.handle
-        .replaceAll('@', '')
-        .replaceAll('_', '')
-        .toLowerCase();
+    // Strip a leading '@' and lowercase, but keep the underscore so the
+    // real handle (visit_sharqia) reads correctly.
+    final handle = item.handle.replaceAll('@', '').toLowerCase();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
