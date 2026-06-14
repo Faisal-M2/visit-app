@@ -257,12 +257,13 @@ class HomeViewModel extends BaseViewModel {
   }
 
   String _eventPriceValue(HomeEventDetail event) {
-    final priceLabel = event.priceLabel.trim();
+    // No positive price means the ticket is free (the booking flow grants it
+    // with no payment), so show "Free" rather than a placeholder like
+    // "Ticketed".
     if (event.priceFrom <= 0) {
-      return priceLabel.isNotEmpty
-          ? priceLabel
-          : _copyText('common.free', 'Free');
+      return _copyText('common.free', 'Free');
     }
+    final priceLabel = event.priceLabel.trim();
     if (priceLabel.isEmpty) {
       return _template(
         'detail.info.pricePerPerson',

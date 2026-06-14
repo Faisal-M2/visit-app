@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/localization/translation_assets.dart';
+import 'package:visit_app/core/utils/price_tags.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
 
@@ -54,7 +55,7 @@ class MockHomeContentRepository implements HomeContentRepository {
       imageUrl: _image(_string(item, 'imageUrl')),
       description: _string(item, 'description'),
       dateLabel: _string(item, 'dateLabel'),
-      tags: _strings(item, 'tags'),
+      tags: tagsForPrice(_strings(item, 'tags'), _double(item, 'priceFrom')),
       priceLabel: _string(item, 'priceLabel'),
       priceFrom: _double(item, 'priceFrom'),
       currencyCode: _string(item, 'currencyCode', fallback: 'SAR'),
@@ -115,7 +116,7 @@ class MockHomeContentRepository implements HomeContentRepository {
       id: _string(item, 'id'),
       title: _string(item, 'title'),
       dateLabel: _string(item, 'dateLabel'),
-      tags: _strings(item, 'tags'),
+      tags: tagsForPrice(_strings(item, 'tags'), _double(item, 'priceFrom')),
       description: _string(item, 'description'),
       imageUrl: _image(_string(item, 'imageUrl')),
       subtitle: _string(item, 'subtitle'),

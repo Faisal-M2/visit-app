@@ -1,3 +1,4 @@
+import 'package:visit_app/core/utils/price_tags.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
 import 'package:visit_app/data/services/mock_home_content_repository.dart';
@@ -59,6 +60,10 @@ class SupabaseHomeContentRepository implements HomeContentRepository {
   }
 
   HomeEventCard _toEventCard(Map<String, dynamic> row) {
+    final priceFrom = (row['price_from'] as num?)?.toDouble() ?? 0;
+    final tags =
+        (row['tags'] as List?)?.map((e) => e.toString()).toList() ??
+        const <String>[];
     return HomeEventCard(
       id: row['slug'] as String? ?? '',
       eventId: row['id'] as String? ?? '',
@@ -72,13 +77,12 @@ class SupabaseHomeContentRepository implements HomeContentRepository {
       longitude: (row['longitude'] as num?)?.toDouble(),
       title: row['title'] as String? ?? '',
       dateLabel: row['date_label'] as String? ?? '',
-      tags:
-          (row['tags'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+      tags: tagsForPrice(tags, priceFrom),
       description: row['description'] as String? ?? '',
       imageUrl: row['image_url'] as String? ?? '',
       subtitle: row['subtitle'] as String? ?? '',
       priceLabel: row['price_label'] as String? ?? '',
-      priceFrom: (row['price_from'] as num?)?.toDouble() ?? 0,
+      priceFrom: priceFrom,
       currencyCode: row['currency_code'] as String? ?? 'SAR',
       bookingDestinationSlug: row['booking_destination_slug'] as String? ?? '',
       durationLabel: row['duration_label'] as String?,
