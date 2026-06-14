@@ -21,6 +21,7 @@ class VisitTextField extends StatelessWidget {
     this.validator,
     this.maxLines = 1,
     this.fillColor = AppColors.background,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -33,6 +34,9 @@ class VisitTextField extends StatelessWidget {
   final int maxLines;
   final Color fillColor;
 
+  /// Called on every keystroke — used by live-filter inputs (e.g. search).
+  final ValueChanged<String>? onChanged;
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(
@@ -42,6 +46,7 @@ class VisitTextField extends StatelessWidget {
       maxLines: maxLines,
       style: const TextStyle(color: AppColors.primaryText),
       validator: validator,
+      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
         // Keep the label pinned to the top for multi-line inputs.

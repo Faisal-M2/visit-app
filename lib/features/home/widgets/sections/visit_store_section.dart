@@ -48,7 +48,7 @@ class VisitStoreSection extends StatelessWidget {
             child: Text(
               paymentLink,
               style: const TextStyle(
-                color: AppColors.fuchsia,
+                color: AppColors.secondaryText,
                 fontWeight: FontWeight.w800,
               ),
             ),
