@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/offer_logo_tab.dart';
 import 'package:visit_app/features/home/widgets/shared/home_badges.dart';
 
 /// Generic content list page used for "View All" and category browsing.
@@ -56,16 +57,14 @@ class ContentListView extends StatelessWidget {
                   sliver: SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 1,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                      childAspectRatio: 0.86,
-                    ),
+                          crossAxisCount: 1,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.86,
+                        ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => _ContentCard(
-                        item: items[index],
-                        onTap: onItemTap,
-                      ),
+                      (context, index) =>
+                          _ContentCard(item: items[index], onTap: onItemTap),
                       childCount: items.length,
                     ),
                   ),
@@ -122,15 +121,30 @@ class _ContentCard extends StatelessWidget {
           Expanded(
             flex: 3,
             child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   NetworkImageFill(url: item.imageUrl),
-                  if (item.badge != null)
+                  // Offers carry the top-left logo frame (matches the home card).
+                  if (item.priceBadge)
                     Positioned(
-                      left: 10,
+                      top: 0,
+                      left: 0,
+                      child: OfferLogoTab(
+                        width: 118,
+                        cornerRadius: 20,
+                        logoAsset: offerLogoAssets[item.id],
+                      ),
+                    ),
+                  if (item.badge != null)
+                    // Offer cards carry the logo tab at the top-start, so their
+                    // category badge moves to the top-end (right in LTR).
+                    PositionedDirectional(
+                      start: item.priceBadge ? null : 10,
+                      end: item.priceBadge ? 10 : null,
                       top: 10,
                       child: Container(
                         padding: const EdgeInsets.symmetric(

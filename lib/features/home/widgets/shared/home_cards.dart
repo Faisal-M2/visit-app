@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/offer_logo_tab.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/home/widgets/shared/home_badges.dart';
 
@@ -164,7 +165,22 @@ class OfferCard extends StatelessWidget {
                 child: SizedBox(
                   height: 132,
                   width: double.infinity,
-                  child: NetworkImageFill(url: item.imageUrl),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: NetworkImageFill(url: item.imageUrl),
+                      ),
+                      // Top-left logo frame with the partner's brand logo.
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        child: OfferLogoTab(
+                          width: 96,
+                          logoAsset: offerLogoAssets[item.id],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Padding(
