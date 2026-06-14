@@ -9,7 +9,7 @@ import 'package:visit_app/core/widgets/app_bar_buttons.dart';
 import 'package:visit_app/core/widgets/app_bar_icon.dart';
 import 'package:visit_app/core/widgets/brand_mark.dart';
 import 'package:visit_app/core/widgets/region_picker_sheet.dart';
-import 'package:visit_app/features/favorites/view/favorites_view.dart';
+import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
@@ -64,7 +64,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () => _showLanguagePicker(context),
         ),
         AppBarIcon(
-          icon: Icons.favorite_border_rounded,
+          icon: Icons.grid_view_rounded,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => Scaffold(
@@ -73,7 +73,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
                   backgroundColor: AppColors.background,
                   leading: const BackButton(color: AppColors.primaryText),
                 ),
-                body: const SafeArea(child: FavoritesView()),
+                body: const SafeArea(child: EssentialsView()),
               ),
             ),
           ),

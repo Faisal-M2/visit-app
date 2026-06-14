@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
+import 'package:visit_app/core/widgets/offer_logo_tab.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/home/widgets/shared/home_badges.dart';
 
@@ -11,6 +12,7 @@ class EventCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onFavoriteTap,
+    this.flushDateBadge = false,
   });
 
   final HomeEventCard item;
@@ -18,9 +20,14 @@ class EventCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
 
+  /// When true the date pill sits flush in the bottom-start corner (Season
+  /// Picks); otherwise it's inset off the edges.
+  final bool flushDateBadge;
+
   @override
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final badgeInset = flushDateBadge ? 0.0 : 10.0;
 
     return GestureDetector(
       onTap: onTap,
@@ -56,9 +63,9 @@ class EventCard extends StatelessWidget {
                         child: ColoredBox(color: Color(0x73000000)),
                       ),
                     Positioned(
-                      left: isRtl ? null : 0,
-                      right: isRtl ? 0 : null,
-                      bottom: 0,
+                      left: isRtl ? null : badgeInset,
+                      right: isRtl ? badgeInset : null,
+                      bottom: badgeInset,
                       child: DateRangeBadge(label: item.dateLabel),
                     ),
                     Positioned(
@@ -158,7 +165,22 @@ class OfferCard extends StatelessWidget {
                 child: SizedBox(
                   height: 132,
                   width: double.infinity,
-                  child: NetworkImageFill(url: item.imageUrl),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: NetworkImageFill(url: item.imageUrl),
+                      ),
+                      // Top-left logo frame with the partner's brand logo.
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        child: OfferLogoTab(
+                          width: 96,
+                          logoAsset: offerLogoAssets[item.id],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Padding(

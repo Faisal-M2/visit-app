@@ -126,6 +126,7 @@ class _RelatedContent extends StatelessWidget {
                   isFavorite: favoriteIds.contains(event.id),
                   onTap: () => onItemTap(event),
                   onFavoriteTap: () => onFavoriteTap(event.id),
+                  flushDateBadge: true,
                 );
               },
             ),

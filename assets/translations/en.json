@@ -604,6 +604,11 @@
     "noResults": "No results found",
     "tryDifferent": "Try different keywords"
   },
+  "events": {
+    "searchHint": "Search events...",
+    "all": "All",
+    "noResults": "No events match"
+  },
   "favorites": {
     "title": "Favorites",
     "emptyTitle": "No favorites yet",

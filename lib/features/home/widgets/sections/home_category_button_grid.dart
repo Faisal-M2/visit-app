@@ -5,6 +5,12 @@ import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/features/home/widgets/shared/home_section_layout.dart';
 
+/// Category ids whose circle shows a bundled brand image instead of a glyph.
+const Map<String, String> _categoryIconAssets = {
+  'seasons': 'assets/logos/path734.png',
+  'history-heritage': 'assets/icons/hestore.png',
+};
+
 class HomeCategoryButtonGrid extends StatelessWidget {
   const HomeCategoryButtonGrid({
     super.key,
@@ -49,7 +55,16 @@ class HomeCategoryButtonGrid extends StatelessWidget {
                     color: item.color,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(item.icon, color: Colors.white, size: 24),
+                  // Some categories use a bundled brand image instead of a glyph.
+                  child: _categoryIconAssets.containsKey(item.id)
+                      ? Padding(
+                          padding: const EdgeInsets.all(11),
+                          child: Image.asset(
+                            _categoryIconAssets[item.id]!,
+                            fit: BoxFit.contain,
+                          ),
+                        )
+                      : Icon(item.icon, color: Colors.white, size: 24),
                 ),
                 const SizedBox(height: 8),
                 Text(

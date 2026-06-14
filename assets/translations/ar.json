@@ -604,6 +604,11 @@
     "noResults": "لا توجد نتائج",
     "tryDifferent": "جرّب كلمات بحث مختلفة"
   },
+  "events": {
+    "searchHint": "ابحث عن الفعاليات...",
+    "all": "الكل",
+    "noResults": "لا توجد فعاليات مطابقة"
+  },
   "favorites": {
     "title": "المفضلة",
     "emptyTitle": "لا توجد مفضلة بعد",
