@@ -274,13 +274,15 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
-  // Favorites moved to the top app bar, so it is hidden from the bottom nav.
+  // Essentials moved to the top app bar, so it is hidden from the bottom nav;
+  // Favorites takes its place (shown from the feed instead of being hidden).
   static const _hiddenRouteKeys = {
     'ai_concierge',
     'ai-concierge',
     'concierge',
-    'favorites',
-    'favourites',
+    'essentials',
+    'profile',
+    'account',
   };
 
   NavigationItem _aiTripItem(BuildContext context) => NavigationItem(
@@ -291,11 +293,11 @@ class _MainTabsViewState extends State<MainTabsView>
     subtitle: '',
   );
 
-  NavigationItem _profileItem(BuildContext context) => NavigationItem(
-    icon: Icons.person_outline_rounded,
-    routeKey: 'profile',
-    label: context.t('nav.profile'),
-    title: context.t('nav.profile'),
+  NavigationItem _favoritesItem(BuildContext context) => NavigationItem(
+    icon: Icons.favorite_border_rounded,
+    routeKey: 'favorites',
+    label: context.t('nav.favorites'),
+    title: context.t('favorites.title'),
     subtitle: '',
   );
 
@@ -345,13 +347,26 @@ class _MainTabsViewState extends State<MainTabsView>
     });
     if (!alreadyHasTickets) reversed.add(_ticketsItem(context));
 
-    final alreadyHasProfile = reversed.any(
-      (item) =>
-          item.routeKey.toLowerCase() == 'profile' ||
-          item.routeKey.toLowerCase() == 'essentials' ||
-          item.routeKey.toLowerCase() == 'account',
+    // Ensure Favorites is present even if the feed had no Essentials slot.
+    final alreadyHasFavorites = reversed.any((item) {
+      final key = item.routeKey.toLowerCase();
+      return key == 'favorites' || key == 'favourites';
+    });
+    if (!alreadyHasFavorites) reversed.add(_favoritesItem(context));
+
+    // Swap the Map and Favorites tabs so Favorites sits where Map was.
+    final mapIndex = reversed.indexWhere(
+      (item) => item.routeKey.toLowerCase() == 'map',
     );
-    if (!alreadyHasProfile) reversed.add(_profileItem(context));
+    final favIndex = reversed.indexWhere((item) {
+      final key = item.routeKey.toLowerCase();
+      return key == 'favorites' || key == 'favourites';
+    });
+    if (mapIndex != -1 && favIndex != -1) {
+      final mapItem = reversed[mapIndex];
+      reversed[mapIndex] = reversed[favIndex];
+      reversed[favIndex] = mapItem;
+    }
     return reversed;
   }
 

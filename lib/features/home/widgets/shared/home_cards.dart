@@ -11,6 +11,7 @@ class EventCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onFavoriteTap,
+    this.flushDateBadge = false,
   });
 
   final HomeEventCard item;
@@ -18,9 +19,14 @@ class EventCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
 
+  /// When true the date pill sits flush in the bottom-start corner (Season
+  /// Picks); otherwise it's inset off the edges.
+  final bool flushDateBadge;
+
   @override
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final badgeInset = flushDateBadge ? 0.0 : 10.0;
 
     return GestureDetector(
       onTap: onTap,
@@ -56,9 +62,9 @@ class EventCard extends StatelessWidget {
                         child: ColoredBox(color: Color(0x73000000)),
                       ),
                     Positioned(
-                      left: isRtl ? null : 10,
-                      right: isRtl ? 10 : null,
-                      bottom: 10,
+                      left: isRtl ? null : badgeInset,
+                      right: isRtl ? badgeInset : null,
+                      bottom: badgeInset,
                       child: DateRangeBadge(label: item.dateLabel),
                     ),
                     Positioned(

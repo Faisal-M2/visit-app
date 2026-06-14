@@ -49,7 +49,16 @@ class HomeCategoryButtonGrid extends StatelessWidget {
                     color: item.color,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(item.icon, color: Colors.white, size: 24),
+                  // Seasons uses the Khobar Season brand mark instead of a glyph.
+                  child: item.id == 'seasons'
+                      ? Padding(
+                          padding: const EdgeInsets.all(11),
+                          child: Image.asset(
+                            'assets/logos/path734.png',
+                            fit: BoxFit.contain,
+                          ),
+                        )
+                      : Icon(item.icon, color: Colors.white, size: 24),
                 ),
                 const SizedBox(height: 8),
                 Text(
