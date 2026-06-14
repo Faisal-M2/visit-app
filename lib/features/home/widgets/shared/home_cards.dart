@@ -56,9 +56,9 @@ class EventCard extends StatelessWidget {
                         child: ColoredBox(color: Color(0x73000000)),
                       ),
                     Positioned(
-                      left: isRtl ? null : 0,
-                      right: isRtl ? 0 : null,
-                      bottom: 0,
+                      left: isRtl ? null : 10,
+                      right: isRtl ? 10 : null,
+                      bottom: 10,
                       child: DateRangeBadge(label: item.dateLabel),
                     ),
                     Positioned(
