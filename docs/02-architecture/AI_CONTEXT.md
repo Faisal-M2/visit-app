@@ -1,5 +1,18 @@
 # Visit Sharqia - AI Context
 
+> **New here? Read [`docs/ONBOARDING.md`](../ONBOARDING.md) first** — it explains the
+> whole project from scratch. This file is the deep architecture *reference*.
+>
+> **Freshness note (2026-06-14):** this reference is detailed but lags the code in a
+> few places. Known deltas: the root widget is now `VisitSharqiaApp` and the app boots
+> through `SplashView`; localization uses `easy_localization` with
+> `assets/translations/en.json` + `ar.json` (not only the `mobile_copy` CMS); the AI
+> **Concierge** was removed and replaced by the **Trip Builder** (`lib/features/trip/`)
+> and **AI Trip agent** (`lib/features/ai_trip/`); and several features are not covered
+> here yet (`events`, `city_about`, `camping`, `business`, `reviews`, `deals`,
+> `content_list`, plus event ticketing). For the current feature list see
+> [`docs/README.md`](../README.md) and [`docs/ONBOARDING.md`](../ONBOARDING.md).
+
 ## Identity
 Flutter tourism app for iOS, Android, and web. Users browse Sharqia destinations and
 event-style cards, sign in with Supabase Auth, book free or paid tickets, view QR
@@ -46,7 +59,7 @@ Map / import keys (in `.env`):
 ```
 GOOGLE_MAPS_API_KEY   # client Maps key used for Places Photo URLs (and the
                       # optional Google tiles). Restrict it (Places API + app
-                      # domains); see docs/APP_ISSUES.md ISS-026.
+                      # domains); see docs/06-issues/APP_ISSUES.md ISS-026.
 ```
 Tooling-only secrets used by `tools/import_google_places.mjs` and Management-API
 upserts (must NOT ship in client builds — see ISS-027):
@@ -743,7 +756,7 @@ Scanner staff path
   active → `MapView`).
 - Only the default Flutter widget test exists; no meaningful automated coverage.
 - Security items for the map/Google key and the bundled service-role key are tracked in
-  `docs/APP_ISSUES.md` (ISS-026/027/028): the Google Maps key is shipped to clients and
+  `docs/06-issues/APP_ISSUES.md` (ISS-026/027/028): the Google Maps key is shipped to clients and
   was briefly leaked to git history — mitigated by key restriction (decision: restrict,
   not rotate); the Supabase service-role key is bundled in `.env` and must be removed
   before any public release.

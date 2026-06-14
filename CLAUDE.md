@@ -2,7 +2,7 @@
 
 Flutter app (MVVM + Provider, Supabase backend). These rules exist because the
 codebase once accumulated 1,000+ line view files and ~12 copy-pasted widgets,
-which took a 6-phase refactor (docs/REFACTORING_PLAN.md) to undo. Do not let
+which took a 6-phase refactor (docs/02-architecture/REFACTORING_PLAN.md) to undo. Do not let
 that happen again.
 
 ## File size & structure (hard rules)

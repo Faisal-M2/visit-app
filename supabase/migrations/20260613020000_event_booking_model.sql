@@ -8,7 +8,7 @@
 --   info     → announcement only, no action
 -- Supporting fields can still be shown regardless of mode; the mode only drives
 -- the primary CTA. Hotels/restaurants (in mobile_map_places) will use
--- external/location later — see docs/EVENT_TICKETING_AND_BOOKING_MODES.md.
+-- external/location later — see docs/04-features/EVENT_TICKETING_AND_BOOKING_MODES.md.
 
 begin;
 

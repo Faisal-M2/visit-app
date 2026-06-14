@@ -5,7 +5,7 @@
 caveat below), so it is low urgency. Do it when convenient, ideally with the app
 running so the **map** and **destination-detail** screens can be retested.
 
-Phase 1 (events consolidation) is **done** — see `docs/DATABASE.md` §9.6 and
+Phase 1 (events consolidation) is **done** — see `docs/03-backend/DATABASE.md` §9.6 and
 migration `20260613000000_phase1_consolidate_events.sql`. This document is the
 handoff for the two tables that were intentionally left for later.
 

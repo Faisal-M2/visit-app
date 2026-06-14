@@ -143,4 +143,4 @@ phone) — they should **never** be ticketed. The map already does location + Ub
 directions; adding website/phone/external link-outs and a `booking_mode`-style field
 to `mobile_map_places` is deferred until event ticketing is complete. (Note:
 `mobile_map_places` normalization is also pending — see
-`docs/PHASE2_NORMALIZE_MOBILE_TABLES.md`.)
+`docs/03-backend/PHASE2_NORMALIZE_MOBILE_TABLES.md`.)

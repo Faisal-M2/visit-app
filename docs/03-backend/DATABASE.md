@@ -154,7 +154,7 @@ arrival_time, age_restriction, parking, tags`).
 `ticket`), `capacity` (null = unlimited), `external_url, phone, address, latitude,
 longitude`. Tickets are now bookable directly against an event: `tickets.event_id`
 and `ticket_payments.event_id` (FK → events, SET NULL). See
-`docs/EVENT_TICKETING_AND_BOOKING_MODES.md` for the full model + the still-pending
+`docs/04-features/EVENT_TICKETING_AND_BOOKING_MODES.md` for the full model + the still-pending
 Edge Function + Flutter work.
 
 **`trips`** (3) — PK `id`; unique `slug`. `duration_days, is_recommended`.
@@ -201,8 +201,12 @@ preferred_locale, account_type, company_name, permit_number`. Auto-created by th
 **`favorites`** (0) — PK `id`; unique `(user_id, entity_type, entity_id)`. Empty + not
 queried by the app (favorites are currently device-local). Unused.
 
-**`reviews`** (0) — PK `id`. `user_id, entity_type, entity_id, rating, comment`. Empty +
-no code path. Unused.
+**`reviews`** (0 at last introspection) — PK `id`. `user_id, entity_type, entity_id,
+rating, comment`. **Now has an app code path** (added after this doc's 2026-06-11
+introspection): the `reviews` feature (`lib/features/reviews/`, `ReviewService` →
+`data/services/review_service.dart`) writes `entity_type='destination'` rows on the
+destination detail screen and reads them back. RLS scopes writes/reads to
+`user_id = auth.uid()`. Row count may have grown since.
 
 **`businesses`** (2) — PK `id`; unique `commercial_registration_id`; FK `category_key →
 business_categories` (NO ACTION). Submitted via the "Add your business" form (app INSERT).
@@ -356,7 +360,7 @@ erDiagram
 | Object | State | Recommendation |
 |---|---|---|
 | `favorites` | 0 rows; app favourites are local (Hive), polymorphic destinations+events | Keep — reserved for future server sync of the local favourites |
-| `reviews` | 0 rows, no code path | Remove, or build the reviews feature |
+| `reviews` | ~~0 rows, no code path~~ → **reviews feature now built** (`lib/features/reviews/`, `ReviewService`) | Keep — the destination-detail reviews UI reads/writes it |
 | `trip_items` | 0 rows, app builds trips from `mobile_map_places` | Remove or populate |
 | `events`, `activities`, `trips` (+translations) | Not read by app; **do** feed `public_*` analytics | Keep (analytics); surface in app later |
 | Legacy AlUla data (`al-ula` city, `hegra-after-dark`, `maraya-moments`, `oasis-heritage-walk`, `test-event-half-sar`) | Hidden by the Sharqia filter, still in base tables | Delete if the AlUla direction is fully dropped (note: `test-event-half-sar` is the payment test row) |
@@ -410,7 +414,7 @@ per-locale rows in a standalone table:
   so there is no actual data scatter yet — only a latent risk once Arabic is added.
   Normalizing to base + `_translations` + view requires Dart changes
   (`map_places_service.dart`, `visit_content_service.dart`) and map/detail retesting.
-  **Deferred to Phase 2 — full handoff in `docs/PHASE2_NORMALIZE_MOBILE_TABLES.md`.**
+  **Deferred to Phase 2 — full handoff in `docs/03-backend/PHASE2_NORMALIZE_MOBILE_TABLES.md`.**
 
 **Destinations vs `mobile_map_places`**: kept as separate tables on purpose — curated
 bookable `destinations` (11) vs the ~600-place map/POI dataset. The single shared slug
