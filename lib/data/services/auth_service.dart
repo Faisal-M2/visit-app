@@ -138,8 +138,31 @@ class AuthService {
     const charset =
         '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
     final random = Random.secure();
-    return List.generate(length, (_) => charset[random.nextInt(charset.length)])
-        .join();
+    return List.generate(
+      length,
+      (_) => charset[random.nextInt(charset.length)],
+    ).join();
+  }
+
+  /// Confirms a freshly signed-up email with the 6-digit code Supabase emailed.
+  /// On success Supabase issues a session (the user becomes signed in).
+  Future<void> verifySignUpOtp({
+    required String email,
+    required String token,
+  }) async {
+    await _supabaseService.requireClient().auth.verifyOTP(
+      type: OtpType.signup,
+      email: email.trim(),
+      token: token.trim(),
+    );
+  }
+
+  /// Re-sends the sign-up confirmation code to [email].
+  Future<void> resendSignUpOtp(String email) async {
+    await _supabaseService.requireClient().auth.resend(
+      type: OtpType.signup,
+      email: email.trim(),
+    );
   }
 
   Future<void> signOut() async {

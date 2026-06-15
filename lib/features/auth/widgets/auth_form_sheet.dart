@@ -6,6 +6,7 @@ import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/auth/widgets/auth_banner.dart';
+import 'package:visit_app/features/auth/widgets/otp_verification_sheet.dart';
 import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
 
 // ─────────────────────────────────────────────────────────────
@@ -312,8 +313,25 @@ class _AuthFormSheetState extends State<AuthFormSheet>
             : null,
       );
       if (success && mounted) {
-        _tabController.animateTo(0);
-        viewModel.switchMode(AuthMode.signIn);
+        final navigator = Navigator.of(context);
+        // Sign-up succeeded but (with email confirmation on) no session yet —
+        // collect the emailed 6-digit code before letting the user in.
+        final verified = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => ChangeNotifierProvider.value(
+            value: viewModel,
+            child: OtpVerificationSheet(email: _emailCtrl.text.trim()),
+          ),
+        );
+        if (verified == true) {
+          navigator.pop(true);
+        } else if (mounted) {
+          // User dismissed verification — fall back to the sign-in tab.
+          _tabController.animateTo(0);
+          viewModel.switchMode(AuthMode.signIn);
+        }
       }
     }
   }
