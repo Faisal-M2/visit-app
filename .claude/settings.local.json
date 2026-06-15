@@ -40,7 +40,12 @@
       "Bash(git commit -m ' *)",
       "Bash(git commit -q -m ' *)",
       "Bash(git checkout:*)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" https://github.com/RayanAImn/visit-app)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" https://github.com/RayanAImn)",
+      "Bash(curl -s https://api.github.com/repos/RayanAImn/visit-app)",
+      "Bash(flutter --version)",
+      "Bash(flutter build *)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
