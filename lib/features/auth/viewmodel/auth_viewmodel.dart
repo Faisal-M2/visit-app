@@ -161,6 +161,36 @@ class AuthViewModel extends BaseViewModel {
     }
   }
 
+  /// Confirms the sign-up email with the 6-digit [token]. On success Supabase
+  /// issues a session, so the auth-state listener routes the user in.
+  Future<bool> verifyOtp({required String email, required String token}) async {
+    if (isLoading) return false;
+    setLoading();
+    try {
+      await _authService.verifySignUpOtp(email: email, token: token);
+      setSuccess();
+      return true;
+    } catch (e) {
+      setError(_friendlyError(e));
+      return false;
+    }
+  }
+
+  /// Re-sends the sign-up confirmation code to [email].
+  Future<bool> resendOtp(String email) async {
+    if (isLoading) return false;
+    setLoading();
+    try {
+      await _authService.resendSignUpOtp(email);
+      _successMessage = tr('auth.codeResent');
+      setSuccess();
+      return true;
+    } catch (e) {
+      setError(_friendlyError(e));
+      return false;
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _authService.signOut();
@@ -212,6 +242,12 @@ class AuthViewModel extends BaseViewModel {
     }
     if (msg.contains('password should be at least')) {
       return tr('auth.passwordMin');
+    }
+    if (msg.contains('token has expired') ||
+        msg.contains('otp_expired') ||
+        ((msg.contains('token') || msg.contains('otp')) &&
+            msg.contains('invalid'))) {
+      return tr('auth.codeInvalid');
     }
     if (msg.contains('network') || msg.contains('socketexception')) {
       return tr('errors.network');
