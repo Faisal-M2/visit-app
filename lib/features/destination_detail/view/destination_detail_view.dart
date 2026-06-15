@@ -167,7 +167,7 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
           // Announcement-only events ('info') have no action — hide the bar.
           if (widget.event?.bookingMode != 'info')
             BookingStickyBar(
-              price: widget.destination.price,
+              price: _displayPrice(context),
               fromLabel: text('detail.from').isNotEmpty
                   ? text('detail.from')
                   : context.t('detail.from'),
@@ -457,5 +457,20 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     final amount = destination.priceFrom;
     if (amount == null || amount <= 0) return 0;
     return (amount * 100).round();
+  }
+
+  /// Price shown on the booking bar. Mirrors the booking logic: anything with
+  /// no positive [priceFrom] books as a free ticket, so it reads "Free" rather
+  /// than a placeholder label like "Ticketed".
+  String _displayPrice(BuildContext context) {
+    final destination = widget.destination;
+    final amount = destination.priceFrom;
+    if (amount == null || amount <= 0) return context.t('common.free');
+    final label = destination.price.trim();
+    if (label.isNotEmpty) return label;
+    final formatted = amount == amount.roundToDouble()
+        ? amount.toStringAsFixed(0)
+        : amount.toStringAsFixed(2);
+    return '${destination.currencyCode} $formatted';
   }
 }

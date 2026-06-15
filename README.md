@@ -3,6 +3,11 @@
 Flutter tourism app (iOS, Android, web) for browsing Eastern Province destinations,
 booking tickets, managing QR passes, and planning trips on an interactive map.
 
+> 👋 **New to the project?** Start with **[`docs/ONBOARDING.md`](docs/ONBOARDING.md)** —
+> it explains the product, the stack, how to set up and run the app, and how the code is
+> organized, from scratch. All documentation is indexed in
+> **[`docs/README.md`](docs/README.md)**.
+
 ## Features
 
 - **Destinations & home feed** — curated cards, categories, promotions (Supabase CMS).
@@ -20,7 +25,7 @@ booking tickets, managing QR passes, and planning trips on an interactive map.
 
 Place data is seeded into the `mobile_map_places` Supabase table; the one-off importer is
 `tools/import_google_places.mjs` (pulls from the Google Places API). Open issues and
-security notes live in `docs/APP_ISSUES.md`; architecture details in `docs/AI_CONTEXT.md`.
+security notes live in `docs/06-issues/APP_ISSUES.md`; architecture details in `docs/02-architecture/AI_CONTEXT.md`.
 
 ## Vercel Web Deployment
 
@@ -34,7 +39,7 @@ Set these Vercel environment variables before deploying:
 - `MOYASAR_APPLE_PAY_MERCHANT_ID` optional for web
 - `MOYASAR_APPLE_PAY_LABEL` optional, defaults to `Visit Sharqia`
 - `GOOGLE_MAPS_API_KEY` for map place photos (restrict it to the Places API + your
-  domains — see `docs/APP_ISSUES.md`)
+  domains — see `docs/06-issues/APP_ISSUES.md`)
 
 Vercel settings:
 
