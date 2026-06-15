@@ -1,0 +1,9 @@
+-- pgbench transaction script: one booking attempt per transaction.
+-- Sets the JWT claim (so the SECURITY DEFINER RPC's auth.uid() resolves to our
+-- test user), then attempts to book. Run with many concurrent clients (-c) to
+-- exercise the row lock that prevents overselling.
+BEGIN;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"bbbbbbbb-0000-0000-0000-000000000001","role":"authenticated"}', true);
+SELECT public._stress_try_book('aaaaaaaa-0000-0000-0000-000000000001');
+END;

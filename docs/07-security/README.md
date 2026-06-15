@@ -26,6 +26,8 @@ proven, and what remains on a dated remediation plan.
 | 04 | [`04_provider_attestations.md`](04_provider_attestations.md) | Where to obtain Supabase SOC 2, Moyasar PCI-DSS, Vercel/Anthropic/Google attestations + tracking checklist. |
 | 05 | [`05_remediation_roadmap.md`](05_remediation_roadmap.md) | One-page dated plan to close every open item before go-live. **Most persuasive artifact.** |
 | 06 | [`06_secrets_management_and_rotation.md`](06_secrets_management_and_rotation.md) | What ships in the build (only public keys), and the service-role key rotation status. |
+| 07 | [`07_stress_and_concurrency_testing.md`](07_stress_and_concurrency_testing.md) | How to run the ticketing oversell/concurrency stress test, read results, and reproduce. |
+| 08 | [`08_stress_test_report.md`](08_stress_test_report.md) | **Executed stress-test report (2026-06-16): no oversell under load.** Reproducible evidence for the capacity guarantee. |
 
 ## How to use this in the meeting
 
@@ -45,4 +47,4 @@ The claims here are backed by checked-in code; reviewers can verify directly:
 - Payment verification Edge Function — `supabase/functions/verify-moyasar-payment/index.ts`
 - AI function rate limiter — `supabase/migrations/20260615000000_edge_rate_limit.sql`, `supabase/functions/ai-trip-agent/index.ts`
 - Build secrets handling — `scripts/vercel_build.sh`
-- Open-issues register — `docs/06-issues/APP_ISSUES.md`
+- Ticketing stress-test scripts — `scripts/stress/`

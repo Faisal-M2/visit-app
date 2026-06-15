@@ -45,6 +45,7 @@ Docs are grouped into numbered folders, roughly in the order a newcomer would re
 - [`03-backend/PHASE2_NORMALIZE_MOBILE_TABLES.md`](./03-backend/PHASE2_NORMALIZE_MOBILE_TABLES.md) — a deferred clean-up task for two denormalized tables (handoff notes).
 
 ### 04 · Features — _deep dives_
+- [`04-features/TICKETING_SYSTEM.md`](./04-features/TICKETING_SYSTEM.md) — **complete ticketing-system reference**: data model, RPCs, services, the free/paid/web/scan flows, payment recovery, and the security model (incl. the open scanner-auth gap).
 - [`04-features/EVENT_TICKETING_AND_BOOKING_MODES.md`](./04-features/EVENT_TICKETING_AND_BOOKING_MODES.md) — how events are booked (the `booking_mode` model: ticket / external / location / info), capacity & sold-out, and paid-event tickets.
 - [`04-features/AI_TRIP_AGENT.md`](./04-features/AI_TRIP_AGENT.md) — the AI Trip Agent Edge Function (Claude `claude-haiku-4-5`) and its on-device fallback. Includes the deploy guide.
 
