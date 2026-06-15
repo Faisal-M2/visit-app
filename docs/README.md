@@ -24,6 +24,7 @@ Docs are grouped into numbered folders, roughly in the order a newcomer would re
 | [`04-features/`](./04-features/) | Deep dives on specific features |
 | [`05-payments/`](./05-payments/) | Payments, Apple Pay, and session/recovery details |
 | [`06-issues/`](./06-issues/) | The known-issues backlog (read before you "fix" something) |
+| [`07-security/`](./07-security/) | Security & assurance pack — the evidence bundle for customer / government security reviews |
 
 ## 📑 Full index
 
@@ -53,6 +54,15 @@ Docs are grouped into numbered folders, roughly in the order a newcomer would re
 
 ### 06 · Issues & backlog
 - [`06-issues/APP_ISSUES.md`](./06-issues/APP_ISSUES.md) — the ranked register of open issues, product gaps, and security items (ISS-001 … ISS-028). Check here before assuming something is a new bug.
+
+### 07 · Security & assurance — _the customer review evidence pack_
+- [`07-security/README.md`](./07-security/README.md) — index + posture statement for the whole pack.
+- [`07-security/01_security_architecture_review.md`](./07-security/01_security_architecture_review.md) — self-assessed security review with findings & status.
+- [`07-security/02_access_control_and_rls.md`](./07-security/02_access_control_and_rls.md) — proof of database-enforced authorization and privilege separation.
+- [`07-security/03_payment_security.md`](./07-security/03_payment_security.md) — proof card data never hits our servers; server-side verification.
+- [`07-security/04_provider_attestations.md`](./07-security/04_provider_attestations.md) — Supabase/Moyasar/Vercel/Anthropic/Google certs + tracking checklist.
+- [`07-security/05_remediation_roadmap.md`](./07-security/05_remediation_roadmap.md) — the dated plan to close every open item before go-live.
+- [`07-security/06_secrets_management_and_rotation.md`](./07-security/06_secrets_management_and_rotation.md) — what ships in the build + service-role key rotation status.
 
 ## ✍️ Keeping these docs healthy
 
