@@ -20,8 +20,8 @@ class _FavoritesViewState extends State<FavoritesView> {
   @override
   void initState() {
     super.initState();
-    // Refresh whenever the page is opened so it reflects the latest favorites
-    // (it's opened from the top app bar rather than kept alive as a tab).
+    // Refresh whenever the page is  opened so it reflects the latest favorites
+    // ((it's opened from the top app bar rather than kept alive as a tab)).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<FavoritesViewModel>().refresh();
     });
