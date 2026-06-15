@@ -415,9 +415,15 @@ import_map = "./functions/verify-moyasar-payment/deno.json"
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
 entrypoint = "./functions/verify-moyasar-payment/index.ts"
 
-# The AI trip agent reads only public place data and keeps the Gemini key
-# server-side, so it does not need a signed-in user. JWT verification is off so
-# guests (and the new publishable api key, which is not a JWT) can call it.
+# The AI trip agent reads only public place data and keeps the Anthropic key
+# server-side, so it does not need a signed-in user. JWT verification stays OFF
+# because guests call it with the new publishable api key, which is NOT a JWT and
+# would be rejected by the gateway. Because it cannot be gated by the gateway and
+# it spends Anthropic credits per call, abuse is bounded inside the function by a
+# per-IP + global daily rate limiter (see functions/ai-trip-agent/index.ts and
+# the `check_and_bump_rate_limit` RPC). Tune via the AI_AGENT_IP_LIMIT,
+# AI_AGENT_IP_WINDOW_SECONDS, and AI_AGENT_DAILY_LIMIT secrets; restrict browser
+# callers with the ALLOWED_ORIGINS secret (comma-separated origins).
 [functions.ai-trip-agent]
 enabled = true
 verify_jwt = false

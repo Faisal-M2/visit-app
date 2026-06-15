@@ -36,14 +36,38 @@ type AgentResult = {
   stopIds?: string[];
 };
 
-// ── CORS headers (same block as verify-moyasar-payment) ───────────────────
+// ── CORS ───────────────────────────────────────────────────────────────────
+// This function runs with `verify_jwt = false` (it is called with the new
+// publishable key, which is not a JWT), so the gateway cannot gate it. CORS is
+// hardening, not a security boundary (non-browser clients can forge Origin) —
+// the real cost control is the rate limiter below. Set ALLOWED_ORIGINS (a comma-
+// separated list, e.g. "https://visitapp.sa,https://www.visitapp.sa") to lock
+// browser callers to your site; when unset we fall back to "*" so local dev and
+// unconfigured environments keep working.
+function corsHeadersFor(req: Request): Record<string, string> {
+  const allowList = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const origin = req.headers.get("Origin");
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+  let allowOrigin = "*";
+  if (allowList.length > 0) {
+    // Reflect the caller's origin only when it is explicitly allowed; otherwise
+    // pin to the first configured origin so a disallowed site gets a mismatch.
+    allowOrigin = origin && allowList.includes(origin) ? origin : allowList[0];
+  } else if (origin) {
+    allowOrigin = origin;
+  }
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+}
 
 // ── Budget ceiling mapping ─────────────────────────────────────────────────
 
@@ -65,37 +89,88 @@ function budgetCeiling(tier: string | null): number | null {
 // ── Main handler ───────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
+  const cors = corsHeadersFor(req);
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: cors });
   }
 
   if (req.method !== "POST") {
-    return jsonResponse({ error: "Method not allowed" }, 405);
+    return jsonResponse(cors, { error: "Method not allowed" }, 405);
   }
 
   try {
     const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
     if (!anthropicKey) {
-      return jsonResponse({ error: "Missing ANTHROPIC_API_KEY" }, 500);
+      return jsonResponse(cors, { error: "Missing ANTHROPIC_API_KEY" }, 500);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     if (!supabaseUrl) {
-      return jsonResponse({ error: "Missing SUPABASE_URL" }, 500);
+      return jsonResponse(cors, { error: "Missing SUPABASE_URL" }, 500);
     }
-    const supabaseAnonKey =
-      Deno.env.get("SUPABASE_ANON_KEY") ??
-        Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ??
+      Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
     if (!supabaseAnonKey) {
-      return jsonResponse({ error: "Missing SUPABASE_ANON_KEY" }, 500);
+      return jsonResponse(cors, { error: "Missing SUPABASE_ANON_KEY" }, 500);
+    }
+
+    // ── Rate limiting (the actual H1 fix) ──────────────────────────────────
+    // Every call spends Anthropic credits, so cap how often a single caller and
+    // the function as a whole may run. Backed by the `edge_rate_limits` table via
+    // a service_role client (the limiter RPC is service_role-only). If the admin
+    // key or RPC is unavailable we fail OPEN (log + continue) so a transient DB
+    // issue does not take the feature down — availability over a perfect cap.
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+      Deno.env.get("SUPABASE_SECRET_KEY");
+    if (serviceRoleKey) {
+      const admin = createClient(supabaseUrl, serviceRoleKey, {
+        auth: { persistSession: false },
+      });
+
+      const ip = clientIp(req);
+      const ipLimit = intEnv("AI_AGENT_IP_LIMIT", 10);
+      const ipWindow = intEnv("AI_AGENT_IP_WINDOW_SECONDS", 60);
+      const dailyLimit = intEnv("AI_AGENT_DAILY_LIMIT", 2000);
+
+      const withinIpLimit = await checkRateLimit(
+        admin,
+        `ai_trip_agent:ip:${ip}`,
+        ipLimit,
+        ipWindow,
+      );
+      if (!withinIpLimit) {
+        return jsonResponse(
+          cors,
+          { error: "Too many requests. Please slow down and try again shortly." },
+          429,
+        );
+      }
+
+      const withinDailyLimit = await checkRateLimit(
+        admin,
+        "ai_trip_agent:global:day",
+        dailyLimit,
+        86400,
+      );
+      if (!withinDailyLimit) {
+        return jsonResponse(
+          cors,
+          { error: "The trip planner is at capacity right now. Try again later." },
+          429,
+        );
+      }
+    } else {
+      console.warn(
+        "ai-trip-agent: no service-role key available — rate limiting disabled",
+      );
     }
 
     // Parse body (mobile_map_places is public-readable — no auth required).
     const body = await readJson(req);
-    const locale =
-      typeof body.locale === "string" && body.locale.trim().length > 0
-        ? body.locale.trim()
-        : "en";
+    const locale = typeof body.locale === "string" && body.locale.trim().length > 0
+      ? body.locale.trim()
+      : "en";
 
     const form = isRecord(body.form) ? body.form : {};
     const regions = Array.isArray(form.regions)
@@ -137,6 +212,7 @@ Deno.serve(async (req) => {
 
     if (candidates.length === 0) {
       return jsonResponse(
+        cors,
         {
           error: "No places found for the given filters.",
           reply:
@@ -276,7 +352,7 @@ Deno.serve(async (req) => {
       // Full error is logged server-side; the client only needs a generic
       // message (it falls back to the on-device matcher anyway).
       console.error("Anthropic API error", error);
-      return jsonResponse({ error: "AI provider error" }, 502);
+      return jsonResponse(cors, { error: "AI provider error" }, 502);
     }
 
     // Validate stopIds against the candidate set to drop hallucinated ids.
@@ -287,23 +363,64 @@ Deno.serve(async (req) => {
       )
       : [];
 
-    return jsonResponse({
+    return jsonResponse(cors, {
       reply: typeof parsed.reply === "string" ? parsed.reply : "",
       trip: {
         title: typeof parsed.title === "string" ? parsed.title : null,
-        subtitle: typeof parsed.subtitle === "string"
-          ? parsed.subtitle
-          : null,
+        subtitle: typeof parsed.subtitle === "string" ? parsed.subtitle : null,
         stopIds: validStopIds,
       },
     });
   } catch (error) {
     console.error("ai-trip-agent failed", error);
-    return jsonResponse({ error: publicErrorMessage(error) }, 500);
+    return jsonResponse(cors, { error: publicErrorMessage(error) }, 500);
   }
 });
 
 // ── Helpers ────────────────────────────────────────────────────────────────
+
+// Best-effort caller IP for rate-limit bucketing. Behind Supabase's edge proxy
+// the real client is the first entry of x-forwarded-for.
+function clientIp(req: Request): string {
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0].trim();
+    if (first) return first;
+  }
+  return req.headers.get("x-real-ip") ?? "unknown";
+}
+
+function intEnv(name: string, fallback: number): number {
+  const raw = Deno.env.get(name);
+  const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+// Returns true when the request is within the limit (allowed). Fails open on any
+// infra error so a DB hiccup cannot take the planner offline.
+async function checkRateLimit(
+  // deno-lint-ignore no-explicit-any
+  admin: any,
+  bucket: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<boolean> {
+  try {
+    const { data, error } = await admin.rpc("check_and_bump_rate_limit", {
+      p_bucket: bucket,
+      p_limit: limit,
+      p_window_seconds: windowSeconds,
+    });
+    if (error) {
+      console.error("rate-limit RPC failed (failing open)", error);
+      return true;
+    }
+    return data === true;
+  } catch (error) {
+    console.error("rate-limit RPC threw (failing open)", error);
+    return true;
+  }
+}
 
 async function fetchCandidates(
   // deno-lint-ignore no-explicit-any
@@ -352,10 +469,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+function jsonResponse(
+  cors: Record<string, string>,
+  body: Record<string, unknown>,
+  status = 200,
+): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...cors, "Content-Type": "application/json" },
   });
 }
 
