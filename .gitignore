@@ -103,3 +103,6 @@ tools/places_data.json
 # Load-test artifacts — credential pool + run output, never commit
 loadtest/k6/users.json
 loadtest/**/run*.json
+
+# Stress-test staging credentials (never commit)
+scripts/stress/staging.env

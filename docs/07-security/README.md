@@ -28,6 +28,7 @@ proven, and what remains on a dated remediation plan.
 | 06 | [`06_secrets_management_and_rotation.md`](06_secrets_management_and_rotation.md) | What ships in the build (only public keys), and the service-role key rotation status. |
 | 07 | [`07_stress_and_concurrency_testing.md`](07_stress_and_concurrency_testing.md) | How to run the ticketing oversell/concurrency stress test, read results, and reproduce. |
 | 08 | [`08_stress_test_report.md`](08_stress_test_report.md) | **Executed stress-test report (2026-06-16): no oversell under load.** Reproducible evidence for the capacity guarantee. |
+| 09 | [`09_performance_and_load_testing.md`](09_performance_and_load_testing.md) | **Performance & system-health suite + recorded results.** Standard test taxonomy, SLOs, k6 suite, device & live-backend measurements, and the honest path to 100k–1M-user tests. |
 
 ## How to use this in the meeting
 
