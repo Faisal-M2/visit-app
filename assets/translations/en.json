@@ -536,6 +536,7 @@
     "codeLabel": "Verification code",
     "verifyCta": "Verify",
     "resendCode": "Resend code",
+    "resendCodeIn": "Resend code in {seconds}s",
     "codeResent": "A new code has been sent.",
     "codeInvalid": "Invalid or expired code. Please try again.",
     "codeRequired": "Enter the 6-digit code",
