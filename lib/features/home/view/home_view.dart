@@ -8,7 +8,6 @@ import 'package:visit_app/features/auth/view/auth_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/business/view/add_business_screen.dart';
 import 'package:visit_app/features/content_list/view/content_list_view.dart';
-import 'package:visit_app/features/deals/view/deals_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/camping/model/camping_trip.dart';
 import 'package:visit_app/features/camping/view/camping_detail_view.dart';
@@ -21,6 +20,7 @@ import 'package:visit_app/features/home/widgets/home_content_sections.dart';
 import 'package:visit_app/features/home/widgets/home_desktop_layout.dart';
 import 'package:visit_app/features/home/widgets/home_skeleton.dart';
 import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
+import 'package:visit_app/features/visit_card/view/visit_card_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -115,7 +115,7 @@ class HomeView extends StatelessWidget {
             isDesktop,
             SharqiaPromoBanner(
               banner: content.promoBanner,
-              onPressed: () => _openDeals(context),
+              onPressed: () => _openVisitCard(context),
             ),
           ),
           _desktopConstrained(
@@ -341,10 +341,8 @@ class HomeView extends StatelessWidget {
     ).push(MaterialPageRoute(builder: (_) => CampingDetailView(trip: trip)));
   }
 
-  void _openDeals(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const DealsView()));
+  void _openVisitCard(BuildContext context) {
+    Navigator.of(context).push(VisitCardView.route());
   }
 
   /// Opens a tappable list of destinations for a category. Tapping a card

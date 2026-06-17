@@ -45,6 +45,8 @@ class AuthViewModel extends BaseViewModel {
 
   String? get currentUserEmail => _authService.currentUser?.email;
 
+  String? get currentUserId => _authService.currentUser?.id;
+
   String get currentUserDisplayName {
     final meta = _authService.currentUser?.userMetadata;
     final name = meta?['display_name'] as String?;
