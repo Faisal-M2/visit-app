@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 
 enum AuthMode { signIn, signUp }
+enum AuthNavEvent { passwordRecovery }
 
 class AuthViewModel extends BaseViewModel {
   AuthViewModel({AuthService? authService})
@@ -16,13 +18,18 @@ class AuthViewModel extends BaseViewModel {
   final AuthService _authService;
   StreamSubscription<dynamic>? _authSub;
 
+  final _navigationController = StreamController<AuthNavEvent>.broadcast();
+  Stream<AuthNavEvent> get navigationStream => _navigationController.stream;
+
   AuthMode _mode = AuthMode.signIn;
   String? _successMessage;
   bool _obscurePassword = true;
+  bool _obscureConfirmedPassword = true;
 
   AuthMode get mode => _mode;
   String? get successMessage => _successMessage;
   bool get obscurePassword => _obscurePassword;
+  bool get obscureConfirmedPassword => _obscureConfirmedPassword;
   bool get isAuthenticated => _authService.isAuthenticated;
   bool get isTicketScanner {
     final meta = _authService.currentUser?.appMetadata ?? {};
@@ -55,19 +62,24 @@ class AuthViewModel extends BaseViewModel {
 
   /// Subscribe to Supabase auth state changes so every widget watching
   /// this ViewModel rebuilds automatically on sign-in / sign-out.
-  void _subscribeToAuthChanges() {
-    try {
-      _authSub = _authService.authStateChanges.listen((_) {
-        notifyListeners();
-      });
-    } catch (_) {
-      // Supabase not yet initialised (e.g. in tests) — skip.
-    }
-  }
+  /// Added a stream that emits when password recovery is detected
+   void _subscribeToAuthChanges() {
+      try {
+        _authSub = _authService.authStateChanges.listen((data) {
+          if (data.event == AuthChangeEvent.passwordRecovery) {
+            _navigationController.add(AuthNavEvent.passwordRecovery);
+          }
+          notifyListeners();
+        });
+      } catch (_) {
+        // Supabase not yet initialised (e.g. in tests) — skip.
+      }
+   }
 
   @override
   void dispose() {
     _authSub?.cancel();
+    _navigationController.close();
     super.dispose();
   }
 
@@ -79,6 +91,10 @@ class AuthViewModel extends BaseViewModel {
 
   void togglePasswordVisibility() {
     _obscurePassword = !_obscurePassword;
+    notifyListeners();
+  }
+  void toggleConfirmedPasswordVisibility() {
+    _obscureConfirmedPassword = !_obscureConfirmedPassword;
     notifyListeners();
   }
 
@@ -206,6 +222,20 @@ class AuthViewModel extends BaseViewModel {
     try {
       await _authService.sendPasswordResetEmail(email);
       _successMessage = tr('auth.passwordResetSent');
+      setSuccess();
+      return true;
+    } catch (e) {
+      setError(_friendlyError(e));
+      return false;
+    }
+  }
+
+  Future<bool> updatePassword(String newPassword) async {
+    if (isLoading) return false;
+    setLoading();
+    try {
+      await _authService.updatePassword(newPassword);
+      _successMessage = tr('auth.passwordUpdateSuccess');
       setSuccess();
       return true;
     } catch (e) {

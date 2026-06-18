@@ -65,8 +65,7 @@ class VisitSharqiaApp extends StatelessWidget {
             child: child,
           );
         },
-        // home: const SplashView(),
-        home: ResetPasswordScreen(),
+        home: const SplashView(),
       ),
     );
   }
