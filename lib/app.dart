@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/theme/app_theme.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
+import 'package:visit_app/features/auth/view/reset_password_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -64,7 +65,8 @@ class VisitSharqiaApp extends StatelessWidget {
             child: child,
           );
         },
-        home: const SplashView(),
+        // home: const SplashView(),
+        home: ResetPasswordScreen(),
       ),
     );
   }
