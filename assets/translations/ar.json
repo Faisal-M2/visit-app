@@ -506,6 +506,8 @@
     "openApp": "تعذر فتح التطبيق.",
     "openWebsite": "تعذر فتح الموقع.",
     "noWebsite": "لا يوجد موقع إلكتروني لهذه الوجهة.",
+    "noWebsiteDestination": "لا يوجد موقع إلكتروني متاح لهذه الوجهة.",
+    "noWebsiteEvent": "لا يوجد موقع إلكتروني متاح لهذه الفعالية.",
     "openLink": "تعذر فتح {target}.",
     "missingSupabase": "إعدادات Supabase غير موجودة في ملف .env"
   },
