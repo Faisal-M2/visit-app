@@ -113,13 +113,13 @@ flutter:
     - shaders/wallpaper_grid.frag
 
   fonts:
-    - family: Cairo
+    - family: Zain
       fonts:
-        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Zain-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Zain-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Cairo-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Cairo-Bold.ttf
+        - asset: assets/fonts/Zain-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:
