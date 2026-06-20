@@ -1,7 +1,9 @@
+import 'package:flutter/scheduler.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/discover_item.dart';
+import 'package:visit_app/core/constants/sharqia_region.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/models/promotion.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
@@ -35,6 +37,7 @@ class HomeViewModel extends BaseViewModel {
   String _locale;
   String? _selectedRating;
   String? _selectedQuickAccessId;
+  SharqiaRegion? _selectedRegion;
   final Set<String> _favoriteHomeCardIds = {};
 
   List<Destination> get destinations => _destinations;
@@ -142,6 +145,22 @@ class HomeViewModel extends BaseViewModel {
       _favoriteHomeCardIds.add(id);
     }
     notifyListeners();
+  }
+
+  void updateRegion(SharqiaRegion? region) {
+    if (_selectedRegion == region) return;
+    _selectedRegion = region;
+    // updateRegion is invoked from a ChangeNotifierProxyProvider `update`, which
+    // runs during the build phase. Defer the notify + reload to after the frame
+    // so we never call notifyListeners()/setState during build — that would
+    // throw "setState() called during build" once HomeView is mounted and
+    // listening (i.e. on a real region switch, vs. the safe first build).
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _selectedQuickAccessId = null;
+      _syncSelectedQuickAccess();
+      notifyListeners();
+      loadContent(force: true);
+    });
   }
 
   void selectRating(String rating) {
@@ -338,6 +357,21 @@ class HomeViewModel extends BaseViewModel {
     }
   }
 
+  String _getMatchStringForRegion(SharqiaRegion region) {
+    switch (region) {
+      case SharqiaRegion.dhahran:
+        return 'ithra';
+      case SharqiaRegion.dammam:
+      case SharqiaRegion.jubail:
+      case SharqiaRegion.rasTanura:
+      case SharqiaRegion.khafji:
+      case SharqiaRegion.hafar:
+        return 'salt-al-bahar';
+      default:
+        return region.name.toLowerCase();
+    }
+  }
+
   void _syncSelectedQuickAccess() {
     final items = _homeContent?.quickAccessItems ?? const [];
     if (items.isEmpty) {
@@ -349,6 +383,16 @@ class HomeViewModel extends BaseViewModel {
     final selectedStillExists =
         selectedId != null && items.any((item) => item.id == selectedId);
     if (!selectedStillExists) {
+      if (_selectedRegion != null) {
+        final matchString = _getMatchStringForRegion(_selectedRegion!);
+        final match = items.where(
+          (item) => item.id.toLowerCase().contains(matchString),
+        );
+        if (match.isNotEmpty) {
+          _selectedQuickAccessId = match.first.id;
+          return;
+        }
+      }
       _selectedQuickAccessId = items.first.id;
     }
   }

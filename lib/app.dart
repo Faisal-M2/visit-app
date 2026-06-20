@@ -27,8 +27,12 @@ class VisitSharqiaApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => MainTabsViewModel(initialLocale: locale),
         ),
-        ChangeNotifierProvider(
+        ChangeNotifierProxyProvider<MainTabsViewModel, HomeViewModel>(
           create: (_) => HomeViewModel(initialLocale: locale),
+          update: (_, mainTabs, home) {
+            home!.updateRegion(mainTabs.selectedRegion);
+            return home;
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => FavoritesViewModel(initialLocale: locale),
