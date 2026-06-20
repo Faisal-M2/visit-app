@@ -286,6 +286,7 @@ Supabase CMS tables plus Hive cache. Localized cache key format is
 | `getCategories(locale)` | `mobile_categories` | `visit_mobile_categories` |
 | `getNavigationItems(locale)` | `mobile_navigation` | `visit_mobile_navigation` |
 | `getPromotions(locale)` | `mobile_promotions` | `visit_mobile_promotions` |
+| `getOffers(locale)` | `mobile_offers` | `visit_mobile_offers` |
 | `getCopy(locale)` | `mobile_copy` | `visit_mobile_copy` |
 | `getDestinationInfoItems(destinationSlug, locale)` | `mobile_destination_info_items` | no cache |
 

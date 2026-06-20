@@ -27,7 +27,7 @@ class SearchViewModel extends ChangeNotifier {
     // 2. Add events (convert to Destination)
     final whatsNew = homeViewModel.homeContent?.whatsNew ?? [];
     final eventsForYou = homeViewModel.homeContent?.eventsForYou ?? [];
-    
+
     for (final eventCard in [...whatsNew, ...eventsForYou]) {
       final detail = HomeEventDetail.fromEvent(eventCard);
       final dest = homeViewModel.detailDestinationFor(detail);
@@ -38,7 +38,7 @@ class SearchViewModel extends ChangeNotifier {
     final attractions = homeViewModel.homeContent?.attractions ?? [];
     for (final attraction in attractions) {
       if (!uniqueItems.containsKey(attraction.id)) {
-         uniqueItems[attraction.id] = Destination(
+        uniqueItems[attraction.id] = Destination(
           id: attraction.id,
           slug: attraction.id,
           category: attraction.category,
@@ -56,7 +56,7 @@ class SearchViewModel extends ChangeNotifier {
         );
       }
     }
-    
+
     // 4. Add experiences
     final experiences = homeViewModel.homeContent?.experiences ?? [];
     for (final exp in experiences) {
@@ -80,8 +80,8 @@ class SearchViewModel extends ChangeNotifier {
       }
     }
 
-    // 5. Add deals / offers
-    final offers = homeViewModel.homeContent?.offers ?? [];
+    // 5. Add deals / offers (now sourced from the CMS-backed offers list)
+    final offers = homeViewModel.offers;
     for (final offer in offers) {
       if (!uniqueItems.containsKey(offer.id)) {
         uniqueItems[offer.id] = Destination(
@@ -108,15 +108,109 @@ class SearchViewModel extends ChangeNotifier {
 
   // Keywords mapping for category-based discovery
   static const Map<String, List<String>> _categoryKeywords = {
-    'food': ['restaurant', 'restaurants', 'cafe', 'cafes', 'café', 'cafés', 'dining', 'food', 'مطعم', 'مطاعم', 'مقهى', 'كافيه', 'طعام'],
-    'stay': ['hotel', 'hotels', 'resort', 'resorts', 'stay', 'فندق', 'فنادق', 'منتجع', 'إقامة', 'شقة', 'شقق'],
-    'events': ['event', 'events', 'festival', 'festivals', 'فعالية', 'فعاليات', 'مهرجان', 'مهرجانات', 'حفل', 'حفلات'],
-    'shopping': ['shop', 'shopping', 'mall', 'market', 'souq', 'تسوق', 'سوق', 'مول', 'مجمع'],
-    'nature-outdoor': ['park', 'nature', 'outdoor', 'beach', 'حديقة', 'منتزه', 'طبيعة', 'شاطئ', 'بحر', 'كورنيش'],
-    'history-heritage': ['museum', 'history', 'heritage', 'متحف', 'تراث', 'تاريخ', 'تاريخي', 'قلعة'],
-    'activities': ['activity', 'activities', 'نشاط', 'نشاطات', 'أنشطة', 'تجربة', 'تجارب'],
-    'wellness': ['spa', 'wellness', 'relax', 'massage', 'سبا', 'مساج', 'عناية', 'استرخاء'],
-    'sports': ['sport', 'sports', 'football', 'gym', 'رياضة', 'رياضات', 'نادي', 'جيم', 'كرة'],
+    'food': [
+      'restaurant',
+      'restaurants',
+      'cafe',
+      'cafes',
+      'café',
+      'cafés',
+      'dining',
+      'food',
+      'مطعم',
+      'مطاعم',
+      'مقهى',
+      'كافيه',
+      'طعام',
+    ],
+    'stay': [
+      'hotel',
+      'hotels',
+      'resort',
+      'resorts',
+      'stay',
+      'فندق',
+      'فنادق',
+      'منتجع',
+      'إقامة',
+      'شقة',
+      'شقق',
+    ],
+    'events': [
+      'event',
+      'events',
+      'festival',
+      'festivals',
+      'فعالية',
+      'فعاليات',
+      'مهرجان',
+      'مهرجانات',
+      'حفل',
+      'حفلات',
+    ],
+    'shopping': [
+      'shop',
+      'shopping',
+      'mall',
+      'market',
+      'souq',
+      'تسوق',
+      'سوق',
+      'مول',
+      'مجمع',
+    ],
+    'nature-outdoor': [
+      'park',
+      'nature',
+      'outdoor',
+      'beach',
+      'حديقة',
+      'منتزه',
+      'طبيعة',
+      'شاطئ',
+      'بحر',
+      'كورنيش',
+    ],
+    'history-heritage': [
+      'museum',
+      'history',
+      'heritage',
+      'متحف',
+      'تراث',
+      'تاريخ',
+      'تاريخي',
+      'قلعة',
+    ],
+    'activities': [
+      'activity',
+      'activities',
+      'نشاط',
+      'نشاطات',
+      'أنشطة',
+      'تجربة',
+      'تجارب',
+    ],
+    'wellness': [
+      'spa',
+      'wellness',
+      'relax',
+      'massage',
+      'سبا',
+      'مساج',
+      'عناية',
+      'استرخاء',
+    ],
+    'sports': [
+      'sport',
+      'sports',
+      'football',
+      'gym',
+      'رياضة',
+      'رياضات',
+      'نادي',
+      'جيم',
+      'كرة',
+    ],
   };
 
   void search(String query) {
@@ -140,7 +234,7 @@ class SearchViewModel extends ChangeNotifier {
     // Sort by score descending
     resultsWithScores.sort((a, b) => b.score.compareTo(a.score));
     _results = resultsWithScores.map((s) => s.destination).toList();
-    
+
     notifyListeners();
   }
 
@@ -169,7 +263,9 @@ class SearchViewModel extends ChangeNotifier {
     // 3. Category discovery mapping
     for (final entry in _categoryKeywords.entries) {
       // Check if the query matches a keyword exactly or is a significant substring
-      if (entry.value.any((kw) => query == kw || (query.length > 3 && kw.startsWith(query)))) {
+      if (entry.value.any(
+        (kw) => query == kw || (query.length > 3 && kw.startsWith(query)),
+      )) {
         if (category == entry.key || category.contains(entry.key)) {
           score += 80;
         }
