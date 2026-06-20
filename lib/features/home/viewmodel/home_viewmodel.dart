@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
@@ -144,10 +145,17 @@ class HomeViewModel extends BaseViewModel {
   void updateRegion(SharqiaRegion? region) {
     if (_selectedRegion == region) return;
     _selectedRegion = region;
-    _selectedQuickAccessId = null;
-    _syncSelectedQuickAccess();
-    notifyListeners();
-    loadContent(force: true);
+    // updateRegion is invoked from a ChangeNotifierProxyProvider `update`, which
+    // runs during the build phase. Defer the notify + reload to after the frame
+    // so we never call notifyListeners()/setState during build — that would
+    // throw "setState() called during build" once HomeView is mounted and
+    // listening (i.e. on a real region switch, vs. the safe first build).
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _selectedQuickAccessId = null;
+      _syncSelectedQuickAccess();
+      notifyListeners();
+      loadContent(force: true);
+    });
   }
 
   void selectRating(String rating) {
@@ -369,7 +377,9 @@ class HomeViewModel extends BaseViewModel {
     if (!selectedStillExists) {
       if (_selectedRegion != null) {
         final matchString = _getMatchStringForRegion(_selectedRegion!);
-        final match = items.where((item) => item.id.toLowerCase().contains(matchString));
+        final match = items.where(
+          (item) => item.id.toLowerCase().contains(matchString),
+        );
         if (match.isNotEmpty) {
           _selectedQuickAccessId = match.first.id;
           return;
