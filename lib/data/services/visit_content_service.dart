@@ -1,6 +1,7 @@
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/discover_item.dart';
+import 'package:visit_app/data/models/home/home_offer_card.dart';
 import 'package:visit_app/data/models/navigation_item.dart';
 import 'package:visit_app/data/models/promotion.dart';
 import 'package:visit_app/core/localization/translation_assets.dart';
@@ -20,6 +21,7 @@ class VisitContentService {
   static const String _categoriesCacheKey = 'visit_mobile_categories';
   static const String _navigationCacheKey = 'visit_mobile_navigation';
   static const String _promotionsCacheKey = 'visit_mobile_promotions';
+  static const String _offersCacheKey = 'visit_mobile_offers';
   static const String _copyCacheKey = 'visit_mobile_copy';
 
   Future<List<Destination>> getDestinations({String locale = 'en'}) async {
@@ -324,6 +326,33 @@ class VisitContentService {
     return cached
         .whereType<Map>()
         .map((json) => Promotion.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  Future<List<HomeOfferCard>> getOffers({String locale = 'en'}) async {
+    final response = await _supabaseService
+        .requireClient()
+        .from('mobile_offers')
+        .select(
+          'id, slug, title, category, description, price_label, old_price_label, '
+          'redemption_terms, offer_type, discount_percent, discount_amount, '
+          'accent_color, image_url, logo_url, event_id, event_slug, sort_order',
+        )
+        .eq('locale', locale)
+        .order('sort_order');
+
+    await _cache.saveList(_localizedKey(_offersCacheKey, locale), response);
+    return response
+        .map((json) => HomeOfferCard.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
+  List<HomeOfferCard> getCachedOffers({String locale = 'en'}) {
+    final cached = _cache.getList(_localizedKey(_offersCacheKey, locale));
+    if (cached == null) return [];
+    return cached
+        .whereType<Map>()
+        .map((json) => HomeOfferCard.fromJson(Map<String, dynamic>.from(json)))
         .toList();
   }
 

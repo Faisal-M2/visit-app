@@ -5,7 +5,6 @@ import 'package:visit_app/data/models/home/home_experience_card.dart';
 import 'package:visit_app/data/models/home/home_feature_card.dart';
 import 'package:visit_app/data/models/home/home_footer_content.dart';
 import 'package:visit_app/data/models/home/home_navigation_card.dart';
-import 'package:visit_app/data/models/home/home_offer_card.dart';
 import 'package:visit_app/data/models/home/home_product_card.dart';
 import 'package:visit_app/data/models/home/home_promo_banner.dart';
 import 'package:visit_app/data/models/home/home_quick_access_item.dart';
@@ -49,7 +48,6 @@ class HomeContent {
     required this.categoryItems,
     required this.whatsNew,
     required this.eventsForYou,
-    required this.offers,
     required this.attractions,
     required this.experiences,
     required this.products,
@@ -72,7 +70,6 @@ class HomeContent {
   final List<HomeCategoryButton> categoryItems;
   final List<HomeEventCard> whatsNew;
   final List<HomeEventCard> eventsForYou;
-  final List<HomeOfferCard> offers;
   final List<HomeAttractionCard> attractions;
   final List<HomeExperienceCard> experiences;
   final List<HomeProductCard> products;
@@ -101,7 +98,6 @@ class HomeContent {
       categoryItems: categoryItems,
       whatsNew: whatsNew ?? this.whatsNew,
       eventsForYou: eventsForYou ?? this.eventsForYou,
-      offers: offers,
       attractions: attractions,
       experiences: experiences,
       products: products,

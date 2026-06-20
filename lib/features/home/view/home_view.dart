@@ -194,12 +194,12 @@ class HomeView extends StatelessWidget {
             OfferCardListSection(
               title: content.labels.exploreOffersTitle,
               actionLabel: content.labels.viewAllLabel,
-              items: content.offers,
+              items: viewModel.offers,
               isDesktop: isDesktop,
               onViewAll: () => _openOffersPage(
                 context,
                 content.labels.exploreOffersTitle,
-                content.offers,
+                viewModel.offers,
               ),
             ),
           ),
