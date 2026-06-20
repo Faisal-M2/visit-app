@@ -1,3 +1,5 @@
+import 'package:visit_app/core/constants/fallback_urls.dart';
+
 class Destination {
   const Destination({
     required this.id,
@@ -76,7 +78,7 @@ class Destination {
       currencyCode: json['currency_code'] as String? ?? 'SAR',
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       bookingUrl: json['booking_url'] as String?,
-      websiteUrl: json['website_url'] as String?,
+      websiteUrl: (json['website_url'] as String?) ?? FallbackUrls.getUrl(json['slug'] as String? ?? ''),
       openingHours: hours,
       infoItems: infoItems,
     );

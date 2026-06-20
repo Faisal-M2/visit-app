@@ -506,6 +506,8 @@
     "openApp": "Could not open the app.",
     "openWebsite": "Could not open website.",
     "noWebsite": "No website available for this destination.",
+    "noWebsiteDestination": "No website is available for this destination.",
+    "noWebsiteEvent": "No website is available for this event.",
     "openLink": "Could not open {target}.",
     "missingSupabase": "Missing Supabase configuration in .env"
   },

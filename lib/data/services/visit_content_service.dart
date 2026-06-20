@@ -37,6 +37,7 @@ class VisitContentService {
       final List<Destination> destinations = response
           .map((json) => Destination.fromJson(Map<String, dynamic>.from(json)))
           .toList();
+
       final hydratedDestinations = await _applyOpeningHoursFallback(
         destinations,
         locale,

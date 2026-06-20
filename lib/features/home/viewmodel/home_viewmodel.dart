@@ -1,4 +1,5 @@
 import 'package:flutter/scheduler.dart';
+import 'package:visit_app/core/constants/fallback_urls.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
@@ -185,7 +186,7 @@ class HomeViewModel extends BaseViewModel {
       if (matches.isNotEmpty) return matches.first;
     }
 
-    return _destinations.first;
+    return null;
   }
 
   /// Always returns a destination so the event detail (and its Book button)
@@ -193,6 +194,11 @@ class HomeViewModel extends BaseViewModel {
   /// booking links; otherwise the event stands on its own.
   Destination detailDestinationFor(HomeEventDetail event) {
     final bookingDestination = bookingDestinationFor(event);
+    // Priority: event's own externalUrl → event's own fallback URL → booking destination's websiteUrl
+    final resolvedWebsiteUrl =
+        event.externalUrl ??
+        FallbackUrls.getUrl(event.id) ??
+        bookingDestination?.websiteUrl;
 
     return Destination(
       id: bookingDestination?.id ?? '',
@@ -207,7 +213,7 @@ class HomeViewModel extends BaseViewModel {
       currencyCode: event.currencyCode,
       rating: bookingDestination?.rating ?? 0,
       bookingUrl: bookingDestination?.bookingUrl,
-      websiteUrl: bookingDestination?.websiteUrl,
+      websiteUrl: resolvedWebsiteUrl,
       openingHours: [
         OpeningHours(day: event.dateLabel, time: text('home.eventSchedule')),
       ],

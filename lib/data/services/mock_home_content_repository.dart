@@ -127,6 +127,7 @@ class MockHomeContentRepository implements HomeContentRepository {
       arrivalTime: item['arrivalTime'] as String?,
       ageRestriction: item['ageRestriction'] as String?,
       parking: item['parking'] as String?,
+      externalUrl: item['externalUrl'] as String?,
       logoUrl: item['logoUrl'] is String
           ? _image(item['logoUrl'] as String)
           : null,
