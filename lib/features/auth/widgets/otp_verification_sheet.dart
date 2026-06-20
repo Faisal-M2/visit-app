@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
@@ -27,6 +29,14 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
   final _codeCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  /// Seconds users must wait between code requests — matches Supabase's
+  /// per-email OTP cooldown so the button can't fire a request that would
+  /// just be rejected for rate-limiting.
+  static const _resendCooldownSeconds = 60;
+
+  Timer? _cooldownTimer;
+  int _secondsLeft = 0;
+
   @override
   void initState() {
     super.initState();
@@ -34,10 +44,26 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<AuthViewModel>().switchMode(AuthMode.signUp);
     });
+    // A code was just sent during sign-up, so start locked.
+    _startCooldown();
+  }
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    setState(() => _secondsLeft = _resendCooldownSeconds);
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _secondsLeft--);
+      if (_secondsLeft <= 0) timer.cancel();
+    });
   }
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     _codeCtrl.dispose();
     super.dispose();
   }
@@ -139,9 +165,16 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
             ),
             const SizedBox(height: 4),
             TextButton(
-              onPressed: viewModel.isLoading ? null : _resend,
+              onPressed: (viewModel.isLoading || _secondsLeft > 0)
+                  ? null
+                  : _resend,
               child: Text(
-                context.t('auth.resendCode'),
+                _secondsLeft > 0
+                    ? context.t(
+                        'auth.resendCodeIn',
+                        namedArgs: {'seconds': '$_secondsLeft'},
+                      )
+                    : context.t('auth.resendCode'),
                 style: const TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 13,
@@ -165,6 +198,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
   }
 
   Future<void> _resend() async {
-    await context.read<AuthViewModel>().resendOtp(widget.email);
+    final sent = await context.read<AuthViewModel>().resendOtp(widget.email);
+    if (sent && mounted) _startCooldown();
   }
 }
