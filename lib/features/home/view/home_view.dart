@@ -62,6 +62,11 @@ class HomeView extends StatelessWidget {
     final selectedQuickAccess = viewModel.selectedQuickAccessItem;
     final isDesktop = MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
 
+    // Prefer the live CMS promotion (mobile_promotions) when one is active;
+    // fall back to the static home copy so the surface never disappears.
+    final livePromo = viewModel.primaryPromotion;
+    final useLivePromo = livePromo != null && livePromo.title.isNotEmpty;
+
     final scroll = RefreshIndicator(
       color: AppColors.fuchsia,
       backgroundColor: AppColors.surface,
@@ -114,7 +119,13 @@ class HomeView extends StatelessWidget {
           _desktopConstrained(
             isDesktop,
             SharqiaPromoBanner(
-              banner: content.promoBanner,
+              title: useLivePromo ? livePromo.title : content.promoBanner.title,
+              summary: useLivePromo
+                  ? livePromo.summary
+                  : content.promoBanner.summary,
+              ctaLabel: useLivePromo
+                  ? livePromo.ctaLabel
+                  : content.promoBanner.buttonLabel,
               onPressed: () => _openVisitCard(context),
             ),
           ),
