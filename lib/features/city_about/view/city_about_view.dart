@@ -9,14 +9,35 @@ import 'package:visit_app/features/city_about/widgets/place_row.dart';
 import 'package:visit_app/features/city_about/widgets/tips_list.dart';
 import 'package:visit_app/features/city_about/widgets/weather_panel.dart';
 
-class CityAboutView extends StatelessWidget {
+class CityAboutView extends StatefulWidget {
   const CityAboutView({super.key, required this.region});
 
   final SharqiaRegion region;
 
   @override
+  State<CityAboutView> createState() => _CityAboutViewState();
+}
+
+class _CityAboutViewState extends State<CityAboutView> {
+  // Cached so a rebuild (button tap, ancestor rebuild) does not create a new
+  // future and flash the page back to its spinner. Recomputed only when the
+  // active locale actually changes, so language switches still refresh it.
+  Future<_CityAboutContent>? _contentFuture;
+  String? _loadedLocale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final localeCode = context.localeCode;
+    if (localeCode != _loadedLocale) {
+      _loadedLocale = localeCode;
+      _contentFuture = _loadContent(localeCode);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final cityName = context.t(region.translationKey);
+    final cityName = context.t(widget.region.translationKey);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -26,7 +47,7 @@ class CityAboutView extends StatelessWidget {
         ),
       ),
       body: FutureBuilder<_CityAboutContent>(
-        future: _loadContent(context),
+        future: _contentFuture,
         builder: (context, snapshot) {
           final content = snapshot.data;
           if (content == null) {
@@ -108,11 +129,11 @@ class CityAboutView extends StatelessWidget {
     );
   }
 
-  Future<_CityAboutContent> _loadContent(BuildContext context) async {
-    final data = await TranslationAssets.load(context.localeCode);
+  Future<_CityAboutContent> _loadContent(String localeCode) async {
+    final data = await TranslationAssets.load(localeCode);
     final cityData = TranslationAssets.valueAt(
       data,
-      'cityAbout.cities.${region.name}',
+      'cityAbout.cities.${widget.region.name}',
     );
     if (cityData is Map) {
       return _CityAboutContent.fromMap(Map<String, dynamic>.from(cityData));

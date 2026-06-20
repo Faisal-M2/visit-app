@@ -383,8 +383,26 @@ class _VisitCardViewState extends State<VisitCardView> {
                                   ),
                                   const SizedBox(height: 20),
                                   FilledButton(
-                                    onPressed: () =>
-                                        visitCardViewModel.joinWaitingList(),
+                                    onPressed:
+                                        visitCardViewModel.isJoiningWaitlist
+                                        ? null
+                                        : () async {
+                                            final ok = await visitCardViewModel
+                                                .joinWaitingList();
+                                            if (!ok && context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    context.t(
+                                                      'errors.genericTryAgain',
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
                                     style: FilledButton.styleFrom(
                                       backgroundColor: _ctaTeal,
                                       padding: const EdgeInsets.symmetric(
@@ -394,13 +412,22 @@ class _VisitCardViewState extends State<VisitCardView> {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                     ),
-                                    child: Text(
-                                      context.t('visitCard.waitlistCta'),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14.5,
-                                      ),
-                                    ),
+                                    child: visitCardViewModel.isJoiningWaitlist
+                                        ? const SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : Text(
+                                            context.t('visitCard.waitlistCta'),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14.5,
+                                            ),
+                                          ),
                                   ),
                                 ],
                               ] else ...[
@@ -476,8 +503,12 @@ class _VisitCardViewState extends State<VisitCardView> {
                                     Switch.adaptive(
                                       value: visitCardViewModel.isCardActive,
                                       activeTrackColor: AppColors.blue,
-                                      onChanged: (val) => visitCardViewModel
-                                          .simulateActivation(val),
+                                      onChanged:
+                                          visitCardViewModel
+                                              .isUpdatingActivation
+                                          ? null
+                                          : (val) => visitCardViewModel
+                                                .simulateActivation(val),
                                     ),
                                   ],
                                 ),
@@ -718,7 +749,9 @@ class _ActiveCardWidget extends StatelessWidget {
                 child: Image.asset(
                   'assets/images/patterns/undertheimage.png',
                   fit: BoxFit.fitWidth,
-                  color: const Color(0xFF73A2A9), // Light cyan/blue brand color tint
+                  color: const Color(
+                    0xFF73A2A9,
+                  ), // Light cyan/blue brand color tint
                   colorBlendMode: BlendMode.srcIn,
                 ),
               ),

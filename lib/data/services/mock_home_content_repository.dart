@@ -33,7 +33,6 @@ class MockHomeContentRepository implements HomeContentRepository {
       categoryItems: _maps(content, 'categoryItems').map(_category).toList(),
       whatsNew: _maps(content, 'whatsNew').map(_eventCard).toList(),
       eventsForYou: _maps(content, 'eventsForYou').map(_eventCard).toList(),
-      offers: _maps(content, 'offers').map(_offer).toList(),
       attractions: _maps(content, 'attractions').map(_attraction).toList(),
       experiences: _maps(content, 'experiences').map(_experience).toList(),
       products: _maps(content, 'products').map(_product).toList(),
@@ -131,18 +130,6 @@ class MockHomeContentRepository implements HomeContentRepository {
       logoUrl: item['logoUrl'] is String
           ? _image(item['logoUrl'] as String)
           : null,
-    );
-  }
-
-  HomeOfferCard _offer(Map<String, dynamic> item) {
-    return HomeOfferCard(
-      id: _string(item, 'id'),
-      title: _string(item, 'title'),
-      category: _string(item, 'category'),
-      priceLabel: _string(item, 'priceLabel'),
-      oldPriceLabel: _string(item, 'oldPriceLabel'),
-      description: _string(item, 'description'),
-      imageUrl: _image(_string(item, 'imageUrl')),
     );
   }
 

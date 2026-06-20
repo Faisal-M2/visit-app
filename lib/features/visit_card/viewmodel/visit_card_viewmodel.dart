@@ -1,66 +1,78 @@
 import 'package:flutter/foundation.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
-import 'package:visit_app/data/services/home_content_repository.dart';
-import 'package:visit_app/data/services/supabase_home_content_repository.dart';
 import 'package:visit_app/data/services/visit_card_service.dart';
+import 'package:visit_app/data/services/visit_content_service.dart';
 
 /// ViewModel managing the Visit Card feature.
 /// Interacts with [VisitCardService] to check/update status and
-/// [HomeContentRepository] to load partner offers.
+/// [VisitContentService] to load partner offers (the `mobile_offers` CMS view).
 class VisitCardViewModel extends BaseViewModel {
   VisitCardViewModel({
     VisitCardService? cardService,
-    HomeContentRepository? homeRepository,
+    VisitContentService? contentService,
   }) : _cardService = cardService ?? VisitCardService.instance,
-       _homeRepository =
-           homeRepository ?? const SupabaseHomeContentRepository();
+       _contentService = contentService ?? VisitContentService.instance;
 
   final VisitCardService _cardService;
-  final HomeContentRepository _homeRepository;
+  final VisitContentService _contentService;
 
   bool _isGuest = true;
   bool _isOnWaitingList = false;
+  bool _isJoiningWaitlist = false;
   bool _isCardActive = false;
+  bool _isUpdatingActivation = false;
+  bool _isInitializing = false;
   String? _cardNumber;
   String? _currentUserId;
   List<HomeOfferCard> _offers = [];
 
   bool get isGuest => _isGuest;
   bool get isOnWaitingList => _isOnWaitingList;
+  bool get isJoiningWaitlist => _isJoiningWaitlist;
   bool get isCardActive => _isCardActive;
+  bool get isUpdatingActivation => _isUpdatingActivation;
   String? get cardNumber => _cardNumber;
   List<HomeOfferCard> get offers => _offers;
 
-  /// Initialize state and load offers
+  /// Initialize card state and load partner offers. Re-entrant-safe so the
+  /// view's initState + auth-sync calls collapse to one fetch. Paints cached
+  /// offers instantly and only blocks with the full-screen spinner on a cold
+  /// start (no cache), so returning users don't see the page reload.
   Future<void> init(String? userId, String locale) async {
-    setLoading();
+    if (_isInitializing) return;
+    _isInitializing = true;
+
     _currentUserId = userId;
     _isGuest = userId == null || userId.isEmpty;
+
+    final cachedOffers = _contentService.getCachedOffers(locale: locale);
+    if (cachedOffers.isNotEmpty) _offers = cachedOffers;
+    if (_offers.isEmpty) setLoading();
 
     try {
       if (!_isGuest) {
         _isOnWaitingList = _cardService.isOnWaitingList(userId!);
         _isCardActive = _cardService.isCardActive(userId);
-        if (_isCardActive) {
-          _cardNumber = _generateMockCardNumber(userId);
-        } else {
-          _cardNumber = null;
-        }
+        _cardNumber = _isCardActive ? _generateMockCardNumber(userId) : null;
       } else {
         _isOnWaitingList = false;
         _isCardActive = false;
         _cardNumber = null;
       }
 
-      // Load offers from Home content
-      final content = await _homeRepository.getHomeContent(locale: locale);
-      _offers = content.offers;
-
+      _offers = await _contentService.getOffers(locale: locale);
       setSuccess();
     } catch (e) {
       debugPrint('Error initializing VisitCardViewModel: $e');
-      setError('errors.generic');
+      // Keep cached offers if we have them; only hard-fail on a cold start.
+      if (_offers.isEmpty) {
+        setError('errors.generic');
+      } else {
+        setSuccess();
+      }
+    } finally {
+      _isInitializing = false;
     }
   }
 
@@ -85,29 +97,38 @@ class VisitCardViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  /// Join waiting list
-  Future<void> joinWaitingList() async {
+  /// Join waiting list. Uses a local busy flag instead of the page-level
+  /// loading state so only the button shows progress — the page does not
+  /// reload/swap to a spinner. Returns true on success.
+  Future<bool> joinWaitingList() async {
     final userId = _currentUserId;
-    if (userId == null || userId.isEmpty) return;
+    if (userId == null || userId.isEmpty || _isJoiningWaitlist) return false;
 
-    setLoading();
+    _isJoiningWaitlist = true;
+    notifyListeners();
     try {
       // Small artificial delay to feel premium/interactive
       await Future.delayed(const Duration(milliseconds: 600));
       await _cardService.joinWaitingList(userId);
       _isOnWaitingList = true;
-      setSuccess();
+      return true;
     } catch (e) {
-      setError('errors.genericTryAgain');
+      debugPrint('Error joining waitlist: $e');
+      return false;
+    } finally {
+      _isJoiningWaitlist = false;
+      notifyListeners();
     }
   }
 
-  /// Toggle simulated card activation
+  /// Toggle simulated card activation. Local busy flag (not the page-level
+  /// loading state) so the toggle updates in place without reloading the page.
   Future<void> simulateActivation(bool active) async {
     final userId = _currentUserId;
-    if (userId == null || userId.isEmpty) return;
+    if (userId == null || userId.isEmpty || _isUpdatingActivation) return;
 
-    setLoading();
+    _isUpdatingActivation = true;
+    notifyListeners();
     try {
       await Future.delayed(const Duration(milliseconds: 500));
       await _cardService.simulateActivation(userId, active);
@@ -117,9 +138,11 @@ class VisitCardViewModel extends BaseViewModel {
       } else {
         _cardNumber = null;
       }
-      setSuccess();
     } catch (e) {
-      setError('errors.generic');
+      debugPrint('Error updating activation: $e');
+    } finally {
+      _isUpdatingActivation = false;
+      notifyListeners();
     }
   }
 

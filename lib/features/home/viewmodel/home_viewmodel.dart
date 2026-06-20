@@ -30,6 +30,7 @@ class HomeViewModel extends BaseViewModel {
   List<DiscoverItem> _discoverItems = [];
   List<CategoryItem> _categories = [];
   List<Promotion> _promotions = [];
+  List<HomeOfferCard> _offers = [];
   HomeContent? _homeContent;
   Map<String, String> _copy = {};
   DateTime? _lastRefreshRequest;
@@ -43,6 +44,7 @@ class HomeViewModel extends BaseViewModel {
   List<DiscoverItem> get discoverItems => _discoverItems;
   List<CategoryItem> get categories => _categories;
   List<Promotion> get promotions => _promotions;
+  List<HomeOfferCard> get offers => _offers;
   HomeContent? get homeContent => _homeContent;
   String? get selectedRating => _selectedRating;
   String? get selectedQuickAccessId => _selectedQuickAccessId;
@@ -91,6 +93,7 @@ class HomeViewModel extends BaseViewModel {
         _contentService.getPromotions(locale: _locale),
         _contentService.getCopy(locale: _locale),
         _homeRepository.getHomeContent(locale: _locale),
+        _contentService.getOffers(locale: _locale),
       ]);
 
       _destinations = results[0] as List<Destination>;
@@ -99,6 +102,7 @@ class HomeViewModel extends BaseViewModel {
       _promotions = results[3] as List<Promotion>;
       _copy = results[4] as Map<String, String>;
       _homeContent = results[5] as HomeContent;
+      _offers = results[6] as List<HomeOfferCard>;
       _syncSelectedQuickAccess();
       setSuccess();
     } catch (e) {
@@ -126,6 +130,7 @@ class HomeViewModel extends BaseViewModel {
     _discoverItems = [];
     _categories = [];
     _promotions = [];
+    _offers = [];
     _homeContent = null;
     _copy = {};
     _lastRefreshRequest = null;
@@ -329,18 +334,21 @@ class HomeViewModel extends BaseViewModel {
       final cachedPromotions = _contentService.getCachedPromotions(
         locale: _locale,
       );
+      final cachedOffers = _contentService.getCachedOffers(locale: _locale);
       final cachedCopy = _contentService.getCachedCopy(locale: _locale);
 
       if (cachedDestinations.isNotEmpty) _destinations = cachedDestinations;
       if (cachedDiscover.isNotEmpty) _discoverItems = cachedDiscover;
       if (cachedCategories.isNotEmpty) _categories = cachedCategories;
       if (cachedPromotions.isNotEmpty) _promotions = cachedPromotions;
+      if (cachedOffers.isNotEmpty) _offers = cachedOffers;
       if (cachedCopy.isNotEmpty) _copy = cachedCopy;
 
       if (_destinations.isNotEmpty ||
           _discoverItems.isNotEmpty ||
           _categories.isNotEmpty ||
           _promotions.isNotEmpty ||
+          _offers.isNotEmpty ||
           _copy.isNotEmpty) {
         notifyListeners();
       }
