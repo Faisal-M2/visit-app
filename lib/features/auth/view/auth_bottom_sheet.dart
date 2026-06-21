@@ -7,6 +7,8 @@ import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
 
+import '../utils/PasswordRules.dart';
+
 /// Shows a modal bottom sheet with sign-in / sign-up tabs.
 /// Returns `true` if the user successfully authenticated.
 Future<bool?> showAuthBottomSheet(BuildContext context) {
@@ -151,8 +153,12 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
                 if (v == null || v.isEmpty) {
                   return context.t('auth.passwordRequired');
                 }
-                if (viewModel.mode == AuthMode.signUp && v.length < 6) {
-                  return context.t('auth.passwordMin');
+                if (viewModel.mode == AuthMode.signUp) {
+                  final failureKey = PasswordRules.firstFailure(
+                    v,
+                    email: _emailController.text.trim(),
+                  );
+                  if (failureKey != null) return context.t(failureKey);
                 }
                 return null;
               },

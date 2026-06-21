@@ -7,6 +7,7 @@ import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 
 import '../../main_tabs/view/main_tabs_view.dart';
+import '../utils/PasswordRules.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -107,7 +108,11 @@ class _ResetPasswordView extends StatelessWidget {
                     if (v == null || v.isEmpty) {
                       return context.t('auth.passwordRequired');
                     }
-                    if (v.length < 8) return context.t('auth.passwordMin');
+                    final failureKey = PasswordRules.firstFailure(
+                      v,
+                      email: viewModel.currentUserEmail,
+                    );
+                    if (failureKey != null) return context.t(failureKey);
                     return null;
                   },
                 ),
