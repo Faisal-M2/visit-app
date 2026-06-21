@@ -11,13 +11,14 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 /// Full-screen authentication landing page.
 /// Pass [onGuestContinue] if the caller allows guest browsing.
 /// Pass [isRequired] = true to hide the "Continue as Guest" option.
-class AuthScreen extends StatelessWidget {
+class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
     this.onGuestContinue,
     this.isRequired = false,
     this.headline,
     this.subheadline,
+    this.autoOpenForm = false,
   });
 
   final VoidCallback? onGuestContinue;
@@ -25,21 +26,43 @@ class AuthScreen extends StatelessWidget {
   final String? headline;
   final String? subheadline;
 
+  /// If true, immediately opens AuthFormSheet on first frame — used when
+  /// navigating here from the password-reset flow, so the user lands
+  /// straight on the sign-in form instead of the landing page.
+  final bool autoOpenForm;
+
   static Future<bool?> push(
-    BuildContext context, {
-    String? headline,
-    String? subheadline,
-    bool isRequired = false,
-  }) {
+      BuildContext context, {
+        String? headline,
+        String? subheadline,
+        bool isRequired = false,
+        bool autoOpenForm = false,
+      }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => AuthScreen(
           headline: headline,
           subheadline: subheadline,
           isRequired: isRequired,
+          autoOpenForm: autoOpenForm,
         ),
       ),
     );
+  }
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoOpenForm) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openForm(context);
+      });
+    }
   }
 
   void _close(BuildContext context) {
@@ -47,7 +70,7 @@ class AuthScreen extends StatelessWidget {
       Navigator.of(context).pop(false);
       return;
     }
-    onGuestContinue?.call();
+    widget.onGuestContinue?.call();
   }
 
   Future<void> _openForm(BuildContext context) async {
@@ -65,11 +88,7 @@ class AuthScreen extends StatelessWidget {
     if (result == true) {
       if (!context.mounted) return;
       final mainTabs = context.read<MainTabsViewModel>();
-      // Celebrate the fresh sign-in over the auth screen, then close it.
       await WelcomeDialog.show(context);
-      // Pop the auth screen AND any pages it was opened over (e.g. the pushed
-      // Account page) back to the main tabs, then land on Home. Home is the
-      // first tab (the nav is reversed so Home sits at index 0).
       navigator.popUntil((route) => route.isFirst);
       mainTabs.onTabTap(0);
     }
@@ -84,11 +103,8 @@ class AuthScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background image
           Image.asset('images/auth_background.jpeg', fit: BoxFit.cover),
-          // Uniform dark scrim
           const ColoredBox(color: Color(0x66000000)),
-          // Gradient overlay — heavier at bottom for button readability
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -107,22 +123,17 @@ class AuthScreen extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                // Close button
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: 8, top: 4),
                     child: IconButton(
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white,
-                      ),
+                      icon: const Icon(Icons.close_rounded, color: Colors.white),
                       onPressed: () => _close(context),
                     ),
                   ),
                 ),
                 const Spacer(),
-                // Logo
                 Image.asset(
                   'assets/logos/Logo.png',
                   height: 90,
@@ -130,7 +141,6 @@ class AuthScreen extends StatelessWidget {
                   filterQuality: FilterQuality.high,
                 ),
                 const Spacer(),
-                // Buttons
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                   child: Column(
@@ -155,15 +165,13 @@ class AuthScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (!isRequired) ...[
+                      if (!widget.isRequired) ...[
                         const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: () => _close(context),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.5),
-                            ),
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
                             padding: const EdgeInsets.symmetric(vertical: 17),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
