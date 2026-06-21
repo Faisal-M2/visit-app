@@ -16,6 +16,7 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
 
 class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   const VisitTopAppBar({
@@ -163,6 +164,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final ticketWalletViewModel = context.read<TicketWalletViewModel>();
     final ticketScannerViewModel = context.read<TicketScannerViewModel>();
     final favoritesViewModel = context.read<FavoritesViewModel>();
+    final visitCardViewModel = context.read<VisitCardViewModel>();
     Navigator.of(context).pop();
     await context.setLocale(Locale(locale));
     await Future.wait([
@@ -171,6 +173,7 @@ class VisitTopAppBar extends StatelessWidget implements PreferredSizeWidget {
       ticketWalletViewModel.setLocale(locale),
       ticketScannerViewModel.setLocale(locale),
       favoritesViewModel.setLocale(locale),
+      visitCardViewModel.setLocale(locale),
     ]);
   }
 }

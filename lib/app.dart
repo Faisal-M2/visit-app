@@ -13,6 +13,7 @@ import 'package:visit_app/features/splash/view/splash_view.dart';
 import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
 
 class VisitSharqiaApp extends StatelessWidget {
   const VisitSharqiaApp({super.key});
@@ -26,8 +27,12 @@ class VisitSharqiaApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => MainTabsViewModel(initialLocale: locale),
         ),
-        ChangeNotifierProvider(
+        ChangeNotifierProxyProvider<MainTabsViewModel, HomeViewModel>(
           create: (_) => HomeViewModel(initialLocale: locale),
+          update: (_, mainTabs, home) {
+            home!.updateRegion(mainTabs.selectedRegion);
+            return home;
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => FavoritesViewModel(initialLocale: locale),
@@ -39,15 +44,14 @@ class VisitSharqiaApp extends StatelessWidget {
         // agent; read by the map's trip bar/itinerary. One source of truth.
         ChangeNotifierProvider(create: (_) => TripViewModel()),
         // Global so the AI chat + suggestion survive navigating away and back.
-        ChangeNotifierProvider(
-          create: (_) => AiTripViewModel(locale: locale),
-        ),
+        ChangeNotifierProvider(create: (_) => AiTripViewModel(locale: locale)),
         ChangeNotifierProvider(
           create: (_) => TicketWalletViewModel(initialLocale: locale),
         ),
         ChangeNotifierProvider(
           create: (_) => TicketScannerViewModel(initialLocale: locale),
         ),
+        ChangeNotifierProvider(create: (_) => VisitCardViewModel()),
       ],
       child: MaterialApp(
         onGenerateTitle: (context) => context.tr('app.name'),

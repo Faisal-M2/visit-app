@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:visit_app/data/models/home/home_content.dart';
 
+/// Visit Card promo banner on Home. A crenellation strip caps the top edge,
+/// then the hero artwork fills the card body with the copy + CTA on the lower
+/// navy area. Data-source agnostic — [HomeView] feeds it the live
+/// `mobile_promotions` CMS row when one is active, else the static home copy.
 class SharqiaPromoBanner extends StatelessWidget {
   const SharqiaPromoBanner({
     super.key,
-    required this.banner,
+    required this.title,
+    required this.summary,
+    required this.ctaLabel,
     required this.onPressed,
   });
 
-  final HomePromoBanner banner;
+  final String title;
+  final String summary;
+  final String ctaLabel;
   final VoidCallback onPressed;
 
   // Deep indigo navy of the Card Photo backdrop — the merlons and scrim share
@@ -74,7 +81,7 @@ class SharqiaPromoBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          banner.title,
+                          title,
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -87,7 +94,7 @@ class SharqiaPromoBanner extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          banner.summary,
+                          summary,
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -113,7 +120,7 @@ class SharqiaPromoBanner extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            banner.buttonLabel,
+                            ctaLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

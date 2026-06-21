@@ -1,7 +1,10 @@
+import 'package:flutter/scheduler.dart';
+import 'package:visit_app/core/constants/fallback_urls.dart';
 import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/models/category_item.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/data/models/discover_item.dart';
+import 'package:visit_app/core/constants/sharqia_region.dart';
 import 'package:visit_app/data/models/home/home_content.dart';
 import 'package:visit_app/data/models/promotion.dart';
 import 'package:visit_app/data/services/home_content_repository.dart';
@@ -28,18 +31,21 @@ class HomeViewModel extends BaseViewModel {
   List<DiscoverItem> _discoverItems = [];
   List<CategoryItem> _categories = [];
   List<Promotion> _promotions = [];
+  List<HomeOfferCard> _offers = [];
   HomeContent? _homeContent;
   Map<String, String> _copy = {};
   DateTime? _lastRefreshRequest;
   String _locale;
   String? _selectedRating;
   String? _selectedQuickAccessId;
+  SharqiaRegion? _selectedRegion;
   final Set<String> _favoriteHomeCardIds = {};
 
   List<Destination> get destinations => _destinations;
   List<DiscoverItem> get discoverItems => _discoverItems;
   List<CategoryItem> get categories => _categories;
   List<Promotion> get promotions => _promotions;
+  List<HomeOfferCard> get offers => _offers;
   HomeContent? get homeContent => _homeContent;
   String? get selectedRating => _selectedRating;
   String? get selectedQuickAccessId => _selectedQuickAccessId;
@@ -88,6 +94,7 @@ class HomeViewModel extends BaseViewModel {
         _contentService.getPromotions(locale: _locale),
         _contentService.getCopy(locale: _locale),
         _homeRepository.getHomeContent(locale: _locale),
+        _contentService.getOffers(locale: _locale),
       ]);
 
       _destinations = results[0] as List<Destination>;
@@ -96,6 +103,7 @@ class HomeViewModel extends BaseViewModel {
       _promotions = results[3] as List<Promotion>;
       _copy = results[4] as Map<String, String>;
       _homeContent = results[5] as HomeContent;
+      _offers = results[6] as List<HomeOfferCard>;
       _syncSelectedQuickAccess();
       setSuccess();
     } catch (e) {
@@ -123,6 +131,7 @@ class HomeViewModel extends BaseViewModel {
     _discoverItems = [];
     _categories = [];
     _promotions = [];
+    _offers = [];
     _homeContent = null;
     _copy = {};
     _lastRefreshRequest = null;
@@ -137,6 +146,22 @@ class HomeViewModel extends BaseViewModel {
       _favoriteHomeCardIds.add(id);
     }
     notifyListeners();
+  }
+
+  void updateRegion(SharqiaRegion? region) {
+    if (_selectedRegion == region) return;
+    _selectedRegion = region;
+    // updateRegion is invoked from a ChangeNotifierProxyProvider `update`, which
+    // runs during the build phase. Defer the notify + reload to after the frame
+    // so we never call notifyListeners()/setState during build — that would
+    // throw "setState() called during build" once HomeView is mounted and
+    // listening (i.e. on a real region switch, vs. the safe first build).
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _selectedQuickAccessId = null;
+      _syncSelectedQuickAccess();
+      notifyListeners();
+      loadContent(force: true);
+    });
   }
 
   void selectRating(String rating) {
@@ -161,7 +186,7 @@ class HomeViewModel extends BaseViewModel {
       if (matches.isNotEmpty) return matches.first;
     }
 
-    return _destinations.first;
+    return null;
   }
 
   /// Always returns a destination so the event detail (and its Book button)
@@ -169,6 +194,11 @@ class HomeViewModel extends BaseViewModel {
   /// booking links; otherwise the event stands on its own.
   Destination detailDestinationFor(HomeEventDetail event) {
     final bookingDestination = bookingDestinationFor(event);
+    // Priority: event's own externalUrl → event's own fallback URL → booking destination's websiteUrl
+    final resolvedWebsiteUrl =
+        event.externalUrl ??
+        FallbackUrls.getUrl(event.id) ??
+        bookingDestination?.websiteUrl;
 
     return Destination(
       id: bookingDestination?.id ?? '',
@@ -183,7 +213,7 @@ class HomeViewModel extends BaseViewModel {
       currencyCode: event.currencyCode,
       rating: bookingDestination?.rating ?? 0,
       bookingUrl: bookingDestination?.bookingUrl,
-      websiteUrl: bookingDestination?.websiteUrl,
+      websiteUrl: resolvedWebsiteUrl,
       openingHours: [
         OpeningHours(day: event.dateLabel, time: text('home.eventSchedule')),
       ],
@@ -310,23 +340,41 @@ class HomeViewModel extends BaseViewModel {
       final cachedPromotions = _contentService.getCachedPromotions(
         locale: _locale,
       );
+      final cachedOffers = _contentService.getCachedOffers(locale: _locale);
       final cachedCopy = _contentService.getCachedCopy(locale: _locale);
 
       if (cachedDestinations.isNotEmpty) _destinations = cachedDestinations;
       if (cachedDiscover.isNotEmpty) _discoverItems = cachedDiscover;
       if (cachedCategories.isNotEmpty) _categories = cachedCategories;
       if (cachedPromotions.isNotEmpty) _promotions = cachedPromotions;
+      if (cachedOffers.isNotEmpty) _offers = cachedOffers;
       if (cachedCopy.isNotEmpty) _copy = cachedCopy;
 
       if (_destinations.isNotEmpty ||
           _discoverItems.isNotEmpty ||
           _categories.isNotEmpty ||
           _promotions.isNotEmpty ||
+          _offers.isNotEmpty ||
           _copy.isNotEmpty) {
         notifyListeners();
       }
     } catch (_) {
       // Ignore corrupted cache and allow the network fetch to repair it.
+    }
+  }
+
+  String _getMatchStringForRegion(SharqiaRegion region) {
+    switch (region) {
+      case SharqiaRegion.dhahran:
+        return 'ithra';
+      case SharqiaRegion.dammam:
+      case SharqiaRegion.jubail:
+      case SharqiaRegion.rasTanura:
+      case SharqiaRegion.khafji:
+      case SharqiaRegion.hafar:
+        return 'salt-al-bahar';
+      default:
+        return region.name.toLowerCase();
     }
   }
 
@@ -341,6 +389,16 @@ class HomeViewModel extends BaseViewModel {
     final selectedStillExists =
         selectedId != null && items.any((item) => item.id == selectedId);
     if (!selectedStillExists) {
+      if (_selectedRegion != null) {
+        final matchString = _getMatchStringForRegion(_selectedRegion!);
+        final match = items.where(
+          (item) => item.id.toLowerCase().contains(matchString),
+        );
+        if (match.isNotEmpty) {
+          _selectedQuickAccessId = match.first.id;
+          return;
+        }
+      }
       _selectedQuickAccessId = items.first.id;
     }
   }

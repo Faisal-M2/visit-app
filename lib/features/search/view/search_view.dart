@@ -6,6 +6,7 @@ import 'package:visit_app/core/widgets/network_image_fill.dart';
 import 'package:visit_app/data/models/destination.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visit_app/features/search/viewmodel/search_viewmodel.dart';
 
 /// Full-screen search pushed from the search icon.
 class SearchView extends StatefulWidget {
@@ -17,11 +18,21 @@ class SearchView extends StatefulWidget {
 
 class _SearchViewState extends State<SearchView> {
   final _controller = TextEditingController();
-  String _query = '';
+  late final SearchViewModel _searchViewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize SearchViewModel with the existing HomeViewModel
+    _searchViewModel = SearchViewModel(
+      homeViewModel: context.read<HomeViewModel>(),
+    );
+  }
 
   @override
   void dispose() {
     _controller.dispose();
+    _searchViewModel.dispose();
     super.dispose();
   }
 
@@ -29,67 +40,64 @@ class _SearchViewState extends State<SearchView> {
   Widget build(BuildContext context) {
     final homeViewModel = context.watch<HomeViewModel>();
     final copy = homeViewModel.copy;
-    final results = _filter(homeViewModel.destinations, _query);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: TextField(
-          controller: _controller,
-          autofocus: true,
-          style: const TextStyle(color: AppColors.primaryText),
-          decoration: InputDecoration(
-            hintText: context.t('search.hint'),
-            hintStyle: const TextStyle(color: AppColors.mutedText),
-            border: InputBorder.none,
-            suffixIcon: _query.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(
-                      Icons.clear,
-                      color: AppColors.secondaryText,
-                      size: 20,
-                    ),
-                    onPressed: () {
-                      _controller.clear();
-                      setState(() => _query = '');
-                    },
-                  )
-                : null,
-          ),
-          onChanged: (value) => setState(() => _query = value),
-        ),
-      ),
-      body: _query.isEmpty
-          ? const _RecentEmpty()
-          : results.isEmpty
-          ? const _NoResults()
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-              itemCount: results.length,
-              separatorBuilder: (_, _) =>
-                  const Divider(color: AppColors.border, height: 1),
-              itemBuilder: (context, index) {
-                final destination = results[index];
-                return _SearchResultTile(destination: destination, copy: copy);
-              },
+    return ListenableBuilder(
+      listenable: _searchViewModel,
+      builder: (context, _) {
+        final query = _searchViewModel.query;
+        final results = _searchViewModel.results;
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.background,
+            titleSpacing: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded),
+              onPressed: () => Navigator.of(context).pop(),
             ),
+            title: TextField(
+              controller: _controller,
+              autofocus: true,
+              style: const TextStyle(color: AppColors.primaryText),
+              decoration: InputDecoration(
+                hintText: context.t('search.hint'),
+                hintStyle: const TextStyle(color: AppColors.mutedText),
+                border: InputBorder.none,
+                suffixIcon: query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(
+                          Icons.clear,
+                          color: AppColors.secondaryText,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          _controller.clear();
+                          _searchViewModel.search('');
+                        },
+                      )
+                    : null,
+              ),
+              onChanged: (value) => _searchViewModel.search(value),
+            ),
+          ),
+          body: query.isEmpty
+              ? const _RecentEmpty()
+              : results.isEmpty
+              ? const _NoResults()
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                  itemCount: results.length,
+                  separatorBuilder: (_, _) =>
+                      const Divider(color: AppColors.border, height: 1),
+                  itemBuilder: (context, index) {
+                    final destination = results[index];
+                    return _SearchResultTile(destination: destination, copy: copy);
+                  },
+                ),
+        );
+      },
     );
-  }
-
-  List<Destination> _filter(List<Destination> all, String query) {
-    if (query.trim().isEmpty) return all;
-    final q = query.toLowerCase();
-    return all.where((d) {
-      return d.title.toLowerCase().contains(q) ||
-          d.subtitle.toLowerCase().contains(q) ||
-          d.summary.toLowerCase().contains(q);
-    }).toList();
   }
 }
 
