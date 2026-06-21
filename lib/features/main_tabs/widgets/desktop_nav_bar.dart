@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/constants/sharqia_region.dart';
@@ -18,6 +19,9 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/main_tabs/widgets/nav_action_button.dart';
 import 'package:visit_app/features/search/view/search_view.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
+import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
+import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
+import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 
 // ─────────────────────────────────────────────────────────────
 // DesktopNavBar — glassy sticky top navigation bar for desktop
@@ -184,10 +188,22 @@ class DesktopNavBar extends StatelessWidget {
     );
   }
 
-  void _setLocale(BuildContext context, String locale) {
-    context.read<MainTabsViewModel>().setLocale(locale);
-    context.read<HomeViewModel>().setLocale(locale);
-    context.read<TicketWalletViewModel>().setLocale(locale);
+  Future<void> _setLocale(BuildContext context, String locale) async {
+    final mainTabsViewModel = context.read<MainTabsViewModel>();
+    final homeViewModel = context.read<HomeViewModel>();
+    final ticketWalletViewModel = context.read<TicketWalletViewModel>();
+    final ticketScannerViewModel = context.read<TicketScannerViewModel>();
+    final favoritesViewModel = context.read<FavoritesViewModel>();
+    final visitCardViewModel = context.read<VisitCardViewModel>();
+    await context.setLocale(Locale(locale));
+    await Future.wait([
+      mainTabsViewModel.setLocale(locale),
+      homeViewModel.setLocale(locale),
+      ticketWalletViewModel.setLocale(locale),
+      ticketScannerViewModel.setLocale(locale),
+      favoritesViewModel.setLocale(locale),
+      visitCardViewModel.setLocale(locale),
+    ]);
   }
 }
 
