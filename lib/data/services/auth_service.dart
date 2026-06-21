@@ -172,7 +172,9 @@ class AuthService {
   Future<void> sendPasswordResetEmail(String email) async {
     await _supabaseService.requireClient().auth.resetPasswordForEmail(
       email.trim(),
-      redirectTo: 'visitapp://reset-password',
+      redirectTo: kIsWeb
+          ? 'http://localhost:5000/reset-password'
+          : 'visitapp://reset-password',
     );
   }
 

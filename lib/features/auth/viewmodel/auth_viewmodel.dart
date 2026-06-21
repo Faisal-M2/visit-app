@@ -18,8 +18,31 @@ class AuthViewModel extends BaseViewModel {
   final AuthService _authService;
   StreamSubscription<dynamic>? _authSub;
 
+  /// Holds the most recent unconsumed nav event. Exists because the
+  /// password-recovery event can fire while SplashView is still on
+  /// screen — i.e. before MainTabsView exists to subscribe to
+  /// [navigationStream]. A plain broadcast stream has no listeners at
+  /// that moment, so the event would otherwise be emitted and lost.
+  /// MainTabsView calls [consumePendingNavEvent] once, right after it
+  /// subscribes, to recover from that race.
+  AuthNavEvent? _pendingNavEvent;
+
   final _navigationController = StreamController<AuthNavEvent>.broadcast();
+
+  /// Live stream of nav intents for listeners that are already
+  /// subscribed when the event fires (the normal case: app already
+  /// running, link tapped from background/terminated state after
+  /// MainTabsView has mounted).
   Stream<AuthNavEvent> get navigationStream => _navigationController.stream;
+
+  /// One-shot read of a nav event that fired before anyone was
+  /// listening. Returns null if there's nothing pending. Clears the
+  /// value on read so it's only ever acted on once.
+  AuthNavEvent? consumePendingNavEvent() {
+    final event = _pendingNavEvent;
+    _pendingNavEvent = null;
+    return event;
+  }
 
   AuthMode _mode = AuthMode.signIn;
   String? _successMessage;
@@ -63,18 +86,22 @@ class AuthViewModel extends BaseViewModel {
   /// Subscribe to Supabase auth state changes so every widget watching
   /// this ViewModel rebuilds automatically on sign-in / sign-out.
   /// Added a stream that emits when password recovery is detected
-   void _subscribeToAuthChanges() {
-      try {
-        _authSub = _authService.authStateChanges.listen((data) {
-          if (data.event == AuthChangeEvent.passwordRecovery) {
-            _navigationController.add(AuthNavEvent.passwordRecovery);
-          }
-          notifyListeners();
-        });
-      } catch (_) {
-        // Supabase not yet initialised (e.g. in tests) — skip.
-      }
-   }
+  void _subscribeToAuthChanges() {
+    try {
+      _authSub = _authService.authStateChanges.listen((data) {
+        if (data.event == AuthChangeEvent.passwordRecovery) {
+          // Store it for late subscribers AND emit it live, so
+          // whichever path is listening (or listens shortly after)
+          // picks it up. See _pendingNavEvent doc comment above.
+          _pendingNavEvent = AuthNavEvent.passwordRecovery;
+          _navigationController.add(AuthNavEvent.passwordRecovery);
+        }
+        notifyListeners();
+      });
+    } catch (_) {
+      // Supabase not yet initialised (e.g. in tests) — skip.
+    }
+  }
 
   @override
   void dispose() {

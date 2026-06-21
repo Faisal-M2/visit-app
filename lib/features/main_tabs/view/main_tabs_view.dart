@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/localization/l10n.dart';
@@ -10,6 +11,8 @@ import 'package:visit_app/data/services/deep_link_service.dart';
 import 'package:visit_app/data/services/visit_content_service.dart';
 import 'package:visit_app/features/destination_detail/view/destination_detail_view.dart';
 import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
+import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:visit_app/features/auth/view/reset_password_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
@@ -45,6 +48,12 @@ class _MainTabsViewState extends State<MainTabsView>
   static const double _desktopBreakpoint = 900;
   DateTime? _backgroundedAt;
 
+  /// Subscription to AuthViewModel's password-recovery nav intent.
+  /// Lets this View react to "recovery link was tapped" purely by
+  /// reading ViewModel state and calling Navigator — no Supabase
+  /// calls here, per the MVVM boundary rule.
+  StreamSubscription<AuthNavEvent>? _authNavSub;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +63,7 @@ class _MainTabsViewState extends State<MainTabsView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _handlePaymentReturn();
       _handleInitialDeepLink();
+      _listenForAuthNavigation();
     });
   }
 
@@ -106,8 +116,51 @@ class _MainTabsViewState extends State<MainTabsView>
     );
   }
 
+  /// Listens for password-recovery navigation intents from AuthViewModel
+  /// and pushes the reset-password screen. Two paths feed into the same
+  /// navigation call:
+  ///  1. consumePendingNavEvent() — catches an event that fired *before*
+  ///     this listener existed (e.g. during SplashView's ~3s animation,
+  ///     right after a cold launch from the reset-password deep link).
+  ///  2. navigationStream — catches an event that fires *after* this
+  ///     listener is attached (e.g. app already running in the
+  ///     background/foreground when the link is tapped).
+  /// Kept here (not in the ViewModel) because navigation is a View
+  /// concern under this app's MVVM rules — the ViewModel only emits an
+  /// intent, it never calls Navigator itself.
+  void _listenForAuthNavigation() {
+    final authViewModel = context.read<AuthViewModel>();
+
+    final pending = authViewModel.consumePendingNavEvent();
+    if (pending == AuthNavEvent.passwordRecovery) {
+      _navigateToResetPassword();
+    }
+
+    _authNavSub = authViewModel.navigationStream.listen((event) {
+      if (event == AuthNavEvent.passwordRecovery) {
+        _navigateToResetPassword();
+      }
+    });
+  }
+
+  /// Pushes ResetPasswordScreen using the same PageRouteBuilder +
+  /// FadeTransition style SplashView uses for its own navigation, so
+  /// the transition feels consistent with the rest of the app.
+  void _navigateToResetPassword() {
+    if (!mounted) return;
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => const ResetPasswordScreen(),
+        transitionDuration: const Duration(milliseconds: 400),
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _authNavSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

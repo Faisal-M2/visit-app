@@ -6,6 +6,8 @@ import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 
+import '../../main_tabs/view/main_tabs_view.dart';
+
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -27,13 +29,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AuthViewModel(),
-      child: _ResetPasswordView(
-        newPasswordController: _newPasswordController,
-        confirmPasswordController: _confirmPasswordController,
-        formKey: _formKey,
-      ),
+    return _ResetPasswordView(
+      newPasswordController: _newPasswordController,
+      confirmPasswordController: _confirmPasswordController,
+      formKey: _formKey,
     );
   }
 }
@@ -214,7 +213,14 @@ class _ResetPasswordView extends StatelessWidget {
 
     if (success && context.mounted) {
       // Navigate away — adjust route to fit your router setup
-      Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
-    }
+      Navigator.of(context).pushAndRemoveUntil(
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const MainTabsView(),
+          transitionDuration: const Duration(milliseconds: 400),
+          transitionsBuilder: (_, animation, __, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+            (_) => false,
+      );    }
   }
 }
