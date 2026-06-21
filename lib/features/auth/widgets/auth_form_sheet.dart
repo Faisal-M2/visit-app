@@ -8,6 +8,7 @@ import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/auth/widgets/auth_banner.dart';
 import 'package:visit_app/features/auth/widgets/otp_verification_sheet.dart';
 import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
+import 'package:visit_app/features/auth/utils/password_rules.dart';
 
 // ─────────────────────────────────────────────────────────────
 // AuthFormSheet — sign-in / sign-up bottom sheet form
@@ -209,8 +210,12 @@ class _AuthFormSheetState extends State<AuthFormSheet>
                     validator: (v) {
                       if (v == null || v.isEmpty)
                         return context.t('auth.passwordRequired');
-                      if (viewModel.mode == AuthMode.signUp && v.length < 6) {
-                        return context.t('auth.passwordMinShort');
+                      if (viewModel.mode == AuthMode.signUp) {
+                        final failureKey = PasswordRules.firstFailure(
+                          v,
+                          email: _emailCtrl.text.trim(),
+                        );
+                        if (failureKey != null) return context.t(failureKey);
                       }
                       return null;
                     },
