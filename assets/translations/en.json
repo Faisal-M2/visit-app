@@ -525,6 +525,7 @@
     "passwordNeedsNumber": "Password must include at least one number",
     "passwordTooCommon": "This password is too common — please choose a stronger one",
     "passwordMatchesEmail": "Password can't be the same as your email",
+    "passwordSameAsOld": "Your new password must be different from your current password",
     "updatePassword": "Update Password",
     "passwordUpdateSuccess": "Your password was updated successfully.",
     "continueAsGuest": "Continue as Guest",

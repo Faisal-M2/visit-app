@@ -343,13 +343,18 @@ class _AuthFormSheetState extends State<AuthFormSheet>
 
   Future<void> _handleForgotPassword() async {
     final email = _emailCtrl.text.trim();
+    final viewModel = context.read<AuthViewModel>();
     if (email.isEmpty || !email.contains('@')) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.t('auth.emailFirst'))));
+      // Route through AuthViewModel's existing error-state mechanism
+      // instead of a SnackBar — this sheet has no Scaffold ancestor of
+      // its own (it's modal content), so ScaffoldMessenger.of(context)
+      // can attach to the wrong Scaffold underneath and render the
+      // SnackBar invisibly behind the sheet. AuthBanner is already
+      // rendered inline in this same form and reliably visible.
+      viewModel.setForgotPasswordError(context.t('auth.emailFirst'));
       return;
     }
-    await context.read<AuthViewModel>().resetPassword(email);
+    await viewModel.resetPassword(email);
   }
 }
 

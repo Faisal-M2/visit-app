@@ -103,6 +103,28 @@ class AuthViewModel extends BaseViewModel {
     }
   }
 
+  // ── ADD this method, near the other public methods (e.g. after
+  //    consumePendingNavEvent, or near resetPassword/updatePassword) ──
+
+  /// Test-only: simulates a password-recovery auth event without
+  /// needing a real Supabase email (useful given the free-tier email
+  /// rate limit). Exercises the same pending-event + stream path the
+  /// real AuthChangeEvent.passwordRecovery listener uses, so it tests
+  /// the navigation chain faithfully. Does NOT fake a session — if
+  /// updatePassword() is called afterward, it acts on whatever session
+  /// (if any) is already active. Guard call sites with kDebugMode;
+  /// never call this from production code paths.
+  @visibleForTesting
+  void debugTriggerPasswordRecovery() {
+    _pendingNavEvent = AuthNavEvent.passwordRecovery;
+    _navigationController.add(AuthNavEvent.passwordRecovery);
+    notifyListeners();
+  }
+
+  void setForgotPasswordError(String message) {
+    setError(message);
+  }
+
   @override
   void dispose() {
     _authSub?.cancel();
@@ -243,6 +265,22 @@ class AuthViewModel extends BaseViewModel {
     }
   }
 
+  /// Signs out if there's an active session, clears any pending
+  /// recovery nav state, and swallows errors — safe to call from both
+  /// the post-success path and the back-button/abandon path, even if
+  /// already signed out (e.g. updatePassword's own sign-out already ran).
+  Future<void> signOutFromRecovery() async {
+    _pendingNavEvent = null;
+    if (isAuthenticated) {
+      try {
+        await _authService.signOut();
+      } catch (_) {
+        // Already signed out or sign-out failed — nothing more useful
+        // to do here; navigation should proceed regardless.
+      }
+    }
+  }
+
   Future<bool> resetPassword(String email) async {
     if (isLoading) return false;
     setLoading();
@@ -262,6 +300,14 @@ class AuthViewModel extends BaseViewModel {
     setLoading();
     try {
       await _authService.updatePassword(newPassword);
+      // Sign out immediately after a successful recovery-flow password
+      // update. This clears the "in recovery" session Supabase
+      // established from the reset link, so there's nothing left for
+      // the SDK to re-emit passwordRecovery against, and the user signs
+      // back in fresh with their new password — confirming it actually
+      // works, rather than silently continuing on the old session.
+      await signOutFromRecovery();
+      _pendingNavEvent = null;
       _successMessage = tr('auth.passwordUpdateSuccess');
       setSuccess();
       return true;
@@ -296,6 +342,10 @@ class AuthViewModel extends BaseViewModel {
     if (msg.contains('email already registered') ||
         msg.contains('user_already_exists')) {
       return tr('auth.emailExists');
+    }
+    if (msg.contains('same_password') ||
+        msg.contains('should be different from the old password')) {
+      return tr('auth.passwordSameAsOld');
     }
     if (msg.contains('password should be at least')) {
       return tr('auth.passwordMin');
