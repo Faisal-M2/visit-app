@@ -10,14 +10,17 @@ import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
 /// Shows a modal bottom sheet with sign-in / sign-up tabs.
 /// Returns `true` if the user successfully authenticated.
 Future<bool?> showAuthBottomSheet(BuildContext context) {
+  // No local ChangeNotifierProvider — AuthViewModel is already
+  // registered globally in app.dart. Creating a second instance here
+  // disconnects this sheet from the one true AuthViewModel that the
+  // rest of the app (notably MainTabsView's password-recovery
+  // listener) reads from, via context.watch/context.read resolving up
+  // the widget tree to the nearest provider.
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => ChangeNotifierProvider(
-      create: (_) => AuthViewModel(),
-      child: const _AuthBottomSheet(),
-    ),
+    builder: (_) => const _AuthBottomSheet(),
   );
 }
 
