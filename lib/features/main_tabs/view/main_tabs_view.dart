@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/localization/l10n.dart';
@@ -14,7 +13,6 @@ import 'package:visit_app/features/destination_detail/view/destination_detail_vi
 import 'package:visit_app/features/ai_trip/view/ai_trip_view.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/auth/view/reset_password_screen.dart';
-import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/essentials/view/essentials_view.dart';
 import 'package:visit_app/features/favorites/view/favorites_view.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
@@ -317,21 +315,6 @@ class _MainTabsViewState extends State<MainTabsView>
               end: 16,
               bottom: 16,
               child: SafeArea(child: const MyTripFab()),
-            ),
-          if (kDebugMode)
-            PositionedDirectional(
-              start: 16,
-              bottom: 16,
-              child: SafeArea(
-                child: FloatingActionButton(
-                  heroTag: 'debugRecovery',
-                  backgroundColor: Colors.deepOrange,
-                  onPressed: () => context
-                      .read<AuthViewModel>()
-                      .debugTriggerPasswordRecovery(),
-                  child: const Icon(Icons.bug_report),
-                ),
-              ),
             ),
         ],
       ),

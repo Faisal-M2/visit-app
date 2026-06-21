@@ -173,7 +173,7 @@ class AuthService {
     await _supabaseService.requireClient().auth.resetPasswordForEmail(
       email.trim(),
       redirectTo: kIsWeb
-          ? 'http://localhost:5000/reset-password'
+          ? 'https://visitapp.sa/reset-password'
           : 'visitapp://reset-password',
     );
   }

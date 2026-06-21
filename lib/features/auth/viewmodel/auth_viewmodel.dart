@@ -103,24 +103,6 @@ class AuthViewModel extends BaseViewModel {
     }
   }
 
-  // ── ADD this method, near the other public methods (e.g. after
-  //    consumePendingNavEvent, or near resetPassword/updatePassword) ──
-
-  /// Test-only: simulates a password-recovery auth event without
-  /// needing a real Supabase email (useful given the free-tier email
-  /// rate limit). Exercises the same pending-event + stream path the
-  /// real AuthChangeEvent.passwordRecovery listener uses, so it tests
-  /// the navigation chain faithfully. Does NOT fake a session — if
-  /// updatePassword() is called afterward, it acts on whatever session
-  /// (if any) is already active. Guard call sites with kDebugMode;
-  /// never call this from production code paths.
-  @visibleForTesting
-  void debugTriggerPasswordRecovery() {
-    _pendingNavEvent = AuthNavEvent.passwordRecovery;
-    _navigationController.add(AuthNavEvent.passwordRecovery);
-    notifyListeners();
-  }
-
   void setForgotPasswordError(String message) {
     setError(message);
   }
