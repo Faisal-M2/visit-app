@@ -7,7 +7,7 @@ import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
 
-import '../utils/PasswordRules.dart';
+import '../utils/password_rules.dart';
 
 /// Shows a modal bottom sheet with sign-in / sign-up tabs.
 /// Returns `true` if the user successfully authenticated.
