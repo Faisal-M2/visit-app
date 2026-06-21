@@ -52,10 +52,9 @@ class AuthService {
       data: data.isEmpty ? null : data,
     );
 
-    // Supabase doesn't return an explicit error when signing up with an
-    // email that already has a (already  there (confirmed)) account so ,this is intentional
-    // (email-enumeration protection) the tell is an empty `identities`
-
+    // Supabase does NOT raise an error when signing up with an email that
+    // already has a confirmed account — that's intentional (email-enumeration
+    // protection). The tell is an empty `identities` list on the returned user.
     final identities = response.user?.identities;
     if (response.user != null && (identities == null || identities.isEmpty)) {
       throw const AuthException(

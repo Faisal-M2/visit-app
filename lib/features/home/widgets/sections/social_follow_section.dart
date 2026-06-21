@@ -168,7 +168,7 @@ class _SocialColumn extends StatelessWidget {
     );
   }
 
-    FaIconData _brandIcon(String id) {
+  FaIconData _brandIcon(String id) {
     switch (id) {
       case 'instagram':
         return FontAwesomeIcons.instagram;
