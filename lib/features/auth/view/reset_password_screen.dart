@@ -181,21 +181,21 @@ class _ResetPasswordView extends StatelessWidget {
                   ),
                   child: viewModel.isLoading
                       ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : Text(
-                    context.t('auth.updatePassword'),
-                    style: TextStyle(
-                      fontFamily: fontFamily,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                          context.t('auth.updatePassword'),
+                          style: TextStyle(
+                            fontFamily: fontFamily,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -213,8 +213,9 @@ class _ResetPasswordView extends StatelessWidget {
     );
 
     if (success && context.mounted) {
-      // Navigate away — adjust route to fit your router setup
-      Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+      // No named routes in this app — pop the reset screen and return to the
+      // app root (the user now has an active recovery session).
+      Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 }

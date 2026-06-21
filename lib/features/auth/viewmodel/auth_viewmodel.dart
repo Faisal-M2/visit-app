@@ -7,6 +7,7 @@ import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 
 enum AuthMode { signIn, signUp }
+
 enum AuthNavEvent { passwordRecovery }
 
 class AuthViewModel extends BaseViewModel {
@@ -65,18 +66,18 @@ class AuthViewModel extends BaseViewModel {
   /// Subscribe to Supabase auth state changes so every widget watching
   /// this ViewModel rebuilds automatically on sign-in / sign-out.
   /// Added a stream that emits when password recovery is detected
-   void _subscribeToAuthChanges() {
-      try {
-        _authSub = _authService.authStateChanges.listen((data) {
-          if (data.event == AuthChangeEvent.passwordRecovery) {
-            _navigationController.add(AuthNavEvent.passwordRecovery);
-          }
-          notifyListeners();
-        });
-      } catch (_) {
-        // Supabase not yet initialised (e.g. in tests) — skip.
-      }
-   }
+  void _subscribeToAuthChanges() {
+    try {
+      _authSub = _authService.authStateChanges.listen((data) {
+        if (data.event == AuthChangeEvent.passwordRecovery) {
+          _navigationController.add(AuthNavEvent.passwordRecovery);
+        }
+        notifyListeners();
+      });
+    } catch (_) {
+      // Supabase not yet initialised (e.g. in tests) — skip.
+    }
+  }
 
   @override
   void dispose() {
@@ -95,6 +96,7 @@ class AuthViewModel extends BaseViewModel {
     _obscurePassword = !_obscurePassword;
     notifyListeners();
   }
+
   void toggleConfirmedPasswordVisibility() {
     _obscureConfirmedPassword = !_obscureConfirmedPassword;
     notifyListeners();
