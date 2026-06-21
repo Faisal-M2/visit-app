@@ -185,6 +185,13 @@ class AuthService {
   Future<void> sendPasswordResetEmail(String email) async {
     await _supabaseService.requireClient().auth.resetPasswordForEmail(
       email.trim(),
+      redirectTo: 'visitapp://reset-password',
+    );
+  }
+
+  Future<void> updatePassword(String newPassword) async {
+    await _supabaseService.requireClient().auth.updateUser(
+      UserAttributes(password: newPassword),
     );
   }
 
