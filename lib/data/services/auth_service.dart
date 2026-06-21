@@ -53,7 +53,7 @@ class AuthService {
     );
 
     // Supabase doesn't return an explicit error when signing up with an
-    // email that already has a CONFIRMED account so ,this is intentional
+    // email that already has a (already  there (confirmed)) account so ,this is intentional
     // (email-enumeration protection) the tell is an empty `identities`
 
     final identities = response.user?.identities;
