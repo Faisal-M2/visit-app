@@ -5,8 +5,9 @@ import 'package:visit_app/core/localization/l10n.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
 import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
-import '../utils/PasswordRules.dart';
-import 'auth_screen.dart';
+import 'package:visit_app/features/auth/view/auth_screen.dart';
+import 'package:visit_app/features/main_tabs/view/main_tabs_view.dart';
+import '../utils/password_rules.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -231,12 +232,35 @@ class _ResetPasswordView extends StatelessWidget {
     }
   }
 
-  void _returnToAuth(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
+  /// Leaves the recovery flow and returns to sign-in. Always signs out
+  /// first — covers both the success path (new password set, want a
+  /// fresh sign-in to confirm it) and the back-button/dismiss path
+  /// (user abandoned the flow partway through, but Supabase already
+  /// established a "recovery" session from the link tap; leaving that
+  /// active would let the SDK keep treating the session as in-recovery,
+  /// the same inconsistent state the success path had to clear).
+  Future<void> _returnToAuth(BuildContext context) async {
+    final viewModel = context.read<AuthViewModel>();
+    final navigator = Navigator.of(context);
+
+    await viewModel.signOutFromRecovery();
+
+    if (!context.mounted) return;
+    await navigator.pushAndRemoveUntil(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => const MainTabsView(),
+        transitionDuration: const Duration(milliseconds: 400),
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+          (_) => false,
+    );
+
+    if (!context.mounted) return;
+    navigator.push(
       MaterialPageRoute(
         builder: (_) => const AuthScreen(autoOpenForm: true),
       ),
-          (_) => false,
     );
   }
 }
