@@ -124,8 +124,32 @@ enum MapPlaceCategory {
   final String key;
 
   static MapPlaceCategory fromKey(String? key) {
+    if (key == null) return MapPlaceCategory.other;
+    final normalized = key.toLowerCase().trim();
+
+    switch (normalized) {
+      case 'cafe':
+      case 'café':
+      case 'مقهى':
+        return MapPlaceCategory.cafe;
+      case 'restaurant':
+      case 'مطعم':
+        return MapPlaceCategory.restaurant;
+      case 'hotel':
+      case 'فندق':
+        return MapPlaceCategory.hotel;
+      case 'event':
+      case 'فعالية':
+      case 'entertainment':
+      case 'ترفيه':
+        return MapPlaceCategory.event;
+      case 'attraction':
+      case 'معلم':
+        return MapPlaceCategory.attraction;
+    }
+
     return MapPlaceCategory.values.firstWhere(
-      (category) => category.key == key,
+      (category) => category.key == normalized,
       orElse: () => MapPlaceCategory.other,
     );
   }
