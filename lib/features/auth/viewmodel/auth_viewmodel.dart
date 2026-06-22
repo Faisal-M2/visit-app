@@ -7,6 +7,7 @@ import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 
 enum AuthMode { signIn, signUp }
+
 enum AuthNavEvent { passwordRecovery }
 
 class AuthViewModel extends BaseViewModel {
@@ -124,6 +125,7 @@ class AuthViewModel extends BaseViewModel {
     _obscurePassword = !_obscurePassword;
     notifyListeners();
   }
+
   void toggleConfirmedPasswordVisibility() {
     _obscureConfirmedPassword = !_obscureConfirmedPassword;
     notifyListeners();

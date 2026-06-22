@@ -57,7 +57,7 @@ class _ResetPasswordView extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-      if (!didPop) _returnToAuth(context);
+        if (!didPop) _returnToAuth(context);
       },
       child: Scaffold(
         backgroundColor: AppColors.surface,
@@ -193,21 +193,21 @@ class _ResetPasswordView extends StatelessWidget {
                     ),
                     child: viewModel.isLoading
                         ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : Text(
-                      context.t('auth.updatePassword'),
-                      style: TextStyle(
-                        fontFamily: fontFamily,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                            context.t('auth.updatePassword'),
+                            style: TextStyle(
+                              fontFamily: fontFamily,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                   ),
                 ],
               ),
@@ -253,14 +253,12 @@ class _ResetPasswordView extends StatelessWidget {
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
-          (_) => false,
+      (_) => false,
     );
 
     if (!context.mounted) return;
     navigator.push(
-      MaterialPageRoute(
-        builder: (_) => const AuthScreen(autoOpenForm: true),
-      ),
+      MaterialPageRoute(builder: (_) => const AuthScreen(autoOpenForm: true)),
     );
   }
 }

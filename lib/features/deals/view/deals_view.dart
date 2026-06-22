@@ -97,10 +97,8 @@ class _DealCard extends StatelessWidget {
   void _openBooking(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => DestinationDetailView(
-          destination: destination,
-          copy: copy,
-        ),
+        builder: (_) =>
+            DestinationDetailView(destination: destination, copy: copy),
       ),
     );
   }

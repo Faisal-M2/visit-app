@@ -35,9 +35,7 @@ class TripMapView extends StatelessWidget {
     final stops = trip.selectedPlaces
         .where((p) => p.latitude != 0 && p.longitude != 0)
         .toList();
-    final points = stops
-        .map((p) => LatLng(p.latitude, p.longitude))
-        .toList();
+    final points = stops.map((p) => LatLng(p.latitude, p.longitude)).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -74,7 +72,9 @@ class TripMapView extends StatelessWidget {
                             polylines: [
                               Polyline(
                                 points: points,
-                                color: AppColors.fuchsia.withValues(alpha: 0.85),
+                                color: AppColors.fuchsia.withValues(
+                                  alpha: 0.85,
+                                ),
                                 strokeWidth: 4,
                               ),
                             ],
@@ -226,9 +226,7 @@ class _GoogleMapsButton extends StatelessWidget {
 
   /// Builds a Google Maps directions URL with the stops as ordered waypoints.
   Uri _directionsUri() {
-    final coords = stops
-        .map((p) => '${p.latitude},${p.longitude}')
-        .toList();
+    final coords = stops.map((p) => '${p.latitude},${p.longitude}').toList();
     if (coords.length == 1) {
       return Uri.https('www.google.com', '/maps/dir/', {
         'api': '1',

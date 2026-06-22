@@ -32,12 +32,12 @@ class AuthScreen extends StatefulWidget {
   final bool autoOpenForm;
 
   static Future<bool?> push(
-      BuildContext context, {
-        String? headline,
-        String? subheadline,
-        bool isRequired = false,
-        bool autoOpenForm = false,
-      }) {
+    BuildContext context, {
+    String? headline,
+    String? subheadline,
+    bool isRequired = false,
+    bool autoOpenForm = false,
+  }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => AuthScreen(
@@ -128,7 +128,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: 8, top: 4),
                     child: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                      ),
                       onPressed: () => _close(context),
                     ),
                   ),
@@ -171,7 +174,9 @@ class _AuthScreenState extends State<AuthScreen> {
                           onPressed: () => _close(context),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+                            side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.5),
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 17),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),

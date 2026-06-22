@@ -184,10 +184,12 @@ class _AuthFormSheetState extends State<AuthFormSheet>
                     icon: Icons.email_outlined,
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty)
+                      if (v == null || v.trim().isEmpty) {
                         return context.t('auth.emailRequired');
-                      if (!v.contains('@'))
+                      }
+                      if (!v.contains('@')) {
                         return context.t('auth.emailInvalid');
+                      }
                       return null;
                     },
                   ),
@@ -208,8 +210,9 @@ class _AuthFormSheetState extends State<AuthFormSheet>
                       onPressed: viewModel.togglePasswordVisibility,
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty)
+                      if (v == null || v.isEmpty) {
                         return context.t('auth.passwordRequired');
+                      }
                       if (viewModel.mode == AuthMode.signUp) {
                         final failureKey = PasswordRules.firstFailure(
                           v,

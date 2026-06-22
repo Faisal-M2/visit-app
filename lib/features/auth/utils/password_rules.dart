@@ -11,11 +11,20 @@ class PasswordRules {
   /// breached-password check (which would need a network call and is
   /// out of scope for a pure client-side validator).
   static const Set<String> _commonPasswords = {
-    'password', 'password1', 'password123', '123456'
-    '12345678', '123456789', '1234567890',
-    'qwerty123', 'qwertyuiop',
-    'letmein', 'welcome1', 'iloveyou',
-    'admin123', 'abc12345',
+    'password',
+    'password1',
+    'password123',
+    '123456',
+    '12345678',
+    '123456789',
+    '1234567890',
+    'qwerty123',
+    'qwertyuiop',
+    'letmein',
+    'welcome1',
+    'iloveyou',
+    'admin123',
+    'abc12345',
   };
 
   /// Returns a translation key describing the first failed rule, or
