@@ -7,7 +7,6 @@ import 'package:visit_app/core/base/base_view_model.dart';
 import 'package:visit_app/data/services/auth_service.dart';
 
 enum AuthMode { signIn, signUp }
-
 enum AuthNavEvent { passwordRecovery }
 
 class AuthViewModel extends BaseViewModel {
@@ -19,8 +18,31 @@ class AuthViewModel extends BaseViewModel {
   final AuthService _authService;
   StreamSubscription<dynamic>? _authSub;
 
+  /// Holds the most recent unconsumed nav event. Exists because the
+  /// password-recovery event can fire while SplashView is still on
+  /// screen — i.e. before MainTabsView exists to subscribe to
+  /// [navigationStream]. A plain broadcast stream has no listeners at
+  /// that moment, so the event would otherwise be emitted and lost.
+  /// MainTabsView calls [consumePendingNavEvent] once, right after it
+  /// subscribes, to recover from that race.
+  AuthNavEvent? _pendingNavEvent;
+
   final _navigationController = StreamController<AuthNavEvent>.broadcast();
+
+  /// Live stream of nav intents for listeners that are already
+  /// subscribed when the event fires (the normal case: app already
+  /// running, link tapped from background/terminated state after
+  /// MainTabsView has mounted).
   Stream<AuthNavEvent> get navigationStream => _navigationController.stream;
+
+  /// One-shot read of a nav event that fired before anyone was
+  /// listening. Returns null if there's nothing pending. Clears the
+  /// value on read so it's only ever acted on once.
+  AuthNavEvent? consumePendingNavEvent() {
+    final event = _pendingNavEvent;
+    _pendingNavEvent = null;
+    return event;
+  }
 
   AuthMode _mode = AuthMode.signIn;
   String? _successMessage;
@@ -52,7 +74,6 @@ class AuthViewModel extends BaseViewModel {
   }
 
   String? get currentUserEmail => _authService.currentUser?.email;
-
   String? get currentUserId => _authService.currentUser?.id;
 
   String get currentUserDisplayName {
@@ -70,6 +91,10 @@ class AuthViewModel extends BaseViewModel {
     try {
       _authSub = _authService.authStateChanges.listen((data) {
         if (data.event == AuthChangeEvent.passwordRecovery) {
+          // Store it for late subscribers AND emit it live, so
+          // whichever path is listening (or listens shortly after)
+          // picks it up. See _pendingNavEvent doc comment above.
+          _pendingNavEvent = AuthNavEvent.passwordRecovery;
           _navigationController.add(AuthNavEvent.passwordRecovery);
         }
         notifyListeners();
@@ -77,6 +102,10 @@ class AuthViewModel extends BaseViewModel {
     } catch (_) {
       // Supabase not yet initialised (e.g. in tests) — skip.
     }
+  }
+
+  void setForgotPasswordError(String message) {
+    setError(message);
   }
 
   @override
@@ -220,6 +249,22 @@ class AuthViewModel extends BaseViewModel {
     }
   }
 
+  /// Signs out if there's an active session, clears any pending
+  /// recovery nav state, and swallows errors — safe to call from both
+  /// the post-success path and the back-button/abandon path, even if
+  /// already signed out (e.g. updatePassword's own sign-out already ran).
+  Future<void> signOutFromRecovery() async {
+    _pendingNavEvent = null;
+    if (isAuthenticated) {
+      try {
+        await _authService.signOut();
+      } catch (_) {
+        // Already signed out or sign-out failed — nothing more useful
+        // to do here; navigation should proceed regardless.
+      }
+    }
+  }
+
   Future<bool> resetPassword(String email) async {
     if (isLoading) return false;
     setLoading();
@@ -239,6 +284,14 @@ class AuthViewModel extends BaseViewModel {
     setLoading();
     try {
       await _authService.updatePassword(newPassword);
+      // Sign out immediately after a successful recovery-flow password
+      // update. This clears the "in recovery" session Supabase
+      // established from the reset link, so there's nothing left for
+      // the SDK to re-emit passwordRecovery against, and the user signs
+      // back in fresh with their new password — confirming it actually
+      // works, rather than silently continuing on the old session.
+      await signOutFromRecovery();
+      _pendingNavEvent = null;
       _successMessage = tr('auth.passwordUpdateSuccess');
       setSuccess();
       return true;
@@ -273,6 +326,10 @@ class AuthViewModel extends BaseViewModel {
     if (msg.contains('email already registered') ||
         msg.contains('user_already_exists')) {
       return tr('auth.emailExists');
+    }
+    if (msg.contains('same_password') ||
+        msg.contains('should be different from the old password')) {
+      return tr('auth.passwordSameAsOld');
     }
     if (msg.contains('password should be at least')) {
       return tr('auth.passwordMin');

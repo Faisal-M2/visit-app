@@ -5,7 +5,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:visit_app/core/theme/app_theme.dart';
 import 'package:visit_app/core/theme/app_typography.dart';
-import 'package:visit_app/features/auth/view/reset_password_screen.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/favorites/viewmodel/favorites_viewmodel.dart';
 import 'package:visit_app/features/home/viewmodel/home_viewmodel.dart';
@@ -17,6 +16,7 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
+import 'features/auth/view/reset_password_screen.dart';
 
 class VisitSharqiaApp extends StatelessWidget {
   const VisitSharqiaApp({super.key});

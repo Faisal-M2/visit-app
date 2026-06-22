@@ -7,17 +7,22 @@ import 'package:visit_app/core/widgets/visit_text_field.dart';
 import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/auth/widgets/social_auth_widgets.dart';
 
+import '../utils/password_rules.dart';
+
 /// Shows a modal bottom sheet with sign-in / sign-up tabs.
 /// Returns `true` if the user successfully authenticated.
 Future<bool?> showAuthBottomSheet(BuildContext context) {
+  // No local ChangeNotifierProvider — AuthViewModel is already
+  // registered globally in app.dart. Creating a second instance here
+  // disconnects this sheet from the one true AuthViewModel that the
+  // rest of the app (notably MainTabsView's password-recovery
+  // listener) reads from, via context.watch/context.read resolving up
+  // the widget tree to the nearest provider.
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => ChangeNotifierProvider(
-      create: (_) => AuthViewModel(),
-      child: const _AuthBottomSheet(),
-    ),
+    builder: (_) => const _AuthBottomSheet(),
   );
 }
 
@@ -148,8 +153,12 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet>
                 if (v == null || v.isEmpty) {
                   return context.t('auth.passwordRequired');
                 }
-                if (viewModel.mode == AuthMode.signUp && v.length < 6) {
-                  return context.t('auth.passwordMin');
+                if (viewModel.mode == AuthMode.signUp) {
+                  final failureKey = PasswordRules.firstFailure(
+                    v,
+                    email: _emailController.text.trim(),
+                  );
+                  if (failureKey != null) return context.t(failureKey);
                 }
                 return null;
               },
