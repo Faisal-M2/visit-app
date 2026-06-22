@@ -1986,5 +1986,54 @@
     "offersEmpty": "No offers available at the moment. Check back soon!",
     "simulateCard": "Simulate Active Card",
     "logoText": "VISIT SHARQIA"
+  },
+  "gamification": {
+    "title": "Missions & Rewards",
+    "pointsBalance": "Your Points",
+    "pts": "pts",
+    "tabChallenges": "Challenges",
+    "tabRewards": "Rewards",
+    "tabAchievements": "Achievements",
+    "missionCompleteCta": "Complete Mission",
+    "missionCompleted": "MISSION COMPLETED",
+    "rewardRedeemCta": "Redeem",
+    "rewardLocked": "Locked",
+    "missions": {
+      "m1_title": "Save 1 place to favorites",
+      "m1_desc": "Find a place you like and tap the heart icon.",
+      "m2_title": "Save 3 places to favorites",
+      "m2_desc": "Save at least 3 places to your favorites.",
+      "m3_title": "Save 10 places to favorites",
+      "m3_desc": "Become a super fan by saving 10 places.",
+      "m4_title": "Add 1 place to your trip",
+      "m4_desc": "Start planning by adding a place to a trip.",
+      "m5_title": "Add 5 places to your trip",
+      "m5_desc": "Build a full itinerary with 5 places."
+    },
+    "rewards": {
+      "r1_title": "5% Discount",
+      "r1_desc": "Use this on your next booking.",
+      "r2_title": "10% Discount",
+      "r2_desc": "Save 10% on events or bookings.",
+      "r3_title": "Free Event Ticket",
+      "r3_desc": "Get a free ticket to a local event.",
+      "r4_title": "Free Coffee",
+      "r4_desc": "Enjoy a free coffee at our partner cafes.",
+      "r5_title": "VIP Museum Pass",
+      "r5_desc": "Skip the line and enter for free."
+    },
+    "achievements": {
+      "a1_title": "Explorer",
+      "a2_title": "Favorite Hunter",
+      "a3_title": "Trip Planner",
+      "a4_title": "Super Fan"
+    },
+    "close": "Close",
+    "unlocked": "Unlocked!",
+    "achievementUnlockedDesc": "You've earned a new badge. Keep exploring to collect more!",
+    "yourPoints": "My Points",
+    "redeemBtn": "Redeem",
+    "newAchievement": "NEW ACHIEVEMENT",
+    "awesome": "AWESOME!"
   }
 }

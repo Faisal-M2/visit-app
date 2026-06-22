@@ -32,8 +32,10 @@ class FavoritesService {
   Future<void> _migrateLegacyKeys() async {
     final box = _box;
     if (box == null) return;
-    final legacy =
-        box.keys.cast<String>().where((k) => !k.contains(_sep)).toList();
+    final legacy = box.keys
+        .cast<String>()
+        .where((k) => !k.contains(_sep))
+        .toList();
     for (final id in legacy) {
       await box.delete(id);
       await add(destinationType, id);

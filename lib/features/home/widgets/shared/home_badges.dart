@@ -148,7 +148,35 @@ class DateRangeBadge extends StatelessWidget {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final dateTo = context.t('home.dateTo');
     final dates = _parseDateRange(label, dateTo);
-    if (dates == null) return HomeBadge(label: label);
+
+    if (dates == null) {
+      return ClipPath(
+        clipper: const _CrenellatedBadgeClipper(),
+        child: Container(
+          width: 124,
+          height: 48,
+          color: AppColors.fuchsia,
+          padding: const EdgeInsetsDirectional.only(
+            top: 9,
+            start: 8,
+            end: 8,
+            bottom: 2,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      );
+    }
 
     return ClipPath(
       clipper: const _CrenellatedBadgeClipper(),
@@ -201,20 +229,64 @@ class DateRangeBadge extends StatelessWidget {
   }
 
   _DateRange? _parseDateRange(String value, String localizedSeparator) {
-    final match = RegExp(
-      r'^\s*(\d{1,2})\s+(.+?)\s+(?:to|' +
-          RegExp.escape(localizedSeparator) +
-          r')\s+(\d{1,2})\s+(.+?)\s*$',
-      caseSensitive: false,
-    ).firstMatch(value);
-    if (match == null) return null;
-
-    return _DateRange(
-      startDay: match.group(1)!,
-      startMonth: match.group(2)!,
-      endDay: match.group(3)!,
-      endMonth: match.group(4)!,
+    // Strip RTL/LTR control characters
+    final cleanValue = value.replaceAll(
+      RegExp(r'[\u200E\u200F\u061C\u202A-\u202E]'),
+      '',
     );
+
+    // 1. Try format: "28 May to 31 May" or "28 May to 31 May 2026"
+    final matchTo = RegExp(
+      r'^\s*(\d{1,2})\s+([^\s\d]+(?:\s+[^\s\d]+)?)(?:\s+\d{4})?\s+(?:to|-|' +
+          RegExp.escape(localizedSeparator) +
+          r')\s+(\d{1,2})\s+([^\s\d]+(?:\s+[^\s\d]+)?)(?:\s+\d{4})?\s*$',
+      caseSensitive: false,
+    ).firstMatch(cleanValue);
+
+    if (matchTo != null) {
+      return _DateRange(
+        startDay: matchTo.group(1)!,
+        startMonth: matchTo.group(2)!,
+        endDay: matchTo.group(3)!,
+        endMonth: matchTo.group(4)!,
+      );
+    }
+
+    // 2. Try format: "1 - 14 June" or "1 - 14 June 2026"
+    final matchDash = RegExp(
+      r'^\s*(\d{1,2})\s*(?:to|-|' +
+          RegExp.escape(localizedSeparator) +
+          r')\s*(\d{1,2})\s+([^\s\d]+(?:\s+[^\s\d]+)?)(?:\s+\d{4})?\s*$',
+      caseSensitive: false,
+    ).firstMatch(cleanValue);
+
+    if (matchDash != null) {
+      return _DateRange(
+        startDay: matchDash.group(1)!,
+        startMonth: matchDash.group(3)!,
+        endDay: matchDash.group(2)!,
+        endMonth: matchDash.group(3)!,
+      );
+    }
+
+    // 3. Try format: "12 June" or "12 June 2026"
+    final matchSingle = RegExp(
+      r'^\s*(\d{1,2})\s+([^\s\d]+(?:\s+[^\s\d]+)?)(?:\s+\d{4})?\s*$',
+      caseSensitive: false,
+    ).firstMatch(cleanValue);
+
+    if (matchSingle != null) {
+      final day = matchSingle.group(1)!;
+      final month = matchSingle.group(2)!;
+      return _DateRange(
+        startDay: day,
+        startMonth: month,
+        endDay: day,
+        endMonth: month,
+      );
+    }
+
+    return null;
   }
 }
 

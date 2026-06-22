@@ -48,9 +48,7 @@ class QuickAccessSection extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: selected
-                              ? AppColors.gold
-                              : Colors.transparent,
+                          color: selected ? AppColors.gold : Colors.transparent,
                           width: 2.5,
                         ),
                       ),

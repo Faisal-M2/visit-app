@@ -12,26 +12,26 @@ class BrandPatternDivider extends StatelessWidget {
     required String asset,
     required double height,
     this.color,
-  })  : _asset = asset,
-        _height = height;
+  }) : _asset = asset,
+       _height = height;
 
   factory BrandPatternDivider.teal({Color? color}) => BrandPatternDivider._(
-        asset: 'assets/images/patterns/path2.svg',
-        height: 62,
-        color: color,
-      );
+    asset: 'assets/images/patterns/path2.svg',
+    height: 62,
+    color: color,
+  );
 
   factory BrandPatternDivider.band({Color? color}) => BrandPatternDivider._(
-        asset: 'assets/images/patterns/path8.svg',
-        height: 69,
-        color: color,
-      );
+    asset: 'assets/images/patterns/path8.svg',
+    height: 69,
+    color: color,
+  );
 
   factory BrandPatternDivider.full({Color? color}) => BrandPatternDivider._(
-        asset: 'assets/images/patterns/path3.svg',
-        height: 69,
-        color: color,
-      );
+    asset: 'assets/images/patterns/path3.svg',
+    height: 69,
+    color: color,
+  );
 
   final String _asset;
   final double _height;

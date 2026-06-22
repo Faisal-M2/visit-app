@@ -36,6 +36,7 @@ class VisitContentService {
 
       final List<Destination> destinations = response
           .map((json) => Destination.fromJson(Map<String, dynamic>.from(json)))
+          .where((d) => !_isExcludedDestination(d))
           .toList();
 
       final hydratedDestinations = await _applyOpeningHoursFallback(
@@ -106,27 +107,30 @@ class VisitContentService {
       // Combine data
       final mobileHoursMap = await _getMobileOpeningHoursBySlug(locale);
 
-      final List<Destination> destinations = destResponse.map((json) {
-        final destId = json['id'] as String;
-        final trans = transMap[destId] ?? {};
-        final slug = json['slug'] as String? ?? '';
-        return Destination.fromJson({
-          'id': json['id'],
-          'slug': slug,
-          'category': _categoryForType(json['destination_type'] as String?),
-          'title': trans['title'],
-          'subtitle': trans['subtitle'],
-          'summary': trans['summary'],
-          'description': trans['description'],
-          'image_url': mediaMap[destId],
-          'price_from': json['price_from'],
-          'currency_code': json['currency_code'],
-          'rating': json['rating'],
-          'booking_url': json['booking_url'],
-          'website_url': json['website_url'],
-          'opening_hours': mobileHoursMap[slug],
-        });
-      }).toList();
+      final List<Destination> destinations = destResponse
+          .map((json) {
+            final destId = json['id'] as String;
+            final trans = transMap[destId] ?? {};
+            final slug = json['slug'] as String? ?? '';
+            return Destination.fromJson({
+              'id': json['id'],
+              'slug': slug,
+              'category': _categoryForType(json['destination_type'] as String?),
+              'title': trans['title'],
+              'subtitle': trans['subtitle'],
+              'summary': trans['summary'],
+              'description': trans['description'],
+              'image_url': mediaMap[destId],
+              'price_from': json['price_from'],
+              'currency_code': json['currency_code'],
+              'rating': json['rating'],
+              'booking_url': json['booking_url'],
+              'website_url': json['website_url'],
+              'opening_hours': mobileHoursMap[slug],
+            });
+          })
+          .where((d) => !_isExcludedDestination(d))
+          .toList();
 
       await _cache.saveList(
         _localizedKey(_destinationsCacheKey, locale),
@@ -153,7 +157,11 @@ class VisitContentService {
           .eq('locale', locale)
           .maybeSingle();
       if (row != null) {
-        return Destination.fromJson(Map<String, dynamic>.from(row));
+        final destination = Destination.fromJson(
+          Map<String, dynamic>.from(row),
+        );
+        if (_isExcludedDestination(destination)) return null;
+        return destination;
       }
     } catch (_) {
       // Fall through to the normalized base-table lookup.
@@ -197,7 +205,7 @@ class VisitContentService {
       }
 
       final translation = trans ?? const <String, dynamic>{};
-      return Destination.fromJson({
+      final destination = Destination.fromJson({
         'id': dest['id'],
         'slug': dest['slug'],
         'category': _categoryForType(dest['destination_type'] as String?),
@@ -212,6 +220,8 @@ class VisitContentService {
         'booking_url': dest['booking_url'],
         'website_url': dest['website_url'],
       });
+      if (_isExcludedDestination(destination)) return null;
+      return destination;
     } catch (_) {
       return null;
     }
@@ -223,6 +233,7 @@ class VisitContentService {
     final destinations = cached
         .whereType<Map>()
         .map((json) => Destination.fromJson(Map<String, dynamic>.from(json)))
+        .where((d) => !_isExcludedDestination(d))
         .toList();
 
     if (destinations.any(
@@ -232,6 +243,17 @@ class VisitContentService {
     }
 
     return destinations;
+  }
+
+  bool _isExcludedDestination(Destination d) {
+    // Al Ahsa Oasis is a region/area, not a specific destination
+    final slug = d.slug.toLowerCase();
+    final title = d.title.toLowerCase();
+    return slug == 'al-ahsa-oasis' ||
+        slug == 'ahsa-oasis' ||
+        slug == 'oasis-al-ahsa' ||
+        title == 'al ahsa oasis' ||
+        title == 'واحة الأحساء';
   }
 
   Future<List<DiscoverItem>> getDiscoverItems({String locale = 'en'}) async {

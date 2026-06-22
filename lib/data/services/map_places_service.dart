@@ -25,13 +25,23 @@ class MapPlacesService {
   /// Falls back to the cache when the network call fails.
   Future<List<MapPlace>> getPlaces({String locale = 'en'}) async {
     try {
-      final response =
+      var response =
           await _supabaseService
                   .requireClient()
                   .from('mobile_map_places')
                   .select(_columns)
                   .eq('locale', locale)
               as List;
+
+      if (response.isEmpty && locale != 'en') {
+        response =
+            await _supabaseService
+                    .requireClient()
+                    .from('mobile_map_places')
+                    .select(_columns)
+                    .eq('locale', 'en')
+                as List;
+      }
 
       final places = response
           .map((json) => MapPlace.fromJson(Map<String, dynamic>.from(json)))

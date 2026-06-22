@@ -92,7 +92,10 @@ class _SearchViewState extends State<SearchView> {
                       const Divider(color: AppColors.border, height: 1),
                   itemBuilder: (context, index) {
                     final destination = results[index];
-                    return _SearchResultTile(destination: destination, copy: copy);
+                    return _SearchResultTile(
+                      destination: destination,
+                      copy: copy,
+                    );
                   },
                 ),
         );

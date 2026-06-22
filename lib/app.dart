@@ -17,6 +17,8 @@ import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.da
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
 import 'features/auth/view/reset_password_screen.dart';
+import 'package:visit_app/features/gamification/viewmodel/gamification_viewmodel.dart';
+import 'package:visit_app/features/gamification/widgets/gamification_global_listener.dart';
 
 class VisitSharqiaApp extends StatelessWidget {
   const VisitSharqiaApp({super.key});
@@ -32,6 +34,7 @@ class VisitSharqiaApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => GamificationViewModel()),
         ChangeNotifierProvider(
           create: (_) => MainTabsViewModel(initialLocale: locale),
         ),
@@ -73,11 +76,16 @@ class VisitSharqiaApp extends StatelessWidget {
           if (child == null) return const SizedBox.shrink();
           final mediaQuery = MediaQuery.of(context);
           // Wraps the app so a Supabase password-recovery deep link opens the
-          // reset screen on the root navigator.
+          // reset screen on the root navigator, and the gamification listener
+          // can surface reward/achievement popups from outside the widget tree.
+          // Both share the one root navigator key (VisitSharqiaApp.navigatorKey).
           return _PasswordRecoveryListener(
-            child: MediaQuery(
-              data: mediaQuery.copyWith(textScaler: AppTypography.textScaler),
-              child: child,
+            child: GamificationGlobalListener(
+              navigatorKey: navigatorKey,
+              child: MediaQuery(
+                data: mediaQuery.copyWith(textScaler: AppTypography.textScaler),
+                child: child,
+              ),
             ),
           );
         },
