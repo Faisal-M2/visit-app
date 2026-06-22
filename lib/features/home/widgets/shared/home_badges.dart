@@ -148,7 +148,7 @@ class DateRangeBadge extends StatelessWidget {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final dateTo = context.t('home.dateTo');
     final dates = _parseDateRange(label, dateTo);
-    
+
     if (dates == null) {
       return ClipPath(
         clipper: const _CrenellatedBadgeClipper(),
@@ -230,7 +230,10 @@ class DateRangeBadge extends StatelessWidget {
 
   _DateRange? _parseDateRange(String value, String localizedSeparator) {
     // Strip RTL/LTR control characters
-    final cleanValue = value.replaceAll(RegExp(r'[\u200E\u200F\u061C\u202A-\u202E]'), '');
+    final cleanValue = value.replaceAll(
+      RegExp(r'[\u200E\u200F\u061C\u202A-\u202E]'),
+      '',
+    );
 
     // 1. Try format: "28 May to 31 May" or "28 May to 31 May 2026"
     final matchTo = RegExp(

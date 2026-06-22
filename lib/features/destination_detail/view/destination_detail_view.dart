@@ -293,7 +293,10 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
     }
 
     try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
       if (!launched && mounted) {
         messenger.showSnackBar(SnackBar(content: Text(openWebsiteError)));
       }

@@ -13,6 +13,7 @@ class AccountProfileSection extends StatelessWidget {
     super.key,
     required this.vm,
     required this.onOpenTickets,
+    required this.onOpenGamification,
     required this.onSignOut,
     required this.onDeleteAccount,
   });
@@ -21,6 +22,9 @@ class AccountProfileSection extends StatelessWidget {
 
   /// Invoked when the user taps the "My tickets" tile.
   final VoidCallback onOpenTickets;
+
+  /// Invoked when the user taps the "Missions & Rewards" tile.
+  final VoidCallback onOpenGamification;
 
   /// Invoked when the user taps the sign-out tile.
   final VoidCallback onSignOut;
@@ -116,6 +120,17 @@ class AccountProfileSection extends StatelessWidget {
                   icon: Icons.confirmation_number_outlined,
                   label: context.t('account.myTickets'),
                   onTap: onOpenTickets,
+                ),
+                const SizedBox(height: 24),
+                SectionLabel(
+                  context.t('gamification.title').toUpperCase(),
+                  style: accountSectionLabelStyle,
+                ),
+                const SizedBox(height: 12),
+                AccountTile(
+                  icon: Icons.emoji_events_outlined,
+                  label: context.t('gamification.title'),
+                  onTap: onOpenGamification,
                 ),
                 const SizedBox(height: 24),
                 SectionLabel(

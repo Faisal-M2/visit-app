@@ -8,8 +8,7 @@ class FallbackUrls {
     // ─── Khobar Season picks ─────────────────────────────────────────────
     'khobar-season-waterfront':
         'https://www.google.com/search?q=Khobar+Waterfront+Nights',
-    'khobar-season-film':
-        'https://www.ithra.com/en/events/saudi-film-festival',
+    'khobar-season-film': 'https://www.ithra.com/en/events/saudi-film-festival',
 
     // ─── Qatif Season picks ──────────────────────────────────────────────
     'qatif-heritage-nights':
@@ -18,10 +17,8 @@ class FallbackUrls {
         'https://www.google.com/search?q=Tarout+Castle+Evening+Tour',
 
     // ─── Ithra Festival picks ────────────────────────────────────────────
-    'ithra-eid-celebration':
-        'https://www.ithra.com',
-    'ithra-short-play-related':
-        'https://www.ithra.com',
+    'ithra-eid-celebration': 'https://www.ithra.com',
+    'ithra-short-play-related': 'https://www.ithra.com',
 
     // ─── Salt Al Bahar picks ─────────────────────────────────────────────
     'salt-al-bahar-weekend': 'https://saltalbahar.com/',
@@ -56,13 +53,11 @@ class FallbackUrls {
     'my-space': 'https://www.google.com/search?q=My+Space+Khobar+City+Walk',
     'heritage-village':
         'https://www.google.com/search?q=Heritage+Village+Dammam',
-    'dyno-climbing':
-        'https://www.google.com/search?q=Dyno+Climbing+Dammam',
+    'dyno-climbing': 'https://www.google.com/search?q=Dyno+Climbing+Dammam',
     'sensas': 'https://www.google.com/search?q=Sensas+Khobar',
     'jubail-waves-academy':
         'https://www.google.com/search?q=Jubail+Waves+Academy',
-    'jawhara-club':
-        'https://www.google.com/search?q=Jawhara+Club+Khobar',
+    'jawhara-club': 'https://www.google.com/search?q=Jawhara+Club+Khobar',
     'sea-trip-marassi-gulf':
         'https://www.google.com/search?q=Sea+Trip+Marassi+Gulf',
     'mangrove-eco-park':
@@ -79,8 +74,7 @@ class FallbackUrls {
     'khobar-corniche':
         'https://www.google.com/search?q=Khobar+Corniche+Waterfront',
     'ithra': 'https://www.ithra.com',
-    'half-moon-beach':
-        'https://www.google.com/search?q=Half+Moon+Beach+Khobar',
+    'half-moon-beach': 'https://www.google.com/search?q=Half+Moon+Beach+Khobar',
     'salt-al-bahar': 'https://saltalbahar.com/',
   };
 

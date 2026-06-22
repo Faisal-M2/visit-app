@@ -23,14 +23,13 @@ class TripMatchingService {
     final pool = answers.regions.isEmpty
         ? allPlaces
         : allPlaces.where((p) => answers.regions.contains(p.region)).toList();
-    final timed = pool
-        .where((p) => _passesTiming(p, answers.timing))
-        .toList();
-    final scored = timed
-        .map((p) => _Scored(p, _score(p, answers)))
-        .where((s) => s.score > 0)
-        .toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
+    final timed = pool.where((p) => _passesTiming(p, answers.timing)).toList();
+    final scored =
+        timed
+            .map((p) => _Scored(p, _score(p, answers)))
+            .where((s) => s.score > 0)
+            .toList()
+          ..sort((a, b) => b.score.compareTo(a.score));
     return scored.take(limit).map((s) => s.place).toList();
   }
 

@@ -107,27 +107,30 @@ class VisitContentService {
       // Combine data
       final mobileHoursMap = await _getMobileOpeningHoursBySlug(locale);
 
-      final List<Destination> destinations = destResponse.map((json) {
-        final destId = json['id'] as String;
-        final trans = transMap[destId] ?? {};
-        final slug = json['slug'] as String? ?? '';
-        return Destination.fromJson({
-          'id': json['id'],
-          'slug': slug,
-          'category': _categoryForType(json['destination_type'] as String?),
-          'title': trans['title'],
-          'subtitle': trans['subtitle'],
-          'summary': trans['summary'],
-          'description': trans['description'],
-          'image_url': mediaMap[destId],
-          'price_from': json['price_from'],
-          'currency_code': json['currency_code'],
-          'rating': json['rating'],
-          'booking_url': json['booking_url'],
-          'website_url': json['website_url'],
-          'opening_hours': mobileHoursMap[slug],
-        });
-      }).where((d) => !_isExcludedDestination(d)).toList();
+      final List<Destination> destinations = destResponse
+          .map((json) {
+            final destId = json['id'] as String;
+            final trans = transMap[destId] ?? {};
+            final slug = json['slug'] as String? ?? '';
+            return Destination.fromJson({
+              'id': json['id'],
+              'slug': slug,
+              'category': _categoryForType(json['destination_type'] as String?),
+              'title': trans['title'],
+              'subtitle': trans['subtitle'],
+              'summary': trans['summary'],
+              'description': trans['description'],
+              'image_url': mediaMap[destId],
+              'price_from': json['price_from'],
+              'currency_code': json['currency_code'],
+              'rating': json['rating'],
+              'booking_url': json['booking_url'],
+              'website_url': json['website_url'],
+              'opening_hours': mobileHoursMap[slug],
+            });
+          })
+          .where((d) => !_isExcludedDestination(d))
+          .toList();
 
       await _cache.saveList(
         _localizedKey(_destinationsCacheKey, locale),
@@ -154,7 +157,9 @@ class VisitContentService {
           .eq('locale', locale)
           .maybeSingle();
       if (row != null) {
-        final destination = Destination.fromJson(Map<String, dynamic>.from(row));
+        final destination = Destination.fromJson(
+          Map<String, dynamic>.from(row),
+        );
         if (_isExcludedDestination(destination)) return null;
         return destination;
       }

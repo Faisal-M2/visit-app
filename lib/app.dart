@@ -14,6 +14,11 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
+import 'package:visit_app/features/gamification/viewmodel/gamification_viewmodel.dart';
+import 'package:visit_app/features/gamification/widgets/gamification_global_listener.dart';
+
+final GlobalKey<NavigatorState> globalNavigatorKey =
+    GlobalKey<NavigatorState>();
 
 class VisitSharqiaApp extends StatelessWidget {
   const VisitSharqiaApp({super.key});
@@ -24,6 +29,7 @@ class VisitSharqiaApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => GamificationViewModel()),
         ChangeNotifierProvider(
           create: (_) => MainTabsViewModel(initialLocale: locale),
         ),
@@ -54,6 +60,7 @@ class VisitSharqiaApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => VisitCardViewModel()),
       ],
       child: MaterialApp(
+        navigatorKey: globalNavigatorKey,
         onGenerateTitle: (context) => context.tr('app.name'),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme(localeCode: locale),
@@ -63,9 +70,12 @@ class VisitSharqiaApp extends StatelessWidget {
         builder: (context, child) {
           if (child == null) return const SizedBox.shrink();
           final mediaQuery = MediaQuery.of(context);
-          return MediaQuery(
-            data: mediaQuery.copyWith(textScaler: AppTypography.textScaler),
-            child: child,
+          return GamificationGlobalListener(
+            navigatorKey: globalNavigatorKey,
+            child: MediaQuery(
+              data: mediaQuery.copyWith(textScaler: AppTypography.textScaler),
+              child: child,
+            ),
           );
         },
         home: const SplashView(),

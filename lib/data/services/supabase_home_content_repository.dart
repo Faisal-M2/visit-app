@@ -71,7 +71,9 @@ class SupabaseHomeContentRepository implements HomeContentRepository {
       bookingMode: row['booking_mode'] as String? ?? 'ticket',
       soldOut: row['sold_out'] == true,
       capacity: (row['capacity'] as num?)?.toInt(),
-      externalUrl: (row['external_url'] as String?) ?? FallbackUrls.getUrl(row['slug'] as String? ?? ''),
+      externalUrl:
+          (row['external_url'] as String?) ??
+          FallbackUrls.getUrl(row['slug'] as String? ?? ''),
       phone: row['phone'] as String?,
       address: row['address'] as String?,
       latitude: (row['latitude'] as num?)?.toDouble(),

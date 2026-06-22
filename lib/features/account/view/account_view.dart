@@ -9,6 +9,8 @@ import 'package:visit_app/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:visit_app/features/tickets/view/ticket_scanner_role_view.dart';
 import 'package:visit_app/features/tickets/view/ticket_wallet_view.dart'
     show TicketWalletView;
+import 'package:visit_app/features/gamification/view/gamification_view.dart'
+    as visit_app_gamification;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Account view
@@ -32,8 +34,17 @@ class AccountView extends StatelessWidget {
     return AccountProfileSection(
       vm: vm,
       onOpenTickets: () => _openTicketsPage(context),
+      onOpenGamification: () => _openGamificationPage(context),
       onSignOut: () => _confirmSignOut(context),
       onDeleteAccount: () => _confirmDeleteAccount(context),
+    );
+  }
+
+  void _openGamificationPage(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const visit_app_gamification.GamificationView(),
+      ),
     );
   }
 
