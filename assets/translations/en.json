@@ -506,6 +506,8 @@
     "openApp": "Could not open the app.",
     "openWebsite": "Could not open website.",
     "noWebsite": "No website available for this destination.",
+    "noWebsiteDestination": "No website is available for this destination.",
+    "noWebsiteEvent": "No website is available for this event.",
     "openLink": "Could not open {target}.",
     "missingSupabase": "Missing Supabase configuration in .env"
   },
@@ -1768,26 +1770,6 @@
         "durationLabel": "10:00 pm - 2:00 am"
       }
     ],
-    "offers": [
-      {
-        "id": "grand-hyatt",
-        "title": "Grand Hyatt",
-        "category": "Accommodation",
-        "priceLabel": "Starting from SAR 783",
-        "oldPriceLabel": "SAR 930",
-        "description": "Experience world-class luxury at Grand Hyatt, offering elegant accommodations, fine dining, and exceptional hospitality in the heart of Al Khobar.",
-        "imageUrl": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"
-      },
-      {
-        "id": "jareed-restaurant",
-        "title": "Jareed Restaurant",
-        "category": "Food",
-        "priceLabel": "Starting from SAR 160 per person",
-        "oldPriceLabel": "",
-        "description": "Where exceptional flavors meet a calm atmosphere, offering a rich dining experience inspired by local tastes in a warm and welcoming setting.",
-        "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"
-      }
-    ],
     "attractions": [
       {
         "id": "tarout-castle",
@@ -1961,5 +1943,48 @@
     "minutesAgo": "{count}m ago",
     "hoursAgo": "{count}h ago",
     "daysAgo": "{count}d ago"
+  },
+  "visitCard": {
+    "title": "Visit Card",
+    "heroTitle": "Visit Card",
+    "heroSubtitle": "Your key to exclusive benefits across Sharqia",
+    "description": "Unlock the best of the Eastern Province with the Visit Card. Get special discounts, unique experiences, and priority access to events.",
+    "benefitsTitle": "Why get the Visit Card?",
+    "benefit1Title": "Exclusive Discounts",
+    "benefit1Desc": "Save up to 45% on selected tourism experiences and bookings.",
+    "benefit2Title": "Special Offers",
+    "benefit2Desc": "Redeem unique promotions from participating local hotels, restaurants, and shops.",
+    "benefit3Title": "Priority Access",
+    "benefit3Desc": "Enjoy easier access and promotions for premium events across Sharqia.",
+    "howItWorksTitle": "How it works",
+    "step1Title": "Get your Visit Card",
+    "step1Desc": "Request your card inside the app in just one click.",
+    "step2Title": "Activate inside the app",
+    "step2Desc": "Once active, your card number and status will show on this page.",
+    "step3Title": "Browse participating offers",
+    "step3Desc": "Explore the selected deals and partners below.",
+    "step4Title": "Show or use your card",
+    "step4Desc": "Show your card at partner locations or enter your card details during booking to redeem.",
+    "status": {
+      "title": "Card Status",
+      "notIssued": "Not Active",
+      "active": "Active",
+      "expired": "Expired",
+      "waitlist": "Waiting List Joined"
+    },
+    "guestMessage": "Sign in to get or activate your Visit Card and unlock exclusive deals across Sharqia.",
+    "guestCta": "Sign in to get your card",
+    "notIssuedMessage": "Get your premium Visit Card now to access special discounts and experiences.",
+    "issueCta": "Issue my Visit Card",
+    "waitlistCta": "Join the waiting list",
+    "waitlistMessage": "Visit Card activation will be available soon.",
+    "waitlistSuccess": "You have joined the waiting list! We will notify you once card activation is available.",
+    "activeMessage": "Your Visit Card is active! Show the details below at partner locations to claim your discounts.",
+    "cardNumberLabel": "Card Number",
+    "offersTitle": "Exclusive Partner Offers",
+    "offerInstructions": "Activate your Visit Card, then show it at the partner location or use it during booking to redeem this offer.",
+    "offersEmpty": "No offers available at the moment. Check back soon!",
+    "simulateCard": "Simulate Active Card",
+    "logoText": "VISIT SHARQIA"
   }
 }

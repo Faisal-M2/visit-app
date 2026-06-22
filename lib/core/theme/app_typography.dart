@@ -5,7 +5,7 @@ class AppTypography {
   AppTypography._();
 
   static const String fontFamily = 'Arial';
-  static const String arabicFontFamily = 'Cairo';
+  static const String arabicFontFamily = 'Zain';
   static const double textScale = 1;
 
   static TextScaler get textScaler => const TextScaler.linear(textScale);

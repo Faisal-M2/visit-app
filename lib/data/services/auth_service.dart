@@ -32,7 +32,7 @@ class AuthService {
     );
   }
 
-  Future<void> signUpWithEmail({
+  Future<AuthResponse> signUpWithEmail({
     required String email,
     required String password,
     String? displayName,
@@ -46,11 +46,24 @@ class AuthService {
       if (companyName != null) 'company_name': companyName,
       if (permitNumber != null) 'permit_number': permitNumber,
     };
-    await _supabaseService.requireClient().auth.signUp(
+    final response = await _supabaseService.requireClient().auth.signUp(
       email: email.trim(),
       password: password,
       data: data.isEmpty ? null : data,
     );
+
+    // Supabase does NOT raise an error when signing up with an email that
+    // already has a confirmed account — that's intentional (email-enumeration
+    // protection). The tell is an empty `identities` list on the returned user.
+    final identities = response.user?.identities;
+    if (response.user != null && (identities == null || identities.isEmpty)) {
+      throw const AuthException(
+        'An account with this email already exists.',
+        code: 'user_already_exists',
+      );
+    }
+
+    return response;
   }
 
   /// Sign in with Google.

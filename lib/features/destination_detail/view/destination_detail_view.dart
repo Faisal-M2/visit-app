@@ -268,20 +268,39 @@ class _DestinationDetailViewState extends State<DestinationDetailView> {
   }
 
   Future<void> _launchWebsite(BuildContext context) async {
-    final url = widget.destination.websiteUrl;
+    var url = widget.destination.websiteUrl?.trim();
     if (url == null || url.isEmpty) {
+      final errorKey = widget.event != null
+          ? 'errors.noWebsiteEvent'
+          : 'errors.noWebsiteDestination';
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(context.t('errors.noWebsite'))));
+      ).showSnackBar(SnackBar(content: Text(context.t(errorKey))));
       return;
     }
+
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://$url';
+    }
+
     final uri = Uri.tryParse(url);
-    if (uri == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final openWebsiteError = context.t('errors.openWebsite');
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
+
+    if (uri == null) {
       messenger.showSnackBar(SnackBar(content: Text(openWebsiteError)));
+      return;
+    }
+
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(openWebsiteError)));
+      }
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(openWebsiteError)));
+      }
     }
   }
 

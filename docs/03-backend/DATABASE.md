@@ -60,6 +60,7 @@ always running. Two reliable alternatives:
 | `mobile_discover` (view) | Discover section |
 | `mobile_navigation` (view) | Bottom navigation |
 | `mobile_promotions` (view) | Promo banner |
+| `mobile_offers` (view) | Home "Explore offers" list + Visit Card partner deals (`VisitContentService.getOffers`) |
 | `mobile_copy` (view) | App text/copy |
 | `mobile_tickets` (view) | Ticket wallet |
 | `mobile_events` (view) | Home "What's New" / "Events for you" overlay (`SupabaseHomeContentRepository`) |
@@ -172,6 +173,14 @@ starts_at, ends_at, is_active, sort_order`. Drives `mobile_promotions`.
 **`promotion_translations`** (2) — PK `(promotion_id, locale)`; FK → `promotions` (CASCADE).
 `eyebrow, title, summary, cta_label`.
 
+**`offers`** — PK `id`; unique `slug`. Optional `event_id` FK → `events` (SET NULL).
+`offer_type` (CHECK discount|gift|freebie|bundle|other), `discount_percent, discount_amount,
+accent_color, image_url, logo_url, is_active, starts_at, ends_at, sort_order`. Drives
+`mobile_offers`. Added 2026-06-20.
+
+**`offer_translations`** — PK `(offer_id, locale)`; FK → `offers` (CASCADE).
+`title, category, description, price_label, old_price_label, redemption_terms`.
+
 ### 4.4 Mobile-specific content tables
 
 **`mobile_map_places`** (622) — PK `id`; unique `slug`. Denormalized, self-contained map
@@ -242,6 +251,7 @@ scan_status, scanned_at`. Audit trail of gate scans.
 | `mobile_discover` | mobile_discover_items + translations | `is_active = true` |
 | `mobile_navigation` | mobile_navigation_items + translations | `is_active = true` |
 | `mobile_promotions` | promotions + translations | active + within start/end window |
+| `mobile_offers` | offers + translations (+ event slug) | active + within start/end window; exposes `event_slug`; filter on `locale`, order by `sort_order` |
 | `mobile_tickets` | tickets + hero media + event image | `image_url` falls back to `events.image_url`; exposes `event_id` (2026-06-13) |
 | `mobile_events` | events + event_translations | Per-locale home event cards (+ booking_mode/capacity/external_url/phone/address/lat/long + `sold_out` via `event_is_sold_out()`); filter on `locale`, order by `sort_order` |
 
