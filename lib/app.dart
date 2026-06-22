@@ -16,6 +16,7 @@ import 'package:visit_app/features/main_tabs/viewmodel/main_tabs_viewmodel.dart'
 import 'package:visit_app/features/tickets/viewmodel/ticket_scanner_viewmodel.dart';
 import 'package:visit_app/features/tickets/viewmodel/ticket_wallet_viewmodel.dart';
 import 'package:visit_app/features/visit_card/viewmodel/visit_card_viewmodel.dart';
+import 'features/auth/view/reset_password_screen.dart';
 
 class VisitSharqiaApp extends StatelessWidget {
   const VisitSharqiaApp({super.key});
