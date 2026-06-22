@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:visit_app/core/constants/app_colors.dart';
 import 'package:visit_app/core/widgets/network_image_fill.dart';
-import 'package:visit_app/core/widgets/visit_glass_badge.dart';
+
 import 'package:visit_app/data/models/home/home_content.dart';
+import 'package:visit_app/features/home/widgets/shared/home_badges.dart';
 
 /// Rich single-column event card for the events "View All" list: rounded hero
 /// image with a favourite heart, category badge and date pill, then the title,
@@ -80,9 +81,9 @@ class EventListCard extends StatelessWidget {
                       ),
                     if (item.dateLabel.isNotEmpty)
                       PositionedDirectional(
-                        end: 12,
-                        bottom: 12,
-                        child: VisitGlassBadge(label: item.dateLabel),
+                        start: 0,
+                        bottom: 0,
+                        child: DateRangeBadge(label: item.dateLabel),
                       ),
                   ],
                 ),

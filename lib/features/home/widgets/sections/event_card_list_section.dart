@@ -42,6 +42,7 @@ class EventCardListSection extends StatelessWidget {
             isFavorite: favoriteIds.contains(item.id),
             onTap: () => onItemTap(item),
             onFavoriteTap: () => onFavoriteTap(item.id),
+            flushDateBadge: true,
           );
         },
       );
@@ -59,6 +60,7 @@ class EventCardListSection extends StatelessWidget {
           isFavorite: favoriteIds.contains(item.id),
           onTap: () => onItemTap(item),
           onFavoriteTap: () => onFavoriteTap(item.id),
+          flushDateBadge: true,
         );
       },
     );
